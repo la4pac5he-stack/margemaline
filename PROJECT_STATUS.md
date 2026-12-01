@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V41
+Version technique du service worker : V42
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V41 (service worker V41)
+- Version applicative : V42 (service worker V42)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
 - Dernier contenu vérifié de `index.html` : `15d5418ba42c7b6c5f9632dd0296eff17a4ca4ee`
 - Dernier contenu vérifié de `sw.js` : `d06ff32486e71f353c690848aca59c0ef263dafd`
-- Cache du service worker : `margemaline-v41`
+- Cache du service worker : `margemaline-v42`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -97,3 +97,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - L'export CSV des ventes contient désormais les frais réels et le bénéfice net estimé.
 - Les anciennes ventes sans champ de frais restent compatibles et sont considérées à 0 € de frais supplémentaires.
 - Service worker V41 pour actualiser les installations PWA.
+
+
+## V42 — protection contre les annulations accidentelles
+- Une confirmation est maintenant demandée avant d'annuler la dernière vente d'un article.
+- Le message précise que le stock et les totaux seront rétablis.
+- Aucun changement au calcul ou à l'historique des ventes ; aucune donnée existante n'est modifiée.
+- Test statique ajouté pour vérifier la présence de cette confirmation.
+- Service worker V42 pour actualiser les installations PWA.

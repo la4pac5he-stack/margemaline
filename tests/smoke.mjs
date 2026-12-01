@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+
+const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+assert.ok(scripts.length > 0, 'Le script principal doit exister');
+for (const [index, match] of scripts.entries()) {
+  new vm.Script(match[1], {filename: `index-inline-${index}.js`});
+}
+
+for (const id of [
+  'sname', 'saveStudy', 'studyList', 'backupExport', 'backupImportButton',
+  'saveSupplierOffers', 'savedSupplierOffers', 'supplierComparison',
+  'searchFrance', 'searchChina', 'searchEbay', 'searchEbaySold'
+]) {
+  assert.match(html, new RegExp(`id=["']${id}["']`), `Élément manquant : ${id}`);
+}
+
+for (const key of ['mm_products', 'mm_studies', 'mm_supplier_offers']) {
+  assert.ok(html.includes(key), `Stockage manquant : ${key}`);
+}
+assert.match(html, /supplierOffers:readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être exportées');
+assert.match(html, /supplierOffers=readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être restaurées');
+assert.match(sw, /CACHE_PREFIX/);
+assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
+assert.match(sw, /request\.mode === 'navigate'/);
+assert.match(sw, /caches\.match\('\.\/index\.html'\)/, 'Un fallback hors ligne doit exister');
+assert.equal(manifest.display, 'standalone');
+assert.equal(manifest.lang, 'fr');
+assert.ok(manifest.icons?.length, 'Une icône PWA doit être déclarée');
+
+console.log('Contrôles MargeMaline : OK');

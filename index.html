@@ -181,7 +181,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <button class="btn" id="addProduct">Ajouter à mes articles</button>
   </article>
   <article class="card" style="margin-top:13px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Mes articles</h2><button class="btn secondary" id="export">Exporter CSV</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Mes articles</h2><div class="actions" style="margin:0"><button class="btn secondary" id="export">Stock CSV</button><button class="btn secondary" id="exportSales">Ventes CSV</button></div></div>
     <label class="field" style="margin-top:10px"><span>Rechercher un article</span><input id="productSearch" type="search" placeholder="Tape le nom d’un article…"></label>
     <label class="field"><span>Trier les articles</span><select id="productSort"><option value="name">Nom (A à Z)</option><option value="stock">Stock le plus faible</option><option value="profit">Meilleur bénéfice</option><option value="sold">Plus vendus</option></select></label>
     <label class="field"><span>Afficher</span><select id="productFilter"><option value="all">Tous les articles</option><option value="low">Stock faible (1 à 2)</option><option value="out">En rupture (0)</option><option value="available">En stock (3 ou plus)</option></select></label>
@@ -581,6 +581,17 @@ $('backupImportFile').addEventListener('change',async event=>{
 });
 $('export').addEventListener('click',()=>{
   csvDownload('margemaline-stock-ventes.csv',[['Article','Coût unitaire','Prix de vente unitaire','Stock restant','Unités vendues','Chiffre affaires réalisé','Bénéfice réalisé estimé'],...products.map(item=>[item.name,item.cost,item.price,item.qty,Number(item.soldCount)||0,Number(item.soldRevenue)||0,Number(item.soldProfit)||0])]);
+});
+
+$('exportSales').addEventListener('click',()=>{
+  const sales=products.flatMap(item=>(Array.isArray(item.salesHistory)?item.salesHistory:[]).map(sale=>({name:item.name,sale})));
+  if(!sales.length){alert('Aucune vente détaillée à exporter pour le moment.');return;}
+  csvDownload('margemaline-historique-ventes.csv',[
+    ['Date','Article','Prix réellement encaissé','Bénéfice estimé'],
+    ...sales.sort((a,b)=>(Number(a.sale.date)||0)-(Number(b.sale.date)||0)).map(({name,sale})=>[
+      new Date(Number(sale.date)||0).toLocaleString('fr-FR'),name,Number(sale.revenue)||0,Number(sale.profit)||0
+    ])
+  ]);
 });
 
 $('generate').addEventListener('click',()=>{

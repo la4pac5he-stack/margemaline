@@ -144,6 +144,17 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <div id="studyDetails" class="muted">Marge nette estimée : 53,9 %</div>
       <p id="studyVerdict"><span class="pill">À étudier</span></p>
     </div>
+    <div class="card" style="margin-top:12px">
+      <h3>⚖️ Comparateur de prix</h3>
+      <p class="muted">Compare ton prix, le prix concurrent et le minimum nécessaire pour couvrir tes coûts.</p>
+      <div class="grid">
+        <div><small class="muted">Bénéfice si tu vends au prix concurrent</small><strong id="profitAtCompetitor">—</strong></div>
+        <div><small class="muted">Prix minimum pour ne pas perdre d'argent</small><strong id="breakEvenPrice">—</strong></div>
+        <div><small class="muted">Prix pour viser 20 % de marge nette</small><strong id="targetPrice20">—</strong></div>
+      </div>
+      <p id="comparisonAdvice" class="notice">Renseigne un prix concurrent pour comparer.</p>
+      <p class="muted">Le prix cible est un calcul théorique avant impôts, retours, publicité et autres frais non renseignés. Une marge de 20 % est un repère modifiable selon ton activité, pas une garantie.</p>
+    </div>
     <div class="actions"><button class="btn" id="saveStudy">Enregistrer cette opportunité</button></div>
     <p class="notice">Estimation indicative : vérifie les commissions, taxes, retours, publicité et obligations applicables avant tout achat. Aucun revenu n'est garanti.</p>
   </article>
@@ -382,6 +393,21 @@ function studyCalc(){
   $('studyProfit').textContent=euro(profit);
   $('studyDetails').textContent='Marge nette estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
   $('studyVerdict').innerHTML=profit>0&&margin>=25?'<span class="pill">Potentiel intéressant à vérifier</span>':profit>0?'<span class="pill">Marge faible : prudence</span>':'<span class="pill" style="background:#fee4e2;color:#b42318">Non rentable avec ces paramètres</span>';
+  const totalCost=landed+outbound;
+  const rate=1-fee/100;
+  const breakEven=rate>0?totalCost/rate:Infinity;
+  const target20=rate>0.20?totalCost/(rate-0.20):Infinity;
+  const competitorProfit=competitor>0?competitor*rate-totalCost:null;
+  $('profitAtCompetitor').textContent=competitorProfit===null?'—':euro(competitorProfit);
+  $('breakEvenPrice').textContent=Number.isFinite(breakEven)?euro(breakEven):'Impossible avec 100 % de frais';
+  $('targetPrice20').textContent=Number.isFinite(target20)?euro(target20):'Impossible avec ces frais';
+  $('comparisonAdvice').textContent=competitor<=0
+    ?'Renseigne un prix concurrent pour comparer.'
+    :competitorProfit<0
+      ?'Attention : au prix du concurrent, tu vendrais à perte avec les coûts et frais saisis.'
+      :competitor<target20
+        ?'Le prix concurrent est inférieur à ton prix cible de marge de 20 %. Ne baisse pas automatiquement ton prix : vérifie si ce produit reste intéressant.'
+        :'Le prix concurrent permet théoriquement de couvrir tes coûts et d’atteindre le repère de 20 % avec les frais saisis.';
   return {cost:landed,sell,fee,outbound,competitor,profit,margin,roi};
 }
 studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));

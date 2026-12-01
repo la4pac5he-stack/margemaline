@@ -140,6 +140,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   <article class="card" style="margin-top:13px">
     <h2>Alertes de stock</h2>
     <div id="lowStockList" class="muted">Aucune alerte.</div>
+    <div class="actions"><button class="btn secondary" id="lowStockGo">Voir les articles à surveiller</button></div>
   </article>
   <article class="card" style="margin-top:13px">
     <h2>Dernières ventes</h2>
@@ -442,6 +443,13 @@ function switchTab(tab){
 }
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.go)));
+$('lowStockGo').addEventListener('click',()=>{
+  productSortMode='stock';
+  productFilterMode='all';
+  $('productSearch').value='';
+  renderProducts();
+  switchTab('products');
+});
 
 let products=readList('mm_products');
 let productSortMode='name';

@@ -119,6 +119,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   </article>
   <article class="card" style="margin-top:13px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Mes articles</h2><button class="btn secondary" id="export">Exporter CSV</button></div>
+    <label class="field" style="margin-top:10px"><span>Rechercher un article</span><input id="productSearch" type="search" placeholder="Tape le nom d’un article…"></label>
     <div id="productList" class="muted">Aucun article pour le moment.</div>
   </article>
 </section>
@@ -332,11 +333,20 @@ function renderProducts(){
     const unitCost=Math.max(0,Number(item.cost)||0);
     const unitPrice=Math.max(0,Number(item.price)||0);
     return `
-    <div class="item">
+    <div class="item" data-product-card data-product-name="${escapeHtml(String(item.name||'').toLocaleLowerCase())}">
       <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(unitCost)} · Vente ${euro(unitPrice)} / unité</small><br><small class="muted">Stock : ${stock} · Vendus : ${sold}</small><br><small class="muted">CA réalisé : ${euro(item.soldRevenue||0)} · Bénéfice estimé : ${euro(item.soldProfit||0)}</small></div>
       <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Réapprovisionner</button>${Array.isArray(item.salesHistory)&&item.salesHistory.length?'<br><button class="btn secondary" data-undo-sale="'+escapeHtml(item.id)+'" style="padding:5px 9px;font-size:12px;margin-top:5px">Annuler vente</button>':''}<br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
     </div>`;
   }).join(''):'Aucun article pour le moment.';
+  const productSearch=$('productSearch');
+  if(productSearch){
+    productSearch.oninput=()=>{
+      const term=productSearch.value.trim().toLocaleLowerCase();
+      document.querySelectorAll('[data-product-card]').forEach(card=>{
+        card.style.display=card.dataset.productName.includes(term)?'':'none';
+      });
+    };
+  }
   document.querySelectorAll('[data-sell-product]').forEach(button=>button.addEventListener('click',()=>{
     const index=products.findIndex(item=>String(item.id)===button.dataset.sellProduct);
     if(index<0||Number(products[index].qty||0)<1)return;

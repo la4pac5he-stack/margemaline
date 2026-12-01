@@ -80,6 +80,16 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     </div>
     <p class="notice">Conseil : télécharge régulièrement une sauvegarde pour ne pas perdre tes articles si tu changes de téléphone ou de navigateur.</p>
   </article>
+
+  <div class="grid" style="margin-top:13px">
+    <article class="card"><h2>📅 Bénéfice du mois</h2><div class="metric" id="monthProfit">0,00 €</div><small class="muted" id="monthSalesCount">0 vente enregistrée ce mois</small></article>
+    <article class="card"><h2>🏆 Meilleur produit</h2><div class="metric" id="topProduct" style="font-size:21px">—</div><small class="muted" id="topProductDetail">Selon le bénéfice cumulé enregistré</small></article>
+    <article class="card"><h2>⚠️ Stock faible</h2><div class="metric" id="lowStockCount">0</div><small class="muted" id="lowStockDetail">Produits avec 2 unités ou moins</small></article>
+  </div>
+  <article class="card" style="margin-top:13px">
+    <h2>Alertes de stock</h2>
+    <div id="lowStockList" class="muted">Aucune alerte.</div>
+  </article>
 </section>
 
 <section id="calc" class="panel hidden">
@@ -291,8 +301,26 @@ document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('
 let products=readList('mm_products');
 let studies=readList('mm_studies');
 
+function renderBusinessDashboard(){
+  const now=new Date();
+  const monthSales=products.flatMap(item=>Array.isArray(item.salesHistory)?item.salesHistory:[]).filter(sale=>{
+    const date=new Date(Number(sale.date)||0);
+    return date.getFullYear()===now.getFullYear()&&date.getMonth()===now.getMonth();
+  });
+  const monthProfit=monthSales.reduce((sum,sale)=>sum+(Number(sale.profit)||0),0);
+  $('monthProfit').textContent=euro(monthProfit);
+  $('monthSalesCount').textContent=monthSales.length+' vente(s) enregistrée(s) ce mois';
+  const ranked=[...products].filter(item=>(Number(item.soldCount)||0)>0).sort((a,b)=>(Number(b.soldProfit)||0)-(Number(a.soldProfit)||0));
+  $('topProduct').textContent=ranked.length?escapeHtml(ranked[0].name):'—';
+  $('topProductDetail').textContent=ranked.length?euro(ranked[0].soldProfit||0)+' de bénéfice estimé cumulé':'Enregistre une vente pour établir le classement';
+  const low=products.filter(item=>Math.max(0,Number(item.qty)||0)<=2);
+  $('lowStockCount').textContent=low.length;
+  $('lowStockDetail').textContent=low.length?'Produit(s) à réapprovisionner ou à surveiller':'Aucun produit sous le seuil';
+  $('lowStockList').innerHTML=low.length?low.map(item=>'<div class="item"><div><strong>'+escapeHtml(item.name)+'</strong><br><small class="muted">Stock restant : '+Math.max(0,Number(item.qty)||0)+'</small></div><strong>'+(Number(item.qty)||0)===0?'Rupture':'Stock faible'+'</strong></div>').join(''):'Aucun produit à 2 unités ou moins.';
+}
 function renderProducts(){
   $('count').textContent=products.length;
+  renderBusinessDashboard();
   const soldRevenue=products.reduce((sum,item)=>sum+(Number(item.soldRevenue)||0),0);
   const soldProfit=products.reduce((sum,item)=>sum+(Number(item.soldProfit)||0),0);
   $('revenue').textContent=euro(soldRevenue);
@@ -318,8 +346,12 @@ function renderProducts(){
     item.qty=Math.max(0,Number(item.qty||0)-1);
     item.soldCount=(Number(item.soldCount)||0)+1;
     item.soldRevenue=(Number(item.soldRevenue)||0)+actualPrice;
-    item.soldProfit=(Number(item.soldProfit)||0)+(actualPrice-unitCost);
-    item.lastSoldAt=Date.now();
+    const saleDate=Date.now();
+    const saleProfit=actualPrice-unitCost;
+    item.soldProfit=(Number(item.soldProfit)||0)+saleProfit;
+    item.salesHistory=Array.isArray(item.salesHistory)?item.salesHistory:[];
+    item.salesHistory.push({date:saleDate,revenue:actualPrice,profit:saleProfit});
+    item.lastSoldAt=saleDate;
     updated[index]=item;
     if(writeList('mm_products',updated)){products=updated;renderProducts();}
   }));

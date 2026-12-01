@@ -65,3 +65,10 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Vérifier les flux complets : créer/éditer/vendre/annuler/réapprovisionner un article ; créer/reprendre/dupliquer/supprimer une étude ; enregistrer/supprimer une comparaison fournisseur ; exporter/importer une sauvegarde.
 - Tester les calculs avec cas limites (frais à 100 %, prix nuls, valeurs décimales, anciennes sauvegardes).
 - Étudier une synchronisation cloud sécurisée uniquement si un vrai compte et une infrastructure serveur sont ajoutés ; ne pas prétendre que les données locales sont synchronisées.
+
+
+## V38 — garde-fous sur les frais
+- Le calcul de marge et la comparaison de fournisseurs empêchent désormais un taux de reversement négatif lorsque commission + charges dépassent 100 %.
+- L'étude affiche un avertissement explicite lorsque ces frais absorbent 100 % ou plus du prix de vente.
+- Le test automatique vérifie les trois calculs concernés et la présence de l'avertissement.
+- Service worker V38 pour actualiser les fichiers installés.

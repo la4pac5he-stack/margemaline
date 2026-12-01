@@ -136,6 +136,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <label class="field"><span>Prix de vente envisagé (€)</span><input id="ssell" type="number" min="0" step=".01" value="24.90"></label>
       <label class="field"><span>Frais plateforme (%)</span><input id="sfee" type="number" min="0" max="100" step=".1" value="10"></label>
       <label class="field"><span>Livraison payée par toi (€)</span><input id="soutbound" type="number" min="0" step=".01" value="0"></label>
+      <label class="field"><span>Emballage et autres frais (€)</span><input id="sextra" type="number" min="0" step=".01" value="0"></label>
+      <label class="field"><span>Charges sur le prix de vente (%)</span><input id="scharges" type="number" min="0" max="100" step=".1" value="0"></label>
       <label class="field"><span>Prix concurrent observé (€)</span><input id="scompetitor" type="number" min="0" step=".01" placeholder="Facultatif"></label>
     </div>
     <div class="result">
@@ -153,7 +155,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
         <div><small class="muted">Prix pour viser 20 % de marge nette</small><strong id="targetPrice20">—</strong></div>
       </div>
       <p id="comparisonAdvice" class="notice">Renseigne un prix concurrent pour comparer.</p>
-      <p class="muted">Le prix cible est un calcul théorique avant impôts, retours, publicité et autres frais non renseignés. Une marge de 20 % est un repère modifiable selon ton activité, pas une garantie.</p>
+      <p class="muted">Ajoute l'emballage et les autres frais par vente. Le taux de charges est facultatif : saisis celui qui correspond à ta situation après vérification. Le calcul reste indicatif et ne remplace pas un conseil comptable.</p>
+      <p class="muted">Le prix cible est un calcul théorique avant retours, publicité et frais non renseignés. Une marge de 20 % est un repère, pas une garantie.</p>
     </div>
     <div class="actions"><button class="btn" id="saveStudy">Enregistrer cette opportunité</button></div>
     <p class="notice">Estimation indicative : vérifie les commissions, taxes, retours, publicité et obligations applicables avant tout achat. Aucun revenu n'est garanti.</p>
@@ -361,40 +364,40 @@ $('copyAd').addEventListener('click',async()=>{
   catch(error){$('adtext').select();const copied=document.execCommand('copy');alert(copied?'Annonce copiée !':'Copie impossible sur ce navigateur.');}
 });
 
-const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','scompetitor'];
+const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','scompetitor'];
 function studyCalc(){
   const cost=Math.max(0,Number($('scost').value)||0);
   const inbound=Math.max(0,Number($('sinbound').value)||0);
   const sell=Math.max(0,Number($('ssell').value)||0);
   const fee=Math.min(100,Math.max(0,Number($('sfee').value)||0));
   const outbound=Math.max(0,Number($('soutbound').value)||0);
+  const extra=Math.max(0,Number($('sextra').value)||0);
+  const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
   const competitor=Math.max(0,Number($('scompetitor').value)||0);
   const landed=cost+inbound;
-  const platform=sell*fee/100;
-  const profit=sell-landed-platform-outbound;
+  const totalCost=landed+outbound+extra;
+  const rate=1-(fee+charges)/100;
+  const profit=sell*rate-totalCost;
   const margin=sell?profit/sell*100:0;
-  const roi=(landed+outbound)?profit/(landed+outbound)*100:0;
+  const roi=totalCost?profit/totalCost*100:0;
   $('studyProfit').textContent=euro(profit);
-  $('studyDetails').textContent='Marge nette estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
+  $('studyDetails').textContent='Marge estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
   $('studyVerdict').innerHTML=profit>0&&margin>=25?'<span class="pill">Potentiel intéressant à vérifier</span>':profit>0?'<span class="pill">Marge faible : prudence</span>':'<span class="pill" style="background:#fee4e2;color:#b42318">Non rentable avec ces paramètres</span>';
-  const totalCost=landed+outbound;
-  const rate=1-fee/100;
   const breakEven=rate>0?totalCost/rate:Infinity;
   const target20=rate>0.20?totalCost/(rate-0.20):Infinity;
   const competitorProfit=competitor>0?competitor*rate-totalCost:null;
   $('profitAtCompetitor').textContent=competitorProfit===null?'—':euro(competitorProfit);
-  $('breakEvenPrice').textContent=Number.isFinite(breakEven)?euro(breakEven):'Impossible avec 100 % de frais';
+  $('breakEvenPrice').textContent=Number.isFinite(breakEven)?euro(breakEven):'Impossible avec ces frais';
   $('targetPrice20').textContent=Number.isFinite(target20)?euro(target20):'Impossible avec ces frais';
   $('comparisonAdvice').textContent=competitor<=0
     ?'Renseigne un prix concurrent pour comparer.'
     :competitorProfit<0
-      ?'Attention : au prix du concurrent, tu vendrais à perte avec les coûts et frais saisis.'
+      ?'Attention : au prix du concurrent, tu vendrais à perte avec les coûts et charges saisis.'
       :competitor<target20
         ?'Le prix concurrent est inférieur à ton prix cible de marge de 20 %. Ne baisse pas automatiquement ton prix : vérifie si ce produit reste intéressant.'
-        :'Le prix concurrent permet théoriquement de couvrir tes coûts et d’atteindre le repère de 20 % avec les frais saisis.';
-  return {cost:landed,sell,fee,outbound,competitor,profit,margin,roi};
-}
-studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
+        :'Le prix concurrent permet théoriquement de couvrir tes coûts et d’atteindre le repère de 20 % avec les taux saisis.';
+  return {cost:landed,sell,fee,outbound,extra,charges,competitor,profit,margin,roi};
+}studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
 
 function renderStudies(){
   const sort=$('studySort').value;
@@ -411,7 +414,7 @@ function renderStudies(){
     :'Ajoute un produit pour afficher le classement.';
   $('studyList').innerHTML=ordered.length?ordered.map((item,index)=>`
     <div class="item">
-      <div><strong>${index+1}. ${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${number(item,'fee')} %</small><br><small class="muted">Concurrent : ${number(item,'competitor')>0?euro(item.competitor):'non renseigné'} · ROI : ${number(item,'roi').toFixed(1).replace('.',',')} %</small></div>
+      <div><strong>${index+1}. ${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${number(item,'fee')} % · Charges ${number(item,'charges')} %</small><br><small class="muted">Concurrent : ${number(item,'competitor')>0?euro(item.competitor):'non renseigné'} · ROI : ${number(item,'roi').toFixed(1).replace('.',',')} %</small></div>
       <div style="text-align:right"><strong>${euro(item.profit)}</strong><br><small class="muted">${number(item,'margin').toFixed(1).replace('.',',')} % de marge</small><br><button class="btn danger" data-delete-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
     </div>`).join(''):'Aucun produit étudié pour le moment.';
   document.querySelectorAll('[data-delete-study]').forEach(button=>button.addEventListener('click',()=>{
@@ -436,6 +439,8 @@ $('saveStudy').addEventListener('click',()=>{
     Number(item.sell)===values.sell &&
     Number(item.fee)===values.fee &&
     Number(item.outbound)===values.outbound &&
+    Number(item.extra||0)===values.extra &&
+    Number(item.charges||0)===values.charges &&
     Number(item.competitor||0)===values.competitor
   );
   if(duplicate){alert('Ce produit avec les mêmes paramètres est déjà enregistré.');return;}
@@ -452,8 +457,8 @@ $('saveStudy').addEventListener('click',()=>{
 });
 $('exportStudy').addEventListener('click',()=>{
   csvDownload('margemaline-etude-produits.csv',[
-    ['Produit','Cout achat + livraison','Vente','Frais plateforme %','Livraison vendeur','Concurrent','Benefice estime','Marge %','ROI %'],
-    ...studies.map(item=>[item.name,item.cost,item.sell,item.fee,item.outbound,item.competitor,item.profit,item.margin,item.roi])
+    ['Produit','Cout achat + livraison','Vente','Frais plateforme %','Livraison vendeur','Emballage et autres frais','Charges sur vente %','Concurrent','Benefice estime','Marge %','ROI %'],
+    ...studies.map(item=>[item.name,item.cost,item.sell,item.fee,item.outbound,item.extra||0,item.charges||0,item.competitor,item.profit,item.margin,item.roi])
   ]);
 });
 

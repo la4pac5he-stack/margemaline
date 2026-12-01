@@ -217,6 +217,25 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <label class="field"><span>Charges sur le prix de vente (%)</span><input id="scharges" type="number" min="0" max="100" step=".1" value="0"></label>
       <label class="field"><span>Prix concurrent observé (€)</span><input id="scompetitor" type="number" min="0" step=".01" placeholder="Facultatif"></label>
     </div>
+    <div class="card" style="margin-top:12px">
+      <h3>🧭 Vérification du marché</h3>
+      <p class="muted">Inspiré des places de marché chinoises : observe les ventes conclues, la concurrence et vérifie le vendeur ou l'article. Saisis uniquement ce que tu as réellement vérifié.</p>
+      <div class="grid">
+        <label class="field"><span>Ventes comparables réellement conclues observées</span><input id="smarketSold" type="number" min="0" step="1" value="0"></label>
+        <label class="field"><span>Annonces concurrentes similaires actives</span><input id="smarketListings" type="number" min="0" step="1" value="0"></label>
+      </div>
+      <label class="field"><span>Vendeur / article vérifié (avis, photos récentes, état)</span>
+        <select id="ssourceChecked" style="width:100%;border:1px solid #d8dce6;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit">
+          <option value="no">Pas encore vérifié</option>
+          <option value="yes">Oui, vérification effectuée</option>
+        </select>
+      </label>
+      <div class="result">
+        <div class="muted">Signal de validation du marché</div>
+        <strong id="marketSignal">À vérifier</strong>
+        <p id="marketSignalDetail" class="notice">Observe quelques ventes conclues, compare les annonces et vérifie le vendeur avant d'acheter.</p>
+      </div>
+    </div>
     <div class="result">
       <div class="muted">Bénéfice estimé par vente après frais renseignés</div>
       <strong id="studyProfit">13,41 €</strong>
@@ -660,7 +679,14 @@ function studyCalc(){
       :competitor<target20
         ?'Le prix concurrent est inférieur à ton prix cible de marge de 20 %. Ne baisse pas automatiquement ton prix : vérifie si ce produit reste intéressant.'
         :'Le prix concurrent permet théoriquement de couvrir tes coûts et d’atteindre le repère de 20 % avec les taux saisis.';
-  return {cost:landed,purchaseCost:cost,inbound,sell,fee,outbound,extra,charges,competitor,profit,margin,roi};
+  const marketSold=Math.max(0,Math.floor(Number($('smarketSold')?.value)||0));
+  const marketListings=Math.max(0,Math.floor(Number($('smarketListings')?.value)||0));
+  const sourceChecked=$('ssourceChecked')?.value==='yes';
+  const marketPoints=(marketSold>=5?2:marketSold>0?1:0)+(marketListings>0?(marketListings<=5?2:marketListings<=20?1:0):0)+(sourceChecked?2:0);
+  const marketLabel=marketPoints>=5?'Signaux encourageants':marketPoints>=3?'À approfondir':'Pas assez de preuves';
+  $('marketSignal').textContent=marketLabel;
+  $('marketSignalDetail').textContent=marketPoints>=5?'Des ventes comparables, une concurrence limitée et une vérification sont renseignées. Teste avec une petite quantité.':marketPoints>=3?'Certains signaux sont présents, mais vérifie davantage les ventes réelles ou la concurrence avant d’acheter.':'Il manque des preuves de demande, une comparaison de concurrence ou la vérification du vendeur/article.';
+  return {cost:landed,purchaseCost:cost,inbound,sell,fee,outbound,extra,charges,competitor,profit,margin,roi,marketSold,marketListings,sourceChecked};
 }studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
 
 function renderStudies(){
@@ -703,6 +729,9 @@ function renderStudies(){
     $('sextra').value=String(Number(item.extra)||0);
     $('scharges').value=String(Number(item.charges)||0);
     $('scompetitor').value=String(Number(item.competitor)||0);
+    $('smarketSold').value=String(Number(item.marketSold)||0);
+    $('smarketListings').value=String(Number(item.marketListings)||0);
+    $('ssourceChecked').value=item.sourceChecked?'yes':'no';
     studyCalc();
     switchTab('study');
     $('sname').focus();
@@ -745,7 +774,10 @@ $('saveStudy').addEventListener('click',()=>{
     Number(item.outbound)===values.outbound &&
     Number(item.extra||0)===values.extra &&
     Number(item.charges||0)===values.charges &&
-    Number(item.competitor||0)===values.competitor
+    Number(item.competitor||0)===values.competitor &&
+    Number(item.marketSold||0)===values.marketSold &&
+    Number(item.marketListings||0)===values.marketListings &&
+    Boolean(item.sourceChecked)===values.sourceChecked
   );
   if(duplicate){alert('Ce produit avec les mêmes paramètres est déjà enregistré.');return;}
   const newStudy={id:Date.now(),name,...values};
@@ -761,8 +793,8 @@ $('saveStudy').addEventListener('click',()=>{
 });
 $('exportStudy').addEventListener('click',()=>{
   csvDownload('margemaline-etude-produits.csv',[
-    ['Produit','Coût achat','Livraison à l’achat','Coût total achat + livraison','Vente','Frais plateforme %','Livraison vendeur','Emballage et autres frais','Charges sur vente %','Concurrent','Bénéfice estimé','Marge %','ROI %'],
-    ...studies.map(item=>[item.name,Number(item.purchaseCost??item.cost)||0,Number(item.inbound)||0,item.cost,item.sell,item.fee,item.outbound,item.extra||0,item.charges||0,item.competitor,item.profit,item.margin,item.roi])
+    ['Produit','Coût achat','Livraison à l’achat','Coût total achat + livraison','Vente','Frais plateforme %','Livraison vendeur','Emballage et autres frais','Charges sur vente %','Concurrent','Ventes comparables observées','Annonces concurrentes actives','Vendeur/article vérifié','Bénéfice estimé','Marge %','ROI %'],
+    ...studies.map(item=>[item.name,Number(item.purchaseCost??item.cost)||0,Number(item.inbound)||0,item.cost,item.sell,item.fee,item.outbound,item.extra||0,item.charges||0,item.competitor,Number(item.marketSold)||0,Number(item.marketListings)||0,item.sourceChecked?'Oui':'Non',item.profit,item.margin,item.roi])
   ]);
 });
 

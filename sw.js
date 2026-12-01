@@ -1,5 +1,5 @@
 
-const CACHE = 'margemaline-v19';
+const CACHE = 'margemaline-v20';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {

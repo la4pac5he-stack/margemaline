@@ -342,7 +342,11 @@ function renderProducts(){
     if(index<0||Number(products[index].qty||0)<1)return;
     const updated=[...products];
     const item={...updated[index]};
-    const actualPrice=Number(item.price)||0;
+    const defaultPrice=Number(item.price)||0;
+    const enteredPrice=prompt('Prix réellement encaissé pour cette vente (€) :',defaultPrice.toFixed(2).replace('.',','));
+    if(enteredPrice===null)return;
+    const actualPrice=Number(String(enteredPrice).trim().replace(',','.'));
+    if(!Number.isFinite(actualPrice)||actualPrice<=0){alert('Entre un prix valide supérieur à 0 €.');return;}
     const unitCost=Number(item.cost)||0;
     item.qty=Math.max(0,Number(item.qty||0)-1);
     item.soldCount=(Number(item.soldCount)||0)+1;

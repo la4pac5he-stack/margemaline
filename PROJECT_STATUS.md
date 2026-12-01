@@ -1,6 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
+Version technique du service worker : V37
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -8,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V36
+- Version applicative : V36 (service worker V37)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
 - Dernier contenu vérifié de `index.html` : `61919d638b1452c5e07529c036015272461f69dc`
 - Dernier contenu vérifié de `sw.js` : `1aafa11186e74a10512f6f5c53a5492e7237c0d5`
-- Cache du service worker : `margemaline-v36`
+- Cache du service worker : `margemaline-v37`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -49,3 +50,18 @@ La sauvegarde JSON exporte désormais les trois collections. La restauration acc
 
 ## Dernière amélioration
 V36 : les comparaisons de fournisseurs sont enregistrées localement, listées avec produit/date/prix, supprimables et incluses dans les sauvegardes JSON.
+
+
+## Fiabilisation ajoutée après V36
+- Service worker V37 : le nettoyage de cache ne supprime plus que les caches dont le nom commence par `margemaline-`, afin de ne pas toucher les caches d'autres applications sur la même origine.
+- Service worker V37 : navigation réseau en priorité avec repli hors ligne vers la page mise en cache ; ressources locales servies depuis le cache quand disponibles.
+- Ajout de `tests/smoke.mjs` : contrôle de syntaxe du JavaScript intégré, présence des commandes principales, sauvegarde/restauration des trois collections, et paramètres PWA.
+- Ajout de `.github/workflows/quality.yml` : exécute les contrôles automatiquement à chaque push ou pull request sur `main`.
+- Ces contrôles statiques ne remplacent pas un test réel sur Android ni un test complet des interactions.
+
+## À faire pour viser une version prête à l'usage
+- Vérifier le résultat du workflow GitHub Actions et corriger toute erreur.
+- Tester l'installation PWA, le mode hors connexion, les mises à jour de cache et la restauration de sauvegarde sur Android.
+- Vérifier les flux complets : créer/éditer/vendre/annuler/réapprovisionner un article ; créer/reprendre/dupliquer/supprimer une étude ; enregistrer/supprimer une comparaison fournisseur ; exporter/importer une sauvegarde.
+- Tester les calculs avec cas limites (frais à 100 %, prix nuls, valeurs décimales, anciennes sauvegardes).
+- Étudier une synchronisation cloud sécurisée uniquement si un vrai compte et une infrastructure serveur sont ajoutés ; ne pas prétendre que les données locales sont synchronisées.

@@ -72,6 +72,12 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <h2>Bienvenue sur Margemaline</h2>
     <p class="muted">Calcule la marge d'un produit, ajoute-le à tes articles et prépare tes annonces. Tes données restent sur ton téléphone.</p>
     <div class="actions"><button class="btn" data-go="calc">Calculer une marge</button><button class="btn secondary" data-go="products">Ajouter un article</button></div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn secondary" id="backupExport">Sauvegarder mes données</button>
+      <button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button>
+      <input id="backupImportFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="notice">Conseil : télécharge régulièrement une sauvegarde pour ne pas perdre tes articles si tu changes de téléphone ou de navigateur.</p>
   </article>
 </section>
 
@@ -183,6 +189,46 @@ function csvDownload(filename,rows){
   link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function downloadJson(filename,data){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportBackup(){
+  downloadJson('margemaline-sauvegarde.json',{
+    app:'Margemaline',version:1,createdAt:new Date().toISOString(),
+    products:readList('mm_products'),studies:readList('mm_studies')
+  });
+}
+async function importBackup(file){
+  if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)){
+      alert('Fichier invalide : choisis une sauvegarde Margemaline.');
+      return;
+    }
+    if(!confirm('Restaurer cette sauvegarde ? Les listes actuelles seront remplacées par celles du fichier.'))return;
+    const previousProducts=localStorage.getItem('mm_products');
+    const previousStudies=localStorage.getItem('mm_studies');
+    try{
+      localStorage.setItem('mm_products',JSON.stringify(data.products));
+      localStorage.setItem('mm_studies',JSON.stringify(data.studies));
+    }catch(error){
+      if(previousProducts===null)localStorage.removeItem('mm_products');else localStorage.setItem('mm_products',previousProducts);
+      if(previousStudies===null)localStorage.removeItem('mm_studies');else localStorage.setItem('mm_studies',previousStudies);
+      throw error;
+    }
+    products=readList('mm_products');studies=readList('mm_studies');
+    renderProducts();renderStudies();
+    alert('Sauvegarde restaurée avec succès.');
+  }catch(error){
+    console.error('Restauration impossible',error);
+    alert('Impossible de lire cette sauvegarde. Aucune modification conservée.');
+  }
+}
 function switchTab(tab){
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab));
   document.querySelectorAll('.tabs button').forEach(button=>button.classList.toggle('active',button.dataset.tab===tab));
@@ -244,6 +290,12 @@ $('addProduct').addEventListener('click',()=>{
   }
   addProduct({id:Date.now(),name,cost,price,qty:1});
   $('pname').value='';$('pcost').value='';$('pprice').value='';
+});
+$('backupExport').addEventListener('click',exportBackup);
+$('backupImportButton').addEventListener('click',()=>$('backupImportFile').click());
+$('backupImportFile').addEventListener('change',async event=>{
+  await importBackup(event.target.files&&event.target.files[0]);
+  event.target.value='';
 });
 $('export').addEventListener('click',()=>{
   csvDownload('margemaline-ventes.csv',[['Article','Achat','Vente','Quantité','Bénéfice'],...products.map(item=>[item.name,item.cost,item.price,item.qty,(item.price-item.cost)*item.qty])]);

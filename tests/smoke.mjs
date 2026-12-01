@@ -39,6 +39,9 @@ assert.match(html, /Frais réellement payés.*Bénéfice net estimé/s, 'L’exp
 assert.match(html, /Annuler la dernière vente de .*Le stock et les totaux seront rétablis/i, 'Une confirmation doit protéger contre une annulation de vente accidentelle');
 assert.match(html, /const searchTerm=\(\$\('productSearch'\)\?\.value\|\|''\)/, 'La recherche d’articles doit être conservée lors du changement de filtre');
 assert.match(html, /if\(productSearch\)productSearch\.oninput=renderProducts/, 'La liste doit se rafraîchir immédiatement pendant la recherche');
+assert.match(html, /id="recentSales"/, 'Le tableau de bord doit afficher les dernières ventes');
+assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
+assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
 assert.match(sw, /request\.mode === 'navigate'/);

@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V37
+Version technique du service worker : V39
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V36 (service worker V37)
+- Version applicative : V39 (service worker V39)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
-- Dernier contenu vérifié de `index.html` : `61919d638b1452c5e07529c036015272461f69dc`
-- Dernier contenu vérifié de `sw.js` : `1aafa11186e74a10512f6f5c53a5492e7237c0d5`
-- Cache du service worker : `margemaline-v37`
+- Dernier contenu vérifié de `index.html` : `662e1ec70e4c4063c602f1df754aae7ab7e6ee35`
+- Dernier contenu vérifié de `sw.js` : `ff71b7e199bd287e7b3c61f0ca1012c0d6ba5747`
+- Cache du service worker : `margemaline-v39`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -42,7 +42,7 @@ La sauvegarde JSON exporte désormais les trois collections. La restauration acc
 1. Toujours récupérer la version actuelle des fichiers GitHub avant de les modifier.
 2. Préserver toutes les données et la compatibilité des anciennes sauvegardes.
 3. Faire des améliorations petites, simples et utiles ; l'utilisateur préfère une application facile à utiliser.
-4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (prochaine version : `margemaline-v37`).
+4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (prochaine version : `margemaline-v40`).
 5. Publier sur `main`, puis relire les fichiers depuis GitHub pour vérifier le commit et les points modifiés.
 6. Ne pas prétendre avoir testé l'application sur un vrai téléphone ou dans un navigateur si ce test n'a pas été effectué.
 7. Ne pas présenter les calculs comme des garanties de ventes ou de bénéfices. Les prix de marché ne sont pas encore récupérés automatiquement.
@@ -72,3 +72,10 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - L'étude affiche un avertissement explicite lorsque ces frais absorbent 100 % ou plus du prix de vente.
 - Le test automatique vérifie les trois calculs concernés et la présence de l'avertissement.
 - Service worker V38 pour actualiser les fichiers installés.
+
+
+## V39 — filtres de validation du marché
+- Ajout de trois filtres dans les études enregistrées : signaux encourageants, à approfondir et pas assez de preuves.
+- Les filtres réutilisent les observations déjà saisies (ventes comparables, annonces actives, vérification du vendeur/article) et ne modifient aucune étude existante.
+- Tests statiques renforcés pour vérifier la présence des trois filtres.
+- Service worker V39 pour actualiser les installations PWA.

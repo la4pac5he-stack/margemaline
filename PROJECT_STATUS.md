@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V46
+Version technique du service worker : V47
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V45 (service worker V45)
+- Version applicative : V47 (service worker V47)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
-- Dernier contenu vérifié de `index.html` : mise à jour V45 (SHA après publication à confirmer)
+- Dernier contenu vérifié de `index.html` : mise à jour V47 (SHA après publication à confirmer)
 - Dernier contenu vérifié de `sw.js` : mise à jour V45 (SHA après publication à confirmer)
-- Cache du service worker : `margemaline-v46`
+- Cache du service worker : `margemaline-v47`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -141,3 +141,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Aucune donnée existante n'est modifiée.
 - Test statique ajouté pour contrôler le calcul.
 - Service worker V46.
+
+
+## Inspirations internationales et V47
+- États-Unis : les outils de sourcing comme SellerAmp mettent en avant le profit, le ROI, le seuil de rentabilité, les frais et le coût d'achat maximal.
+- Chine : 1688 met l'accent sur la recherche intelligente, la comparaison des fournisseurs et l'analyse des avis.
+- Russie : les outils autour de Wildberries et Ozon suivent ventes, prix, stocks et concurrence sur une période.
+- Iran : les outils vendeurs Digikala/Seller360 mettent en avant le pilotage des prix, des stocks, des commandes et des performances.
+- V47 reprend une idée simple des outils de sourcing américains : afficher le coût maximum achat + livraison fournisseur à ne pas dépasser pour viser 20 % de marge nette.
+- Le calcul intègre les frais et charges saisis, la livraison à la revente et les autres frais. Il affiche « Objectif impossible » si la cible n'est pas atteignable.
+- Aucun historique ni donnée existante modifié. Test statique ajouté ; cache PWA V47.

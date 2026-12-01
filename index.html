@@ -294,6 +294,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
         <div><small class="muted">Bénéfice si tu vends au prix concurrent</small><strong id="profitAtCompetitor">—</strong></div>
         <div><small class="muted">Prix minimum pour ne pas perdre d'argent</small><strong id="breakEvenPrice">—</strong></div>
         <div><small class="muted">Prix pour viser 20 % de marge nette</small><strong id="targetPrice20">—</strong></div>
+        <div><small class="muted">Achat + livraison maximum pour garder 20 % de marge</small><strong id="maxBuyCost20">—</strong></div>
       </div>
       <p id="comparisonAdvice" class="notice">Renseigne un prix concurrent pour comparer.</p>
       <p class="muted">Ajoute l'emballage et les autres frais par vente. Le taux de charges est facultatif : saisis celui qui correspond à ta situation après vérification. Le calcul reste indicatif et ne remplace pas un conseil comptable.</p>
@@ -808,10 +809,12 @@ function studyCalc(){
           :'Conseil : le calcul est encourageant, mais teste avec 1 ou 2 articles avant d’investir davantage.';
   const breakEven=rate>0?totalCost/rate:Infinity;
   const target20=rate>0.20?totalCost/(rate-0.20):Infinity;
+  const maxBuyCost20=rate>0.20?sell*(rate-0.20)-outbound-extra:-Infinity;
   const competitorProfit=competitor>0?competitor*rate-totalCost:null;
   $('profitAtCompetitor').textContent=competitorProfit===null?'—':euro(competitorProfit);
   $('breakEvenPrice').textContent=Number.isFinite(breakEven)?euro(breakEven):'Impossible avec ces frais';
   $('targetPrice20').textContent=Number.isFinite(target20)?euro(target20):'Impossible avec ces frais';
+  $('maxBuyCost20').textContent=Number.isFinite(maxBuyCost20)&&maxBuyCost20>=0?euro(maxBuyCost20):'Objectif impossible';
   $('comparisonAdvice').textContent=competitor<=0
     ?'Renseigne un prix concurrent pour comparer.'
     :competitorProfit<0

@@ -41,6 +41,8 @@ assert.match(html, /const searchTerm=\(\$\('productSearch'\)\?\.value\|\|''\)/, 
 assert.match(html, /if\(productSearch\)productSearch\.oninput=renderProducts/, 'La liste doit se rafraîchir immédiatement pendant la recherche');
 assert.match(html, /id="recentSales"/, 'Le tableau de bord doit afficher les dernières ventes');
 assert.match(html, /id="lowStockGo"/, 'Le tableau de bord doit proposer un raccourci vers le stock à surveiller');
+assert.match(html, /id="stockValue"/, 'Le tableau de bord doit afficher la valeur d’achat du stock restant');
+assert.match(html, /Math\.max\(0,Number\(item\.cost\)\|\|0\)\*Math\.max\(0,Number\(item\.qty\)\|\|0\)/, 'La valeur du stock doit utiliser le coût d’achat et la quantité restante');
 assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le raccourci stock doit afficher en premier les articles les plus bas');
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');

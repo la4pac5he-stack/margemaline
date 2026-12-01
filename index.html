@@ -564,15 +564,19 @@ function renderProducts(){
     if(enteredPrice===null)return;
     const actualPrice=Number(String(enteredPrice).trim().replace(',','.'));
     if(!Number.isFinite(actualPrice)||actualPrice<=0){alert('Entre un prix valide supérieur à 0 €.');return;}
+    const feeText=prompt('Frais réellement payés pour cette vente (€) — commission, livraison à ta charge, emballage… :','0');
+    if(feeText===null)return;
+    const saleFees=Number(String(feeText).trim().replace(',','.'));
+    if(!Number.isFinite(saleFees)||saleFees<0){alert('Entre des frais valides (0 € ou plus).');return;}
     const unitCost=Number(item.cost)||0;
     item.qty=Math.max(0,Number(item.qty||0)-1);
     item.soldCount=(Number(item.soldCount)||0)+1;
     item.soldRevenue=(Number(item.soldRevenue)||0)+actualPrice;
     const saleDate=Date.now();
-    const saleProfit=actualPrice-unitCost;
+    const saleProfit=actualPrice-unitCost-saleFees;
     item.soldProfit=(Number(item.soldProfit)||0)+saleProfit;
     item.salesHistory=Array.isArray(item.salesHistory)?item.salesHistory:[];
-    item.salesHistory.push({date:saleDate,revenue:actualPrice,profit:saleProfit});
+    item.salesHistory.push({date:saleDate,revenue:actualPrice,fees:saleFees,profit:saleProfit});
     item.lastSoldAt=saleDate;
     updated[index]=item;
     if(writeList('mm_products',updated)){products=updated;renderProducts();}
@@ -664,9 +668,9 @@ $('exportSales').addEventListener('click',()=>{
   const sales=products.flatMap(item=>(Array.isArray(item.salesHistory)?item.salesHistory:[]).map(sale=>({name:item.name,sale})));
   if(!sales.length){alert('Aucune vente détaillée à exporter pour le moment.');return;}
   csvDownload('margemaline-historique-ventes.csv',[
-    ['Date','Article','Prix réellement encaissé','Bénéfice estimé'],
+    ['Date','Article','Prix réellement encaissé','Frais réellement payés','Bénéfice net estimé'],
     ...sales.sort((a,b)=>(Number(a.sale.date)||0)-(Number(b.sale.date)||0)).map(({name,sale})=>[
-      new Date(Number(sale.date)||0).toLocaleString('fr-FR'),name,Number(sale.revenue)||0,Number(sale.profit)||0
+      new Date(Number(sale.date)||0).toLocaleString('fr-FR'),name,Number(sale.revenue)||0,Number(sale.fees)||0,Number(sale.profit)||0
     ])
   ]);
 });

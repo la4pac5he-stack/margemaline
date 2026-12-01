@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V40
+Version technique du service worker : V41
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V40 (service worker V40)
+- Version applicative : V41 (service worker V41)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
 - Dernier contenu vérifié de `index.html` : `15d5418ba42c7b6c5f9632dd0296eff17a4ca4ee`
 - Dernier contenu vérifié de `sw.js` : `d06ff32486e71f353c690848aca59c0ef263dafd`
-- Cache du service worker : `margemaline-v40`
+- Cache du service worker : `margemaline-v41`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -88,3 +88,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Ajout d'un rappel sur les frais d'importation/douane éventuels, retours, défauts, sécurité et invendus.
 - Aucun champ ni aucune donnée existante n'est supprimé ou migré.
 - Tests statiques renforcés ; cache PWA V40.
+
+
+## V41 — bénéfice des ventes plus précis
+- Lors de l'enregistrement d'une vente, saisie facultative des frais réellement payés (commission, livraison à charge, emballage, etc.), avec 0 € proposé par défaut.
+- Le bénéfice estimé de la vente déduit désormais ces frais en plus du coût d'achat.
+- L'historique conserve les frais par vente ; l'annulation de la dernière vente continue de rétablir les totaux à partir de son bénéfice enregistré.
+- L'export CSV des ventes contient désormais les frais réels et le bénéfice net estimé.
+- Les anciennes ventes sans champ de frais restent compatibles et sont considérées à 0 € de frais supplémentaires.
+- Service worker V41 pour actualiser les installations PWA.

@@ -429,7 +429,7 @@ function renderProducts(){
     return `
     <div class="item" data-product-card data-product-name="${escapeHtml(String(item.name||'').toLocaleLowerCase())}">
       <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(unitCost)} · Vente ${euro(unitPrice)} / unité</small><br><small class="muted">Stock : ${stock} · Vendus : ${sold}</small><br><small class="muted">CA réalisé : ${euro(item.soldRevenue||0)} · Bénéfice estimé : ${euro(item.soldProfit||0)}</small></div>
-      <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Réapprovisionner</button>${Array.isArray(item.salesHistory)&&item.salesHistory.length?'<br><button class="btn secondary" data-undo-sale="'+escapeHtml(item.id)+'" style="padding:5px 9px;font-size:12px;margin-top:5px">Annuler vente</button>':''}<br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
+      <div style="text-align:right"><button class="btn secondary" data-edit-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-bottom:5px">Modifier</button><br><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Réapprovisionner</button>${Array.isArray(item.salesHistory)&&item.salesHistory.length?'<br><button class="btn secondary" data-undo-sale="'+escapeHtml(item.id)+'" style="padding:5px 9px;font-size:12px;margin-top:5px">Annuler vente</button>':''}<br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
     </div>`;
   }).join(''):'Aucun article dans cette catégorie.'):'Aucun article pour le moment.';
   const productFilter=$('productFilter');
@@ -457,6 +457,26 @@ function renderProducts(){
       });
     };
   }
+  document.querySelectorAll('[data-edit-product]').forEach(button=>button.addEventListener('click',()=>{
+    const index=products.findIndex(item=>String(item.id)===button.dataset.editProduct);
+    if(index<0)return;
+    const current=products[index];
+    const nameText=prompt('Nom de l’article :',String(current.name||''));
+    if(nameText===null)return;
+    const name=nameText.trim();
+    if(!name){alert('Le nom ne peut pas être vide.');return;}
+    const costText=prompt('Prix d’achat unitaire (€) :',String(Number(current.cost)||0).replace('.',','));
+    if(costText===null)return;
+    const cost=Number(String(costText).trim().replace(',','.'));
+    if(!Number.isFinite(cost)||cost<0){alert('Entre un prix d’achat valide.');return;}
+    const priceText=prompt('Prix de vente prévu (€) :',String(Number(current.price)||0).replace('.',','));
+    if(priceText===null)return;
+    const price=Number(String(priceText).trim().replace(',','.'));
+    if(!Number.isFinite(price)||price<=0){alert('Entre un prix de vente supérieur à 0 €.');return;}
+    const updated=[...products];
+    updated[index]={...current,name,cost,price};
+    if(writeList('mm_products',updated)){products=updated;renderProducts();}
+  }));
   document.querySelectorAll('[data-sell-product]').forEach(button=>button.addEventListener('click',()=>{
     const index=products.findIndex(item=>String(item.id)===button.dataset.sellProduct);
     if(index<0||Number(products[index].qty||0)<1)return;

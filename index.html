@@ -249,6 +249,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
         <div class="muted">Comparaison des offres (coût total rendu)</div>
         <div id="supplierComparison" class="muted">Renseigne au moins un fournisseur et son prix.</div>
       </div>
+      <div class="actions"><button class="btn" id="saveSupplierOffers">💾 Enregistrer cette comparaison</button></div>
+      <h3 style="margin-top:14px">Mes comparaisons enregistrées</h3>
+      <div id="savedSupplierOffers" class="muted">Aucune comparaison enregistrée.</div>
       <p class="notice">Pense à inclure les éventuels frais de douane, TVA à l'importation, conversion et contrôle qualité dans « Autres frais ». Les délais et la fiabilité du vendeur restent à vérifier.</p>
     </div>
     <div class="card" style="margin-top:12px">
@@ -392,30 +395,33 @@ function downloadJson(filename,data){
 function exportBackup(){
   downloadJson('margemaline-sauvegarde.json',{
     app:'Margemaline',version:1,createdAt:new Date().toISOString(),
-    products:readList('mm_products'),studies:readList('mm_studies')
+    products:readList('mm_products'),studies:readList('mm_studies'),supplierOffers:readList('mm_supplier_offers')
   });
 }
 async function importBackup(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text());
-    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)){
+    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))){
       alert('Fichier invalide : choisis une sauvegarde Margemaline.');
       return;
     }
     if(!confirm('Restaurer cette sauvegarde ? Les listes actuelles seront remplacées par celles du fichier.'))return;
     const previousProducts=localStorage.getItem('mm_products');
     const previousStudies=localStorage.getItem('mm_studies');
+    const previousSupplierOffers=localStorage.getItem('mm_supplier_offers');
     try{
       localStorage.setItem('mm_products',JSON.stringify(data.products));
       localStorage.setItem('mm_studies',JSON.stringify(data.studies));
+      localStorage.setItem('mm_supplier_offers',JSON.stringify(data.supplierOffers||[]));
     }catch(error){
       if(previousProducts===null)localStorage.removeItem('mm_products');else localStorage.setItem('mm_products',previousProducts);
       if(previousStudies===null)localStorage.removeItem('mm_studies');else localStorage.setItem('mm_studies',previousStudies);
+      if(previousSupplierOffers===null)localStorage.removeItem('mm_supplier_offers');else localStorage.setItem('mm_supplier_offers',previousSupplierOffers);
       throw error;
     }
-    products=readList('mm_products');studies=readList('mm_studies');
-    renderProducts();renderStudies();
+    products=readList('mm_products');studies=readList('mm_studies');supplierOffers=readList('mm_supplier_offers');
+    renderProducts();renderStudies();renderSavedSupplierOffers();
     alert('Sauvegarde restaurée avec succès.');
   }catch(error){
     console.error('Restauration impossible',error);
@@ -433,6 +439,7 @@ let products=readList('mm_products');
 let productSortMode='name';
 let productFilterMode='all';
 let studies=readList('mm_studies');
+let supplierOffers=readList('mm_supplier_offers');
 
 function renderBusinessDashboard(){
   const now=new Date();
@@ -689,6 +696,40 @@ $('searchChina').addEventListener('click',()=>openProductSearch('china'));
 $('searchEbay').addEventListener('click',()=>openProductSearch('ebay'));
 $('searchEbaySold').addEventListener('click',()=>openProductSearch('sold'));
 
+function getCurrentSupplierOffers(){
+  const sell=Math.max(0,Number($('ssell').value)||0);
+  const fee=Math.min(100,Math.max(0,Number($('sfee').value)||0));
+  const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
+  const outbound=Math.max(0,Number($('soutbound').value)||0);
+  const extraSale=Math.max(0,Number($('sextra').value)||0);
+  const rate=1-(fee+charges)/100;
+  return [1,2,3].map(i=>({
+    name:$('offerName'+i).value.trim()||'Fournisseur '+i,
+    price:Math.max(0,Number($('offerPrice'+i).value)||0),
+    shipping:Math.max(0,Number($('offerShip'+i).value)||0),
+    other:Math.max(0,Number($('offerExtra'+i).value)||0)
+  })).filter(o=>['offerPrice','offerShip','offerExtra'].some(prefix=>$(prefix+([1,2,3].find(i=> $('offerName'+i).value.trim()===o.name)||1)).value.trim()!=='')||o.price>0||o.shipping>0||o.other>0)
+    .map(o=>({...o,total:o.price+o.shipping+o.other,profit:sell*rate-(o.price+o.shipping+o.other+outbound+extraSale)}))
+    .filter(o=>o.price>0||o.shipping>0||o.other>0);
+}
+function renderSavedSupplierOffers(){
+  const host=$('savedSupplierOffers');
+  if(!host)return;
+  host.innerHTML=supplierOffers.length?[...supplierOffers].sort((a,b)=>Number(b.id)-Number(a.id)).map(item=>'<div class="item"><div><strong>'+escapeHtml(item.product||'Produit sans nom')+'</strong><br><small class="muted">'+new Date(item.id).toLocaleDateString('fr-FR')+' · '+item.offers.length+' fournisseur(s)</small><br><small class="muted">'+item.offers.map(o=>escapeHtml(o.name)+' : '+euro(o.total)).join(' · ')+'</small></div><button class="btn danger" data-delete-offer="'+escapeHtml(item.id)+'" style="padding:6px 9px">Supprimer</button></div>').join(''):'Aucune comparaison enregistrée.';
+  host.querySelectorAll('[data-delete-offer]').forEach(button=>button.addEventListener('click',()=>{
+    if(!confirm('Supprimer cette comparaison enregistrée ?'))return;
+    const updated=supplierOffers.filter(item=>String(item.id)!==button.dataset.deleteOffer);
+    if(writeList('mm_supplier_offers',updated)){supplierOffers=updated;renderSavedSupplierOffers();}
+  }));
+}
+$('saveSupplierOffers').addEventListener('click',()=>{
+  const offers=getCurrentSupplierOffers();
+  if(!offers.length){alert('Renseigne au moins un prix fournisseur avant d’enregistrer.');return;}
+  const item={id:Date.now(),product:$('sname').value.trim()||'Produit sans nom',sell:Number($('ssell').value)||0,fee:Number($('sfee').value)||0,charges:Number($('scharges').value)||0,outbound:Number($('soutbound').value)||0,extraSale:Number($('sextra').value)||0,offers};
+  const updated=[...supplierOffers,item];
+  if(writeList('mm_supplier_offers',updated)){supplierOffers=updated;renderSavedSupplierOffers();alert('Comparaison enregistrée. Elle sera conservée sur cet appareil et incluse dans tes sauvegardes.');}
+});
+
 function compareSupplierOffers(){
   const sell=Math.max(0,Number($('ssell').value)||0);
   const fee=Math.min(100,Math.max(0,Number($('sfee').value)||0));
@@ -882,6 +923,7 @@ document.querySelectorAll('[data-market-product]').forEach(button=>button.addEve
 calc();
 studyCalc();
 compareSupplierOffers();
+renderSavedSupplierOffers();
 renderProducts();
 renderStudies();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){

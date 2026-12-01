@@ -638,7 +638,7 @@ $('copyAd').addEventListener('click',async()=>{
   catch(error){$('adtext').select();const copied=document.execCommand('copy');alert(copied?'Annonce copiée !':'Copie impossible sur ce navigateur.');}
 });
 
-const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','scompetitor'];
+const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','scompetitor','smarketSold','smarketListings','ssourceChecked'];
 function studyCalc(){
   const cost=Math.max(0,Number($('scost').value)||0);
   const inbound=Math.max(0,Number($('sinbound').value)||0);

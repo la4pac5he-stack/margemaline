@@ -218,6 +218,17 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <label class="field"><span>Prix concurrent observé (€)</span><input id="scompetitor" type="number" min="0" step=".01" placeholder="Facultatif"></label>
     </div>
     <div class="card" style="margin-top:12px">
+      <h3>🌏 Recherche intelligente multi-marchés</h3>
+      <p class="muted">Lance des recherches préremplies à partir du nom du produit : compare les prix en France et repère des fournisseurs internationaux, dont des plateformes chinoises.</p>
+      <div class="actions">
+        <button class="btn" id="searchFrance">Comparer les prix en France</button>
+        <button class="btn secondary" id="searchChina">Chercher des fournisseurs en Chine</button>
+        <button class="btn secondary" id="searchEbay">Voir les annonces eBay</button>
+        <button class="btn secondary" id="searchEbaySold">Voir les ventes terminées eBay</button>
+      </div>
+      <p class="notice">Ces boutons ouvrent des recherches externes, ils ne récupèrent pas automatiquement les prix. Vérifie les frais, les délais, la qualité, les vendeurs et les ventes réellement conclues avant tout achat. Les ventes terminées eBay peuvent demander une connexion.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
       <h3>🧭 Vérification du marché</h3>
       <p class="muted">Inspiré des places de marché chinoises : observe les ventes conclues, la concurrence et vérifie le vendeur ou l'article. Saisis uniquement ce que tu as réellement vérifié.</p>
       <div class="grid">
@@ -639,6 +650,22 @@ $('copyAd').addEventListener('click',async()=>{
 });
 
 const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','scompetitor','smarketSold','smarketListings','ssourceChecked'];
+function openProductSearch(kind){
+  const name=$('sname').value.trim();
+  if(!name){alert('Saisis d’abord le nom du produit à rechercher.');$('sname').focus();return;}
+  const encoded=encodeURIComponent(name);
+  let url='';
+  if(kind==='france')url='https://www.google.com/search?q='+encodeURIComponent('site:vinted.fr OR site:leboncoin.fr OR site:ebay.fr '+name);
+  if(kind==='china')url='https://www.google.com/search?q='+encodeURIComponent('(site:aliexpress.com OR site:1688.com OR site:alibaba.com) '+name+' supplier wholesale');
+  if(kind==='ebay')url='https://www.ebay.fr/sch/i.html?_nkw='+encoded;
+  if(kind==='sold')url='https://www.ebay.fr/sch/i.html?_nkw='+encoded+'&LH_Sold=1&LH_Complete=1';
+  if(url)window.open(url,'_blank','noopener,noreferrer');
+}
+$('searchFrance').addEventListener('click',()=>openProductSearch('france'));
+$('searchChina').addEventListener('click',()=>openProductSearch('china'));
+$('searchEbay').addEventListener('click',()=>openProductSearch('ebay'));
+$('searchEbaySold').addEventListener('click',()=>openProductSearch('sold'));
+
 function studyCalc(){
   const cost=Math.max(0,Number($('scost').value)||0);
   const inbound=Math.max(0,Number($('sinbound').value)||0);

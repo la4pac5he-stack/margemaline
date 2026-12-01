@@ -229,6 +229,29 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <p class="notice">Ces boutons ouvrent des recherches externes, ils ne récupèrent pas automatiquement les prix. Vérifie les frais, les délais, la qualité, les vendeurs et les ventes réellement conclues avant tout achat. Les ventes terminées eBay peuvent demander une connexion.</p>
     </div>
     <div class="card" style="margin-top:12px">
+      <h3>🧮 Comparer jusqu'à 3 fournisseurs</h3>
+      <p class="muted">Après tes recherches, saisis les offres trouvées. MargeMaline calcule le vrai coût d'achat avec livraison et estime le bénéfice pour chaque fournisseur.</p>
+      <div class="grid">
+        <label class="field"><span>Fournisseur 1</span><input id="offerName1" placeholder="Ex. Alibaba"></label>
+        <label class="field"><span>Prix article (€)</span><input id="offerPrice1" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Livraison (€)</span><input id="offerShip1" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Autres frais (€)</span><input id="offerExtra1" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Fournisseur 2</span><input id="offerName2" placeholder="Ex. AliExpress"></label>
+        <label class="field"><span>Prix article (€)</span><input id="offerPrice2" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Livraison (€)</span><input id="offerShip2" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Autres frais (€)</span><input id="offerExtra2" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Fournisseur 3</span><input id="offerName3" placeholder="Ex. 1688"></label>
+        <label class="field"><span>Prix article (€)</span><input id="offerPrice3" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Livraison (€)</span><input id="offerShip3" type="number" min="0" step=".01" placeholder="0"></label>
+        <label class="field"><span>Autres frais (€)</span><input id="offerExtra3" type="number" min="0" step=".01" placeholder="0"></label>
+      </div>
+      <div class="result">
+        <div class="muted">Comparaison des offres (coût total rendu)</div>
+        <div id="supplierComparison" class="muted">Renseigne au moins un fournisseur et son prix.</div>
+      </div>
+      <p class="notice">Pense à inclure les éventuels frais de douane, TVA à l'importation, conversion et contrôle qualité dans « Autres frais ». Les délais et la fiabilité du vendeur restent à vérifier.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
       <h3>🧭 Vérification du marché</h3>
       <p class="muted">Inspiré des places de marché chinoises : observe les ventes conclues, la concurrence et vérifie le vendeur ou l'article. Saisis uniquement ce que tu as réellement vérifié.</p>
       <div class="grid">
@@ -666,6 +689,27 @@ $('searchChina').addEventListener('click',()=>openProductSearch('china'));
 $('searchEbay').addEventListener('click',()=>openProductSearch('ebay'));
 $('searchEbaySold').addEventListener('click',()=>openProductSearch('sold'));
 
+function compareSupplierOffers(){
+  const sell=Math.max(0,Number($('ssell').value)||0);
+  const fee=Math.min(100,Math.max(0,Number($('sfee').value)||0));
+  const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
+  const outbound=Math.max(0,Number($('soutbound').value)||0);
+  const extraSale=Math.max(0,Number($('sextra').value)||0);
+  const rate=1-(fee+charges)/100;
+  const offers=[1,2,3].map(i=>{
+    const name=$('offerName'+i).value.trim()||'Fournisseur '+i;
+    const price=Math.max(0,Number($('offerPrice'+i).value)||0);
+    const shipping=Math.max(0,Number($('offerShip'+i).value)||0);
+    const other=Math.max(0,Number($('offerExtra'+i).value)||0);
+    const entered=['offerPrice'+i,'offerShip'+i,'offerExtra'+i].some(id=>$(id).value.trim()!=='');
+    return {name,price,shipping,other,total:price+shipping+other,profit:sell*rate-(price+shipping+other+outbound+extraSale),entered};
+  }).filter(o=>o.entered);
+  offers.sort((a,b)=>a.total-b.total);
+  $('supplierComparison').innerHTML=offers.length?offers.map((o,i)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span><strong>'+(i===0?'🥇 ':'')+escapeHtml(o.name)+'</strong><br><small class="muted">Article '+euro(o.price)+' + livraison '+euro(o.shipping)+' + autres '+euro(o.other)+'</small></span><span style="text-align:right"><strong>'+euro(o.total)+'</strong><br><small class="muted">Bénéfice estimé '+euro(o.profit)+'</small></span></div>').join(''):'Renseigne au moins un fournisseur et son prix.';
+}
+[1,2,3].forEach(i=>['offerName','offerPrice','offerShip','offerExtra'].forEach(prefix=>$(prefix+i).addEventListener('input',compareSupplierOffers)));
+['ssell','sfee','scharges','soutbound','sextra'].forEach(id=>$(id).addEventListener('input',compareSupplierOffers));
+
 function studyCalc(){
   const cost=Math.max(0,Number($('scost').value)||0);
   const inbound=Math.max(0,Number($('sinbound').value)||0);
@@ -837,6 +881,7 @@ document.querySelectorAll('[data-market-product]').forEach(button=>button.addEve
 }));
 calc();
 studyCalc();
+compareSupplierOffers();
 renderProducts();
 renderStudies();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){

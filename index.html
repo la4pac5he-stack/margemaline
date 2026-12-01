@@ -599,6 +599,7 @@ function renderProducts(){
     const item={...updated[index]};
     const history=Array.isArray(item.salesHistory)?[...item.salesHistory]:[];
     if(!history.length)return;
+    if(!confirm('Annuler la dernière vente de « '+String(item.name||'cet article')+' » ? Le stock et les totaux seront rétablis.'))return;
     const sale=history.pop();
     item.salesHistory=history;
     item.qty=(Number(item.qty)||0)+1;

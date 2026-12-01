@@ -30,6 +30,9 @@ assert.match(html, /les frais de plateforme et charges absorbent 100 % ou plus/i
 assert.match(html, /value="market-good"/, 'Un filtre pour les signaux marché encourageants doit exister');
 assert.match(html, /value="market-check"/, 'Un filtre pour les signaux marché à approfondir doit exister');
 assert.match(html, /value="market-low"/, 'Un filtre pour les preuves marché insuffisantes doit exister');
+assert.match(html, /aucune vente comparable réellement conclue/i, 'Une absence de ventes comparables doit déclencher une alerte');
+assert.match(html, /frais d'importation et de douane/i, 'Les frais d’importation et risques cachés doivent être rappelés');
+assert.match(html, /beaucoup d’annonces concurrentes et peu de ventes conclues/i, 'Une concurrence forte sans ventes doit déclencher une alerte');
 assert.match(sw, /CACHE_PREFIX/);
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
 assert.match(sw, /request\.mode === 'navigate'/);

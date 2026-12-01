@@ -142,6 +142,10 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <div id="lowStockList" class="muted">Aucune alerte.</div>
   </article>
   <article class="card" style="margin-top:13px">
+    <h2>Dernières ventes</h2>
+    <div id="recentSales" class="muted">Tes ventes enregistrées apparaîtront ici.</div>
+  </article>
+  <article class="card" style="margin-top:13px">
     <h2>Bienvenue sur Margemaline</h2>
     <p class="muted">Calcule la marge d'un produit, ajoute-le à tes articles et prépare tes annonces. Tes données restent sur ton téléphone.</p>
     <div class="actions"><button class="btn" data-go="calc">Calculer une marge</button><button class="btn secondary" data-go="products">Ajouter un article</button></div>
@@ -475,6 +479,12 @@ function renderBusinessDashboard(){
   $('lowStockCount').textContent=low.length;
   $('lowStockDetail').textContent=low.length?'Produit(s) à réapprovisionner ou à surveiller':'Aucun produit sous le seuil';
   $('lowStockList').innerHTML=low.length?low.map(item=>'<div class="item"><div><strong>'+escapeHtml(item.name)+'</strong><br><small class="muted">Stock restant : '+Math.max(0,Number(item.qty)||0)+'</small></div><strong>'+((Number(item.qty)||0)===0?'Rupture':'Stock faible')+'</strong></div>').join(''):'Aucun produit à 2 unités ou moins.';
+  const recentSales=products.flatMap(item=>(Array.isArray(item.salesHistory)?item.salesHistory:[]).map(sale=>({name:item.name,sale})))
+    .sort((a,b)=>(Number(b.sale.date)||0)-(Number(a.sale.date)||0)).slice(0,5);
+  $('recentSales').innerHTML=recentSales.length?recentSales.map(({name,sale})=>{
+    const date=Number(sale.date)||0;
+    return '<div class="item"><div><strong>'+escapeHtml(name||'Article')+'</strong><br><small class="muted">'+(date?new Date(date).toLocaleString('fr-FR'):'Date inconnue')+' · Frais '+euro(sale.fees||0)+'</small></div><div style="text-align:right"><strong>'+euro(sale.revenue||0)+'</strong><br><small style="font-weight:700;color:'+(Number(sale.profit)>=0?'#16804a':'#b42318')+'">Bénéfice '+euro(sale.profit||0)+'</small></div></div>';
+  }).join(''):'Aucune vente enregistrée pour le moment.';
 }
 function renderProducts(){
   $('count').textContent=products.length;

@@ -121,6 +121,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Mes articles</h2><button class="btn secondary" id="export">Exporter CSV</button></div>
     <label class="field" style="margin-top:10px"><span>Rechercher un article</span><input id="productSearch" type="search" placeholder="Tape le nom d’un article…"></label>
     <label class="field"><span>Trier les articles</span><select id="productSort"><option value="name">Nom (A à Z)</option><option value="stock">Stock le plus faible</option><option value="profit">Meilleur bénéfice</option><option value="sold">Plus vendus</option></select></label>
+    <label class="field"><span>Afficher</span><select id="productFilter"><option value="all">Tous les articles</option><option value="low">Stock faible (1 à 2)</option><option value="out">En rupture (0)</option><option value="available">En stock (3 ou plus)</option></select></label>
     <div id="productList" class="muted">Aucun article pour le moment.</div>
   </article>
 </section>
@@ -303,6 +304,7 @@ document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('
 
 let products=readList('mm_products');
 let productSortMode='name';
+let productFilterMode='all';
 let studies=readList('mm_studies');
 
 function renderBusinessDashboard(){
@@ -335,7 +337,14 @@ function renderProducts(){
     if(productSortMode==='sold')return (Number(b.soldCount)||0)-(Number(a.soldCount)||0);
     return String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'});
   });
-  $('productList').innerHTML=products.length?sortedProducts.map(item=>{
+  const filteredProducts=sortedProducts.filter(item=>{
+    const stock=Math.max(0,Number(item.qty)||0);
+    if(productFilterMode==='low')return stock>0&&stock<=2;
+    if(productFilterMode==='out')return stock===0;
+    if(productFilterMode==='available')return stock>=3;
+    return true;
+  });
+  $('productList').innerHTML=products.length?(filteredProducts.length?filteredProducts.map(item=>{
     const stock=Math.max(0,Number(item.qty)||0);
     const sold=Math.max(0,Number(item.soldCount)||0);
     const unitCost=Math.max(0,Number(item.cost)||0);
@@ -345,7 +354,15 @@ function renderProducts(){
       <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(unitCost)} · Vente ${euro(unitPrice)} / unité</small><br><small class="muted">Stock : ${stock} · Vendus : ${sold}</small><br><small class="muted">CA réalisé : ${euro(item.soldRevenue||0)} · Bénéfice estimé : ${euro(item.soldProfit||0)}</small></div>
       <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Réapprovisionner</button>${Array.isArray(item.salesHistory)&&item.salesHistory.length?'<br><button class="btn secondary" data-undo-sale="'+escapeHtml(item.id)+'" style="padding:5px 9px;font-size:12px;margin-top:5px">Annuler vente</button>':''}<br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
     </div>`;
-  }).join(''):'Aucun article pour le moment.';
+  }).join(''):'Aucun article dans cette catégorie.'):'Aucun article pour le moment.';
+  const productFilter=$('productFilter');
+  if(productFilter){
+    productFilter.value=productFilterMode;
+    productFilter.onchange=()=>{
+      productFilterMode=productFilter.value;
+      renderProducts();
+    };
+  }
   const productSort=$('productSort');
   if(productSort){
     productSort.value=productSortMode;

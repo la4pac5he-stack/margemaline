@@ -156,6 +156,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <strong id="studyProfit">13,41 €</strong>
       <div id="studyDetails" class="muted">Marge nette estimée : 53,9 %</div>
       <p id="studyVerdict"><span class="pill">À étudier</span></p>
+      <p id="studyRecommendation" class="notice">Conseil simple : vérifie les ventes réellement conclues avant d'acheter.</p>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>⚖️ Comparateur de prix</h3>
@@ -440,7 +441,16 @@ function studyCalc(){
   const roi=totalCost?profit/totalCost*100:0;
   $('studyProfit').textContent=euro(profit);
   $('studyDetails').textContent='Marge estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
-  $('studyVerdict').innerHTML=profit>0&&margin>=25?'<span class="pill">Potentiel intéressant à vérifier</span>':profit>0?'<span class="pill">Marge faible : prudence</span>':'<span class="pill" style="background:#fee4e2;color:#b42318">Non rentable avec ces paramètres</span>';
+  $('studyVerdict').innerHTML=profit<=0?'<span class="pill" style="background:#fee4e2;color:#b42318">À éviter</span>':margin<15?'<span class="pill">Marge trop faible</span>':margin<25?'<span class="pill">À vérifier</span>':'<span class="pill">Bon potentiel sur le papier</span>';
+  $('studyRecommendation').textContent=profit<=0
+    ?'Conseil : n’achète pas à ce prix, tu risques de perdre de l’argent.'
+    :margin<15
+      ?'Conseil : garde ton argent pour un produit avec une meilleure marge.'
+      :margin<25
+        ?'Conseil : compare quelques ventes réellement conclues et commence avec une toute petite quantité.'
+        :competitor>0&&sell>competitor*1.1
+          ?'Conseil : ton prix est nettement au-dessus du concurrent. Vérifie que les acheteurs paient vraiment ce prix.'
+          :'Conseil : le calcul est encourageant, mais teste avec 1 ou 2 articles avant d’investir davantage.';
   const breakEven=rate>0?totalCost/rate:Infinity;
   const target20=rate>0.20?totalCost/(rate-0.20):Infinity;
   const competitorProfit=competitor>0?competitor*rate-totalCost:null;

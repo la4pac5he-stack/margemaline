@@ -689,7 +689,7 @@ function renderStudies(){
   $('studyList').innerHTML=visible.length?visible.map((item,index)=>`
     <div class="item">
       <div><strong>${index+1}. ${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${number(item,'fee')} % · Charges ${number(item,'charges')} %</small><br><small class="muted">Concurrent : ${number(item,'competitor')>0?euro(item.competitor):'non renseigné'} · ROI : ${number(item,'roi').toFixed(1).replace('.',',')} %</small></div>
-      <div style="text-align:right"><strong>${euro(item.profit)}</strong><br><small class="muted">${number(item,'margin').toFixed(1).replace('.',',')} % de marge</small><br><button class="btn secondary" data-load-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin:5px 0">Reprendre</button><br><button class="btn danger" data-delete-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
+      <div style="text-align:right"><strong>${euro(item.profit)}</strong><br><small class="muted">${number(item,'margin').toFixed(1).replace('.',',')} % de marge</small><br><button class="btn secondary" data-load-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin:5px 0">Reprendre</button><br><button class="btn secondary" data-duplicate-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-bottom:5px">Dupliquer</button><br><button class="btn danger" data-delete-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
     </div>`).join(''):(studies.length?'Aucun résultat. Modifie ta recherche ou ton filtre.':'Aucun produit étudié pour le moment.');
   document.querySelectorAll('[data-load-study]').forEach(button=>button.addEventListener('click',()=>{
     const item=studies.find(entry=>String(entry.id)===button.dataset.loadStudy);
@@ -707,6 +707,17 @@ function renderStudies(){
     switchTab('study');
     $('sname').focus();
     alert('Étude rechargée. Tu peux modifier les chiffres puis enregistrer une nouvelle version.');
+  }));
+  document.querySelectorAll('[data-duplicate-study]').forEach(button=>button.addEventListener('click',()=>{
+    const source=studies.find(entry=>String(entry.id)===button.dataset.duplicateStudy);
+    if(!source)return;
+    const copy={...source,id:Date.now(),name:String(source.name||'Produit')+' (copie)'};
+    const updated=[...studies,copy];
+    if(writeList('mm_studies',updated)){
+      studies=updated;
+      renderStudies();
+      alert('Copie créée. Tu peux la reprendre pour modifier ses chiffres.');
+    }
   }));
   document.querySelectorAll('[data-delete-study]').forEach(button=>button.addEventListener('click',()=>{
     if(!confirm('Supprimer ce produit étudié ?'))return;

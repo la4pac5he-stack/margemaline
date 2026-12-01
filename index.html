@@ -227,6 +227,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
         <button class="btn secondary" id="searchEbaySold">Voir les ventes terminées eBay</button>
       </div>
       <p class="notice">Ces boutons ouvrent des recherches externes, ils ne récupèrent pas automatiquement les prix. Vérifie les frais, les délais, la qualité, les vendeurs et les ventes réellement conclues avant tout achat. Les ventes terminées eBay peuvent demander une connexion.</p>
+      <p class="notice">Avant une commande, pense aussi aux frais d'importation et de douane éventuels, aux retours, aux produits défectueux, aux obligations de sécurité et au coût d'un invendu. Ils peuvent réduire fortement le bénéfice affiché s'ils ne sont pas saisis.</p>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>🧮 Comparer jusqu'à 3 fournisseurs</h3>
@@ -803,6 +804,15 @@ function studyCalc(){
   const marketLabel=marketPoints>=5?'Signaux encourageants':marketPoints>=3?'À approfondir':'Pas assez de preuves';
   $('marketSignal').textContent=marketLabel;
   $('marketSignalDetail').textContent=marketPoints>=5?'Des ventes comparables, une concurrence limitée et une vérification sont renseignées. Teste avec une petite quantité.':marketPoints>=3?'Certains signaux sont présents, mais vérifie davantage les ventes réelles ou la concurrence avant d’acheter.':'Il manque des preuves de demande, une comparaison de concurrence ou la vérification du vendeur/article.';
+  if(rate>0&&profit>0){
+    if(marketSold===0){
+      $('studyRecommendation').textContent='Prudence : aucune vente comparable réellement conclue n’est renseignée. Ne commande pas en quantité ; vérifie les ventes terminées et teste au maximum 1 ou 2 unités.';
+    }else if(marketListings>20&&marketSold<5){
+      $('studyRecommendation').textContent='Attention : beaucoup d’annonces concurrentes et peu de ventes conclues sont renseignées. Le produit peut être difficile à revendre ; évite un achat en volume.';
+    }else if(!sourceChecked){
+      $('studyRecommendation').textContent='Avant d’acheter, vérifie le vendeur et l’article : avis récents, photos réelles, qualité, délais et conditions de retour.';
+    }
+  }
   return {cost:landed,purchaseCost:cost,inbound,sell,fee,outbound,extra,charges,competitor,profit,margin,roi,marketSold,marketListings,sourceChecked};
 }studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
 

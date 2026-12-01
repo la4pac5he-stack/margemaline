@@ -136,6 +136,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <article class="card"><div class="metric-icon">📅</div><h2>Bénéfice du mois</h2><div class="metric" id="monthProfit">0,00 €</div><small class="muted" id="monthSalesCount">0 vente enregistrée ce mois</small></article>
     <article class="card"><div class="metric-icon">🏆</div><h2>Meilleur produit</h2><div class="metric" id="topProduct" style="font-size:21px">—</div><small class="muted" id="topProductDetail">Selon le bénéfice cumulé enregistré</small></article>
     <article class="card"><div class="metric-icon">⚠️</div><h2>Stock faible</h2><div class="metric" id="lowStockCount">0</div><small class="muted" id="lowStockDetail">Produits avec 2 unités ou moins</small></article>
+    <article class="card"><div class="metric-icon">📦</div><h2>Valeur du stock</h2><div class="metric" id="stockValue">0,00 €</div><small class="muted">Prix d'achat des articles encore en stock</small></article>
   </div>
   <article class="card" style="margin-top:13px">
     <h2>Alertes de stock</h2>
@@ -483,6 +484,8 @@ function renderBusinessDashboard(){
   const ranked=[...products].filter(item=>(Number(item.soldCount)||0)>0).sort((a,b)=>(Number(b.soldProfit)||0)-(Number(a.soldProfit)||0));
   $('topProduct').textContent=ranked.length?escapeHtml(ranked[0].name):'—';
   $('topProductDetail').textContent=ranked.length?euro(ranked[0].soldProfit||0)+' de bénéfice estimé cumulé':'Enregistre une vente pour établir le classement';
+  const stockValue=products.reduce((sum,item)=>sum+Math.max(0,Number(item.cost)||0)*Math.max(0,Number(item.qty)||0),0);
+  $('stockValue').textContent=euro(stockValue);
   const low=products.filter(item=>Math.max(0,Number(item.qty)||0)<=2);
   $('lowStockCount').textContent=low.length;
   $('lowStockDetail').textContent=low.length?'Produit(s) à réapprovisionner ou à surveiller':'Aucun produit sous le seuil';

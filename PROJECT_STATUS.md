@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V45
+Version technique du service worker : V46
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -13,7 +13,7 @@ Application mobile/PWA simple pour étudier des produits à revendre, calculer l
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
 - Dernier contenu vérifié de `index.html` : mise à jour V45 (SHA après publication à confirmer)
 - Dernier contenu vérifié de `sw.js` : mise à jour V45 (SHA après publication à confirmer)
-- Cache du service worker : `margemaline-v45`
+- Cache du service worker : `margemaline-v46`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -132,3 +132,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Aucun stock ni historique n'est modifié.
 - Tests statiques ajoutés pour vérifier le raccourci et son tri.
 - Service worker V45 pour actualiser les installations PWA.
+
+
+## V46 — valeur du stock restant
+- Le tableau de bord affiche désormais la valeur d'achat du stock encore disponible.
+- Calcul : coût d'achat unitaire × quantité restante, additionné pour tous les articles.
+- Il s'agit d'une estimation du coût immobilisé dans le stock, pas d'une valeur de revente ni d'un bénéfice.
+- Aucune donnée existante n'est modifiée.
+- Test statique ajouté pour contrôler le calcul.
+- Service worker V46.

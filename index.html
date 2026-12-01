@@ -702,7 +702,7 @@ function getCurrentSupplierOffers(){
   const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
   const outbound=Math.max(0,Number($('soutbound').value)||0);
   const extraSale=Math.max(0,Number($('sextra').value)||0);
-  const rate=1-(fee+charges)/100;
+  const rate=Math.max(0,1-(fee+charges)/100);
   return [1,2,3].map(i=>{
     const entered=['offerPrice','offerShip','offerExtra'].some(prefix=>$(prefix+i).value.trim()!=='');
     const name=$('offerName'+i).value.trim()||'Fournisseur '+i;
@@ -736,7 +736,7 @@ function compareSupplierOffers(){
   const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
   const outbound=Math.max(0,Number($('soutbound').value)||0);
   const extraSale=Math.max(0,Number($('sextra').value)||0);
-  const rate=1-(fee+charges)/100;
+  const rate=Math.max(0,1-(fee+charges)/100);
   const offers=[1,2,3].map(i=>{
     const name=$('offerName'+i).value.trim()||'Fournisseur '+i;
     const price=Math.max(0,Number($('offerPrice'+i).value)||0);
@@ -762,14 +762,16 @@ function studyCalc(){
   const competitor=Math.max(0,Number($('scompetitor').value)||0);
   const landed=cost+inbound;
   const totalCost=landed+outbound+extra;
-  const rate=1-(fee+charges)/100;
+  const rate=Math.max(0,1-(fee+charges)/100);
   const profit=sell*rate-totalCost;
   const margin=sell?profit/sell*100:0;
   const roi=totalCost?profit/totalCost*100:0;
   $('studyProfit').textContent=euro(profit);
   $('studyDetails').textContent='Marge estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
   $('studyVerdict').innerHTML=profit<=0?'<span class="pill" style="background:#fee4e2;color:#b42318">À éviter</span>':margin<15?'<span class="pill">Marge trop faible</span>':margin<25?'<span class="pill">À vérifier</span>':'<span class="pill">Bon potentiel sur le papier</span>';
-  $('studyRecommendation').textContent=profit<=0
+  $('studyRecommendation').textContent=rate<=0
+    ?'Attention : les frais de plateforme et charges absorbent 100 % ou plus du prix de vente. Corrige les taux avant de prendre une décision.'
+    :profit<=0
     ?'Conseil : n’achète pas à ce prix, tu risques de perdre de l’argent.'
     :margin<15
       ?'Conseil : garde ton argent pour un produit avec une meilleure marge.'

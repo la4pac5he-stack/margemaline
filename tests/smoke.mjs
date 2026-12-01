@@ -55,3 +55,6 @@ assert.equal(manifest.lang, 'fr');
 assert.ok(manifest.icons?.length, 'Une icône PWA doit être déclarée');
 
 console.log('Contrôles MargeMaline : OK');
+
+assert.match(html, /id="maxBuyCost20"/, 'L’étude doit afficher le coût d’achat et livraison maximal pour viser 20 % de marge');
+assert.match(html, /sell\*\(rate-0\.20\)-outbound-extra/, 'Le coût maximum doit tenir compte des frais et de la marge cible');

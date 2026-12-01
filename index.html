@@ -120,6 +120,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   <article class="card" style="margin-top:13px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Mes articles</h2><button class="btn secondary" id="export">Exporter CSV</button></div>
     <label class="field" style="margin-top:10px"><span>Rechercher un article</span><input id="productSearch" type="search" placeholder="Tape le nom d’un article…"></label>
+    <label class="field"><span>Trier les articles</span><select id="productSort"><option value="name">Nom (A à Z)</option><option value="stock">Stock le plus faible</option><option value="profit">Meilleur bénéfice</option><option value="sold">Plus vendus</option></select></label>
     <div id="productList" class="muted">Aucun article pour le moment.</div>
   </article>
 </section>
@@ -301,6 +302,7 @@ document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener(
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.go)));
 
 let products=readList('mm_products');
+let productSortMode='name';
 let studies=readList('mm_studies');
 
 function renderBusinessDashboard(){
@@ -327,7 +329,13 @@ function renderProducts(){
   const soldProfit=products.reduce((sum,item)=>sum+(Number(item.soldProfit)||0),0);
   $('revenue').textContent=euro(soldRevenue);
   $('profit').textContent=euro(soldProfit);
-  $('productList').innerHTML=products.length?products.map(item=>{
+  const sortedProducts=[...products].sort((a,b)=>{
+    if(productSortMode==='stock')return (Number(a.qty)||0)-(Number(b.qty)||0);
+    if(productSortMode==='profit')return (Number(b.soldProfit)||0)-(Number(a.soldProfit)||0);
+    if(productSortMode==='sold')return (Number(b.soldCount)||0)-(Number(a.soldCount)||0);
+    return String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'});
+  });
+  $('productList').innerHTML=products.length?sortedProducts.map(item=>{
     const stock=Math.max(0,Number(item.qty)||0);
     const sold=Math.max(0,Number(item.soldCount)||0);
     const unitCost=Math.max(0,Number(item.cost)||0);
@@ -338,6 +346,14 @@ function renderProducts(){
       <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Réapprovisionner</button>${Array.isArray(item.salesHistory)&&item.salesHistory.length?'<br><button class="btn secondary" data-undo-sale="'+escapeHtml(item.id)+'" style="padding:5px 9px;font-size:12px;margin-top:5px">Annuler vente</button>':''}<br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
     </div>`;
   }).join(''):'Aucun article pour le moment.';
+  const productSort=$('productSort');
+  if(productSort){
+    productSort.value=productSortMode;
+    productSort.onchange=()=>{
+      productSortMode=productSort.value;
+      renderProducts();
+    };
+  }
   const productSearch=$('productSearch');
   if(productSearch){
     productSearch.oninput=()=>{

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="Margemaline — calcule tes marges et organise tes ventes gratuitement.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Margemaline — Ta marge, tes ventes</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#697386;--line:#e7eaf1;--violet:#6941c6;--mint:#d9f7e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#111827;color:white;padding:22px 18px 26px;border-radius:0 0 25px 25px}
+header .top{display:flex;justify-content:space-between;align-items:center;max-width:900px;margin:auto}
+h1{font-size:25px;margin:0;font-weight:850;letter-spacing:-.7px}header p{color:#cbd5e1;margin:7px auto 0;max-width:900px}
+.wrap{max-width:900px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 14px}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:10px 14px;color:var(--ink);font-weight:650}
+.tabs button.active{background:var(--violet);color:white;border-color:var(--violet)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 4px 18px #17203308}
+.card h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.metric{font-size:29px;font-weight:850;letter-spacing:-1px}
+.field{display:block;margin:10px 0}.field span{display:block;font-size:13px;font-weight:650;color:#4b5565;margin-bottom:5px}
+input,textarea{width:100%;border:1px solid #d8dce6;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:110px;resize:vertical}.btn{border:0;border-radius:12px;background:var(--violet);color:white;padding:12px 15px;font-weight:750;font:inherit;cursor:pointer}
+.btn.secondary{background:#eee9fb;color:#4b2b9b}.btn.danger{background:#fee4e2;color:#b42318}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.result{background:#f0ebff;border-radius:13px;padding:13px;margin-top:12px}
+.result strong{font-size:21px}.hidden{display:none!important}.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.pill{display:inline-block;background:var(--mint);padding:4px 9px;border-radius:20px;font-size:12px;font-weight:750}
+.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(min-width:650px){header{padding-top:30px}.wrap{padding-top:22px}}
+</style></head><body>
+<header><div class="top"><h1>✦ margem<span style="color:#c4a7ff">maline</span></h1><span class="pill">100 % gratuit</span></div><p>Comprends tes marges. Organise tes ventes. Fais grandir ton activité.</p></header>
+<main class="wrap">
+<nav class="tabs" aria-label="Navigation"><button class="active" data-tab="home">Accueil</button><button data-tab="calc">Calcul marge</button><button data-tab="products">Mes articles</button><button data-tab="ads">Mes annonces</button></nav>
+<section id="home" class="panel"><div class="grid">
+<article class="card"><h2>💶 Chiffre d'affaires potentiel</h2><div class="metric" id="revenue">0,00 €</div><small class="muted">Total des prix de vente enregistrés</small></article>
+<article class="card"><h2>📈 Bénéfice estimé</h2><div class="metric" id="profit">0,00 €</div><small class="muted">Vente moins coûts d'achat</small></article>
+<article class="card"><h2>📦 Articles enregistrés</h2><div class="metric" id="count">0</div><small class="muted">Données conservées sur cet appareil</small></article></div>
+<article class="card" style="margin-top:13px"><h2>Bienvenue sur Margemaline</h2><p class="muted">Calcule la marge d'un produit, ajoute-le à tes articles et prépare tes annonces. Tes données restent sur ton téléphone.</p><div class="actions"><button class="btn" data-go="calc">Calculer une marge</button><button class="btn secondary" data-go="products">Ajouter un article</button></div></article></section>
+<section id="calc" class="panel hidden"><article class="card"><h2>🧮 Calculateur de marge</h2><div class="grid">
+<label class="field"><span>Prix d'achat (€)</span><input id="buy" type="number" min="0" step=".01" value="10"></label>
+<label class="field"><span>Frais supplémentaires (€)</span><input id="fees" type="number" min="0" step=".01" value="0"></label>
+<label class="field"><span>Prix de vente (€)</span><input id="sell" type="number" min="0" step=".01" value="25"></label>
+<label class="field"><span>Quantité</span><input id="qty" type="number" min="1" step="1" value="1"></label></div>
+<div class="result"><div class="muted">Bénéfice estimé total</div><strong id="calcProfit">15,00 €</strong><div id="calcDetails" class="muted">Marge : 60 % · Bénéfice par article : 15,00 €</div></div>
+<div class="actions"><button class="btn" id="saveCalc">Enregistrer cet article</button></div></article></section>
+<section id="products" class="panel hidden"><article class="card"><h2>➕ Ajouter un article</h2>
+<label class="field"><span>Nom de l'article</span><input id="pname" placeholder="Ex. Sac à dos"></label><div class="grid">
+<label class="field"><span>Prix d'achat (€)</span><input id="pcost" type="number" min="0" step=".01" placeholder="0"></label>
+<label class="field"><span>Prix de vente (€)</span><input id="pprice" type="number" min="0" step=".01" placeholder="0"></label></div>
+<button class="btn" id="addProduct">Ajouter à mes articles</button></article>
+<article class="card" style="margin-top:13px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Mes articles</h2><button class="btn secondary" id="export">Exporter CSV</button></div><div id="productList" class="muted">Aucun article pour le moment.</div></article></section>
+<section id="ads" class="panel hidden"><article class="card"><h2>✍️ Préparer une annonce</h2>
+<label class="field"><span>Nom du produit</span><input id="adname" placeholder="Ex. Lampe LED rechargeable"></label>
+<label class="field"><span>Points forts (séparés par des virgules)</span><input id="adfeatures" placeholder="Pratique, compact, facile à utiliser"></label>
+<label class="field"><span>Prix (€)</span><input id="adprice" type="number" min="0" step=".01" placeholder="19,90"></label>
+<button class="btn" id="generate">Générer mon texte</button>
+<label class="field"><span>Ton annonce</span><textarea id="adtext" placeholder="Ton texte apparaîtra ici…"></textarea></label>
+<button class="btn secondary" id="copyAd">Copier le texte</button><p class="notice">Vérifie les caractéristiques et le prix avant publication.</p></article></section>
+<footer>Margemaline · Outil gratuit de gestion · Tes données restent sur ton appareil.</footer></main>
+<script>
+const $=id=>document.getElementById(id);let products=JSON.parse(localStorage.getItem('mm_products')||'[]');
+const euro=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+function switchTab(tab){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>switchTab(b.dataset.go));
+function calc(){let buy=+$('buy').value||0,fees=+$('fees').value||0,sell=+$('sell').value||0,qty=Math.max(1,+$('qty').value||1),cost=buy+fees,profit=(sell-cost)*qty,margin=sell?((sell-cost)/sell*100):0;$('calcProfit').textContent=euro(profit);$('calcDetails').textContent='Marge : '+margin.toFixed(1).replace('.',',')+' % · Bénéfice par article : '+euro(sell-cost);return{buy:cost,sell,qty,profit};}
+['buy','fees','sell','qty'].forEach(id=>$(id).addEventListener('input',calc));
+$('saveCalc').onclick=()=>{let c=calc(),name=prompt('Nom de cet article ?');if(name){products.push({id:Date.now(),name,cost:c.buy,price:c.sell,qty:c.qty});save();switchTab('products');}};
+$('addProduct').onclick=()=>{let name=$('pname').value.trim(),cost=+$('pcost').value,price=+$('pprice').value;if(!name||cost<0||price<=0){alert('Renseigne un nom et des prix valides.');return;}products.push({id:Date.now(),name,cost,price,qty:1});save();$('pname').value='';$('pcost').value='';$('pprice').value='';};
+function save(){localStorage.setItem('mm_products',JSON.stringify(products));render();}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){$('count').textContent=products.length;$('revenue').textContent=euro(products.reduce((s,p)=>s+p.price*p.qty,0));$('profit').textContent=euro(products.reduce((s,p)=>s+(p.price-p.cost)*p.qty,0));$('productList').innerHTML=products.length?products.map(p=>'<div class="item"><div><strong>'+escapeHtml(p.name)+'</strong><br><small class="muted">Achat '+euro(p.cost)+' · Vente '+euro(p.price)+'</small></div><div style="text-align:right"><strong>'+euro((p.price-p.cost)*p.qty)+'</strong><br><button class="btn danger" data-del="'+p.id+'" style="padding:5px 9px;font-size:12px">Supprimer</button></div></div>').join(''):'Aucun article pour le moment.';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{products=products.filter(p=>p.id!=b.dataset.del);save();});}
+$('export').onclick=()=>{let rows=[['Article','Achat','Vente','Quantité','Bénéfice'],...products.map(p=>[p.name,p.cost,p.price,p.qty,(p.price-p.cost)*p.qty])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='margemaline-ventes.csv';a.click();URL.revokeObjectURL(a.href);};
+$('generate').onclick=()=>{let n=$('adname').value.trim(),f=$('adfeatures').value.trim(),p=$('adprice').value;if(!n){alert('Ajoute le nom du produit.');return;}$('adtext').value='✨ Découvrez '+n+' !\n\n'+(f?'Ses points forts : '+f+'.\n\n':'')+(p?'Prix : '+euro(p)+'.\n\n':'')+'📩 Contactez-moi pour en savoir plus !';};
+$('copyAd').onclick=async()=>{if(!$('adtext').value)return;try{await navigator.clipboard.writeText($('adtext').value);alert('Annonce copiée !');}catch(e){$('adtext').select();document.execCommand('copy');alert('Annonce copiée !');}};
+calc();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

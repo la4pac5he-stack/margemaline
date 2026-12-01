@@ -657,7 +657,7 @@ function studyCalc(){
       :competitor<target20
         ?'Le prix concurrent est inférieur à ton prix cible de marge de 20 %. Ne baisse pas automatiquement ton prix : vérifie si ce produit reste intéressant.'
         :'Le prix concurrent permet théoriquement de couvrir tes coûts et d’atteindre le repère de 20 % avec les taux saisis.';
-  return {cost:landed,sell,fee,outbound,extra,charges,competitor,profit,margin,roi};
+  return {cost:landed,purchaseCost:cost,inbound,sell,fee,outbound,extra,charges,competitor,profit,margin,roi};
 }studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
 
 function renderStudies(){
@@ -689,8 +689,8 @@ function renderStudies(){
     const item=studies.find(entry=>String(entry.id)===button.dataset.loadStudy);
     if(!item)return;
     $('sname').value=String(item.name||'');
-    $('scost').value=String(Number(item.cost)||0);
-    $('sinbound').value='0';
+    $('scost').value=String(Number(item.purchaseCost??item.cost)||0);
+    $('sinbound').value=String(Number(item.inbound)||0);
     $('ssell').value=String(Number(item.sell)||0);
     $('sfee').value=String(Number(item.fee)||0);
     $('soutbound').value=String(Number(item.outbound)||0);
@@ -743,8 +743,8 @@ $('saveStudy').addEventListener('click',()=>{
 });
 $('exportStudy').addEventListener('click',()=>{
   csvDownload('margemaline-etude-produits.csv',[
-    ['Produit','Cout achat + livraison','Vente','Frais plateforme %','Livraison vendeur','Emballage et autres frais','Charges sur vente %','Concurrent','Benefice estime','Marge %','ROI %'],
-    ...studies.map(item=>[item.name,item.cost,item.sell,item.fee,item.outbound,item.extra||0,item.charges||0,item.competitor,item.profit,item.margin,item.roi])
+    ['Produit','Coût achat','Livraison à l’achat','Coût total achat + livraison','Vente','Frais plateforme %','Livraison vendeur','Emballage et autres frais','Charges sur vente %','Concurrent','Bénéfice estimé','Marge %','ROI %'],
+    ...studies.map(item=>[item.name,Number(item.purchaseCost??item.cost)||0,Number(item.inbound)||0,item.cost,item.sell,item.fee,item.outbound,item.extra||0,item.charges||0,item.competitor,item.profit,item.margin,item.roi])
   ]);
 });
 

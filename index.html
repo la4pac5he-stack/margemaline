@@ -170,16 +170,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       </select>
     </label>
     <p id="studyRankingSummary" class="notice">Classement basé sur les frais saisis.</p>
-    <label class="field"><span>Classer les produits étudiés</span>
-      <select id="studySort" style="width:100%;border:1px solid #d8dce6;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit">
-        <option value="profit">Bénéfice estimé : du plus élevé au plus faible</option>
-        <option value="margin">Marge nette : de la plus élevée à la plus faible</option>
-        <option value="roi">Retour sur coût : du plus élevé au plus faible</option>
-        <option value="cost">Coût d'achat : du plus faible au plus élevé</option>
-        <option value="recent">Plus récemment enregistré</option>
-      </select>
-    </label>
-    <p id="studyRankingSummary" class="notice" aria-live="polite"></p>
     <div id="studyList" class="muted">Aucun produit étudié pour le moment.</div>
   </article>
 </section>
@@ -438,6 +428,7 @@ function renderStudies(){
   const ordered=[...studies].sort((a,b)=>{
     if(sort==='recent')return number(b,'id')-number(a,'id');
     if(sort==='cost')return number(a,'cost')-number(b,'cost');
+    if(sort==='name')return String(a.name||'').localeCompare(String(b.name||''),'fr');
     return number(b,sort)-number(a,sort);
   });
   const profitable=studies.filter(item=>number(item,'profit')>0).length;

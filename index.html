@@ -250,6 +250,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
         <option value="recent">Plus récemment enregistré</option>
       </select>
     </label>
+    <label class="field"><span>Rechercher un produit étudié</span>
+      <input id="studySearch" type="search" placeholder="Ex. : baskets, téléphone, meuble…" autocomplete="off">
+    </label>
     <label class="field"><span>Filtrer les études</span>
       <select id="studyFilter" style="width:100%;border:1px solid #d8dce6;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit">
         <option value="all">Toutes les études</option>
@@ -670,7 +673,10 @@ function renderStudies(){
     return number(b,sort)-number(a,sort);
   });
   const filter=$('studyFilter')?.value||'all';
+  const term=($('studySearch')?.value||'').trim().toLocaleLowerCase('fr');
   const visible=ordered.filter(item=>{
+    const matchesName=String(item.name||'').toLocaleLowerCase('fr').includes(term);
+    if(!matchesName)return false;
     if(filter==='positive')return number(item,'profit')>0;
     if(filter==='negative')return number(item,'profit')<=0;
     if(filter==='highmargin')return number(item,'margin')>=25;
@@ -684,7 +690,7 @@ function renderStudies(){
     <div class="item">
       <div><strong>${index+1}. ${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${number(item,'fee')} % · Charges ${number(item,'charges')} %</small><br><small class="muted">Concurrent : ${number(item,'competitor')>0?euro(item.competitor):'non renseigné'} · ROI : ${number(item,'roi').toFixed(1).replace('.',',')} %</small></div>
       <div style="text-align:right"><strong>${euro(item.profit)}</strong><br><small class="muted">${number(item,'margin').toFixed(1).replace('.',',')} % de marge</small><br><button class="btn secondary" data-load-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin:5px 0">Reprendre</button><br><button class="btn danger" data-delete-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
-    </div>`).join(''):(studies.length?'Aucun résultat pour ce filtre.':'Aucun produit étudié pour le moment.');
+    </div>`).join(''):(studies.length?'Aucun résultat. Modifie ta recherche ou ton filtre.':'Aucun produit étudié pour le moment.');
   document.querySelectorAll('[data-load-study]').forEach(button=>button.addEventListener('click',()=>{
     const item=studies.find(entry=>String(entry.id)===button.dataset.loadStudy);
     if(!item)return;
@@ -713,6 +719,7 @@ function renderStudies(){
 }
 $('studySort').addEventListener('change',renderStudies);
 $('studyFilter').addEventListener('change',renderStudies);
+$('studySearch').addEventListener('input',renderStudies);
 
 $('saveStudy').addEventListener('click',()=>{
   const name=$('sname').value.trim();

@@ -17,7 +17,7 @@ header .top{display:flex;justify-content:space-between;align-items:center;max-wi
 h1{font-size:25px;margin:0;font-weight:850;letter-spacing:-.7px}
 header p{color:#cbd5e1;margin:7px auto 0;max-width:900px}
 .wrap{max-width:900px;margin:auto;padding:16px}
-.tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:5px 0 14px}
 .tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:10px 14px;color:var(--ink);font-weight:650}
 .tabs button.active{background:var(--violet);color:white;border-color:var(--violet)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
@@ -313,6 +313,7 @@ $('saveStudy').addEventListener('click',()=>{
     renderStudies();
     alert('Produit enregistré avec succès dans Mes produits étudiés !');
     // Le nom reste volontairement dans le champ après l'enregistrement.
+    $('studyList').scrollIntoView({behavior:'smooth',block:'center'});
   }else{
     studies.pop();
   }

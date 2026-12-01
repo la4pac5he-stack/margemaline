@@ -334,7 +334,7 @@ function renderProducts(){
     return `
     <div class="item">
       <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(unitCost)} · Vente ${euro(unitPrice)} / unité</small><br><small class="muted">Stock : ${stock} · Vendus : ${sold}</small><br><small class="muted">CA réalisé : ${euro(item.soldRevenue||0)} · Bénéfice estimé : ${euro(item.soldProfit||0)}</small></div>
-      <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
+      <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">+1 stock</button><br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
     </div>`;
   }).join(''):'Aucun article pour le moment.';
   document.querySelectorAll('[data-sell-product]').forEach(button=>button.addEventListener('click',()=>{
@@ -354,6 +354,13 @@ function renderProducts(){
     item.salesHistory.push({date:saleDate,revenue:actualPrice,profit:saleProfit});
     item.lastSoldAt=saleDate;
     updated[index]=item;
+    if(writeList('mm_products',updated)){products=updated;renderProducts();}
+  }));
+  document.querySelectorAll('[data-restock-product]').forEach(button=>button.addEventListener('click',()=>{
+    const index=products.findIndex(item=>String(item.id)===button.dataset.restockProduct);
+    if(index<0)return;
+    const updated=[...products];
+    updated[index]={...updated[index],qty:Math.max(0,Number(updated[index].qty)||0)+1};
     if(writeList('mm_products',updated)){products=updated;renderProducts();}
   }));
   document.querySelectorAll('[data-delete-product]').forEach(button=>button.addEventListener('click',()=>{

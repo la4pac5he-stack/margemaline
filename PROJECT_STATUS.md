@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V47
+Version technique du service worker : V48
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V47 (service worker V47)
+- Version applicative : V48 (service worker V48)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
-- Dernier contenu vérifié de `index.html` : mise à jour V47 (SHA après publication à confirmer)
+- Dernier contenu vérifié de `index.html` : mise à jour V48 (SHA après publication à confirmer)
 - Dernier contenu vérifié de `sw.js` : mise à jour V45 (SHA après publication à confirmer)
-- Cache du service worker : `margemaline-v47`
+- Cache du service worker : `margemaline-v48`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -151,3 +151,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - V47 reprend une idée simple des outils de sourcing américains : afficher le coût maximum achat + livraison fournisseur à ne pas dépasser pour viser 20 % de marge nette.
 - Le calcul intègre les frais et charges saisis, la livraison à la revente et les autres frais. Il affiche « Objectif impossible » si la cible n'est pas atteignable.
 - Aucun historique ni donnée existante modifié. Test statique ajouté ; cache PWA V47.
+
+
+## V48 — vitesse de vente et couverture du stock
+- Inspiré des tableaux de bord vendeurs de marketplaces : chaque article affiche le nombre de ventes enregistrées sur les 30 derniers jours.
+- Si des ventes récentes existent, estime combien de jours le stock actuel pourrait durer au rythme moyen observé.
+- Si aucune vente n'a été enregistrée sur cette période, l'application indique qu'il manque de l'historique au lieu d'inventer une prévision.
+- Calcul basé uniquement sur les ventes réellement saisies dans MargeMaline ; ce n'est pas une prévision garantie.
+- Aucune donnée ni historique modifié. Tests statiques ajoutés ; cache PWA V48.

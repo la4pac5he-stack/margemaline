@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V44
+Version technique du service worker : V45
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V44 (service worker V44)
+- Version applicative : V45 (service worker V45)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
-- Dernier contenu vérifié de `index.html` : `15d5418ba42c7b6c5f9632dd0296eff17a4ca4ee`
-- Dernier contenu vérifié de `sw.js` : `d06ff32486e71f353c690848aca59c0ef263dafd`
-- Cache du service worker : `margemaline-v44`
+- Dernier contenu vérifié de `index.html` : mise à jour V45 (SHA après publication à confirmer)
+- Dernier contenu vérifié de `sw.js` : mise à jour V45 (SHA après publication à confirmer)
+- Cache du service worker : `margemaline-v45`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -123,3 +123,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les ventes anciennes sans frais supplémentaires restent affichées avec 0 € de frais.
 - Tests statiques ajoutés pour vérifier la présence et la limite de l'aperçu.
 - Service worker V44 pour actualiser les installations PWA.
+
+
+## V45 — accès rapide au stock à surveiller
+- Ajout d'un bouton sur l'accueil pour ouvrir directement la liste des articles à surveiller.
+- La liste s'ouvre triée du stock le plus faible au plus élevé, ruptures comprises.
+- Le raccourci réinitialise la recherche et le filtre précédent pour ne pas masquer des articles.
+- Aucun stock ni historique n'est modifié.
+- Tests statiques ajoutés pour vérifier le raccourci et son tri.
+- Service worker V45 pour actualiser les installations PWA.

@@ -65,8 +65,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 
 <section id="home" class="panel">
   <div class="grid">
-    <article class="card"><h2>💶 Chiffre d'affaires potentiel</h2><div class="metric" id="revenue">0,00 €</div><small class="muted">Total des prix de vente enregistrés</small></article>
-    <article class="card"><h2>📈 Bénéfice estimé</h2><div class="metric" id="profit">0,00 €</div><small class="muted">Vente moins coûts d'achat</small></article>
+    <article class="card"><h2>💶 Chiffre d'affaires réalisé</h2><div class="metric" id="revenue">0,00 €</div><small class="muted">Ventes réellement enregistrées</small></article>
+    <article class="card"><h2>📈 Bénéfice réalisé estimé</h2><div class="metric" id="profit">0,00 €</div><small class="muted">Sur les unités vendues, hors frais non saisis</small></article>
     <article class="card"><h2>📦 Articles enregistrés</h2><div class="metric" id="count">0</div><small class="muted">Données conservées sur cet appareil</small></article>
   </div>
   <article class="card" style="margin-top:13px">
@@ -102,7 +102,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <label class="field"><span>Nom de l'article</span><input id="pname" placeholder="Ex. Sac à dos"></label>
     <div class="grid">
       <label class="field"><span>Prix d'achat (€)</span><input id="pcost" type="number" min="0" step=".01" placeholder="0"></label>
-      <label class="field"><span>Prix de vente (€)</span><input id="pprice" type="number" min="0" step=".01" placeholder="0"></label>
+      <label class="field"><span>Prix de vente unitaire (€)</span><input id="pprice" type="number" min="0" step=".01" placeholder="0"></label>
+      <label class="field"><span>Quantité en stock</span><input id="pqty" type="number" min="1" step="1" value="1"></label>
     </div>
     <button class="btn" id="addProduct">Ajouter à mes articles</button>
   </article>
@@ -292,16 +293,40 @@ let studies=readList('mm_studies');
 
 function renderProducts(){
   $('count').textContent=products.length;
-  $('revenue').textContent=euro(products.reduce((sum,item)=>sum+(Number(item.price)||0)*(Number(item.qty)||1),0));
-  $('profit').textContent=euro(products.reduce((sum,item)=>sum+((Number(item.price)||0)-(Number(item.cost)||0))*(Number(item.qty)||1),0));
-  $('productList').innerHTML=products.length?products.map(item=>`
+  const soldRevenue=products.reduce((sum,item)=>sum+(Number(item.soldRevenue)||0),0);
+  const soldProfit=products.reduce((sum,item)=>sum+(Number(item.soldProfit)||0),0);
+  $('revenue').textContent=euro(soldRevenue);
+  $('profit').textContent=euro(soldProfit);
+  $('productList').innerHTML=products.length?products.map(item=>{
+    const stock=Math.max(0,Number(item.qty)||0);
+    const sold=Math.max(0,Number(item.soldCount)||0);
+    const unitCost=Math.max(0,Number(item.cost)||0);
+    const unitPrice=Math.max(0,Number(item.price)||0);
+    return `
     <div class="item">
-      <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(item.cost)} · Vente ${euro(item.price)}</small></div>
-      <div style="text-align:right"><strong>${euro(((Number(item.price)||0)-(Number(item.cost)||0))*(Number(item.qty)||1))}</strong><br><button class="btn danger" data-delete-product="${item.id}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
-    </div>`).join(''):'Aucun article pour le moment.';
+      <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(unitCost)} · Vente ${euro(unitPrice)} / unité</small><br><small class="muted">Stock : ${stock} · Vendus : ${sold}</small><br><small class="muted">CA réalisé : ${euro(item.soldRevenue||0)} · Bénéfice estimé : ${euro(item.soldProfit||0)}</small></div>
+      <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
+    </div>`;
+  }).join(''):'Aucun article pour le moment.';
+  document.querySelectorAll('[data-sell-product]').forEach(button=>button.addEventListener('click',()=>{
+    const index=products.findIndex(item=>String(item.id)===button.dataset.sellProduct);
+    if(index<0||Number(products[index].qty||0)<1)return;
+    const updated=[...products];
+    const item={...updated[index]};
+    const actualPrice=Number(item.price)||0;
+    const unitCost=Number(item.cost)||0;
+    item.qty=Math.max(0,Number(item.qty||0)-1);
+    item.soldCount=(Number(item.soldCount)||0)+1;
+    item.soldRevenue=(Number(item.soldRevenue)||0)+actualPrice;
+    item.soldProfit=(Number(item.soldProfit)||0)+(actualPrice-unitCost);
+    item.lastSoldAt=Date.now();
+    updated[index]=item;
+    if(writeList('mm_products',updated)){products=updated;renderProducts();}
+  }));
   document.querySelectorAll('[data-delete-product]').forEach(button=>button.addEventListener('click',()=>{
-    products=products.filter(item=>String(item.id)!==button.dataset.deleteProduct);
-    if(writeList('mm_products',products))renderProducts();
+    if(!confirm('Supprimer cet article et son suivi de ventes ? Pense à faire une sauvegarde si tu veux conserver son historique.'))return;
+    const updated=products.filter(item=>String(item.id)!==button.dataset.deleteProduct);
+    if(writeList('mm_products',updated)){products=updated;renderProducts();}
   }));
 }
 function addProduct(item){
@@ -328,7 +353,7 @@ $('saveCalc').addEventListener('click',()=>{
   const result=calc();
   const name=prompt('Nom de cet article ?');
   if(name&&name.trim()){
-    addProduct({id:Date.now(),name:name.trim(),cost:result.buy,price:result.sell,qty:result.qty});
+    addProduct({id:Date.now(),name:name.trim(),cost:result.buy,price:result.sell,qty:result.qty,soldCount:0,soldRevenue:0,soldProfit:0});
     switchTab('products');
   }
 });
@@ -336,11 +361,12 @@ $('addProduct').addEventListener('click',()=>{
   const name=$('pname').value.trim();
   const cost=Number($('pcost').value);
   const price=Number($('pprice').value);
-  if(!name||$('pcost').value===''||$('pprice').value===''||!Number.isFinite(cost)||!Number.isFinite(price)||cost<0||price<=0){
-    alert('Renseigne un nom et des prix valides.');return;
+  const qty=Math.floor(Number($('pqty').value)||0);
+  if(!name||$('pcost').value===''||$('pprice').value===''||!Number.isFinite(cost)||!Number.isFinite(price)||cost<0||price<=0||qty<1){
+    alert('Renseigne un nom, des prix valides et un stock d’au moins 1.');return;
   }
-  addProduct({id:Date.now(),name,cost,price,qty:1});
-  $('pname').value='';$('pcost').value='';$('pprice').value='';
+  addProduct({id:Date.now(),name,cost,price,qty,soldCount:0,soldRevenue:0,soldProfit:0});
+  $('pname').value='';$('pcost').value='';$('pprice').value='';$('pqty').value='1';
 });
 $('backupExport').addEventListener('click',exportBackup);
 $('backupImportButton').addEventListener('click',()=>$('backupImportFile').click());
@@ -349,7 +375,7 @@ $('backupImportFile').addEventListener('change',async event=>{
   event.target.value='';
 });
 $('export').addEventListener('click',()=>{
-  csvDownload('margemaline-ventes.csv',[['Article','Achat','Vente','Quantité','Bénéfice'],...products.map(item=>[item.name,item.cost,item.price,item.qty,(item.price-item.cost)*item.qty])]);
+  csvDownload('margemaline-stock-ventes.csv',[['Article','Coût unitaire','Prix de vente unitaire','Stock restant','Unités vendues','Chiffre affaires réalisé','Bénéfice réalisé estimé'],...products.map(item=>[item.name,item.cost,item.price,item.qty,Number(item.soldCount)||0,Number(item.soldRevenue)||0,Number(item.soldProfit)||0])]);
 });
 
 $('generate').addEventListener('click',()=>{

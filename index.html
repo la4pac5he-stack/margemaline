@@ -160,6 +160,16 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   </article>
   <article class="card" style="margin-top:13px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Mes produits étudiés</h2><button class="btn secondary" id="exportStudy">Exporter CSV</button></div>
+    <label class="field"><span>Classer mes études</span>
+      <select id="studySort" style="width:100%;border:1px solid #d8dce6;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit">
+        <option value="profit">Bénéfice estimé : du plus élevé au plus faible</option>
+        <option value="margin">Marge estimée : de la plus élevée à la plus faible</option>
+        <option value="roi">Retour sur coût : du plus élevé au plus faible</option>
+        <option value="name">Nom : A à Z</option>
+        <option value="recent">Plus récemment enregistré</option>
+      </select>
+    </label>
+    <p id="studyRankingSummary" class="notice">Classement basé sur les frais saisis.</p>
     <div id="studyList" class="muted">Aucun produit étudié pour le moment.</div>
   </article>
 </section>
@@ -413,16 +423,28 @@ function studyCalc(){
 studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
 
 function renderStudies(){
-  $('studyList').innerHTML=studies.length?studies.map(item=>`
+  const sort=$('studySort').value;
+  const ranked=[...studies].sort((a,b)=>{
+    if(sort==='name')return String(a.name||'').localeCompare(String(b.name||''),'fr');
+    if(sort==='recent')return (Number(b.id)||0)-(Number(a.id)||0);
+    const metric=sort==='margin'?'margin':sort==='roi'?'roi':'profit';
+    return (Number(b[metric])||0)-(Number(a[metric])||0);
+  });
+  const profitable=studies.filter(item=>Number(item.profit)>0).length;
+  $('studyRankingSummary').textContent=studies.length
+    ?studies.length+' étude(s) enregistrée(s) · '+profitable+' avec un bénéfice estimé positif. Classement indicatif, sans prévision de demande.'
+    :'Aucune étude enregistrée pour le moment.';
+  $('studyList').innerHTML=ranked.length?ranked.map((item,index)=>`
     <div class="item">
-      <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${Number(item.fee)||0} %</small><br><small class="muted">Concurrent : ${Number(item.competitor)>0?euro(item.competitor):'non renseigné'}</small></div>
+      <div><strong>№ ${index+1}</strong> <span class="muted">·</span> <strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${Number(item.fee)||0} %</small><br><small class="muted">Concurrent : ${Number(item.competitor)>0?euro(item.competitor):'non renseigné'}</small></div>
       <div style="text-align:right"><strong>${euro(item.profit)}</strong><br><small class="muted">${(Number(item.margin)||0).toFixed(1).replace('.',',')} % de marge</small><br><button class="btn danger" data-delete-study="${item.id}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
     </div>`).join(''):'Aucun produit étudié pour le moment.';
   document.querySelectorAll('[data-delete-study]').forEach(button=>button.addEventListener('click',()=>{
-    studies=studies.filter(item=>String(item.id)!==button.dataset.deleteStudy);
-    if(writeList('mm_studies',studies))renderStudies();
+    const remaining=studies.filter(item=>String(item.id)!==button.dataset.deleteStudy);
+    if(writeList('mm_studies',remaining)){studies=remaining;renderStudies();}
   }));
 }
+$('studySort').addEventListener('change',renderStudies);
 
 $('saveStudy').addEventListener('click',()=>{
   const name=$('sname').value.trim();

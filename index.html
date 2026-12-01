@@ -316,7 +316,7 @@ function renderBusinessDashboard(){
   const low=products.filter(item=>Math.max(0,Number(item.qty)||0)<=2);
   $('lowStockCount').textContent=low.length;
   $('lowStockDetail').textContent=low.length?'Produit(s) à réapprovisionner ou à surveiller':'Aucun produit sous le seuil';
-  $('lowStockList').innerHTML=low.length?low.map(item=>'<div class="item"><div><strong>'+escapeHtml(item.name)+'</strong><br><small class="muted">Stock restant : '+Math.max(0,Number(item.qty)||0)+'</small></div><strong>'+(Number(item.qty)||0)===0?'Rupture':'Stock faible'+'</strong></div>').join(''):'Aucun produit à 2 unités ou moins.';
+  $('lowStockList').innerHTML=low.length?low.map(item=>'<div class="item"><div><strong>'+escapeHtml(item.name)+'</strong><br><small class="muted">Stock restant : '+Math.max(0,Number(item.qty)||0)+'</small></div><strong>'+((Number(item.qty)||0)===0?'Rupture':'Stock faible')+'</strong></div>').join(''):'Aucun produit à 2 unités ou moins.';
 }
 function renderProducts(){
   $('count').textContent=products.length;

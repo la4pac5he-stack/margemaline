@@ -40,6 +40,8 @@ assert.match(html, /Annuler la dernière vente de .*Le stock et les totaux seron
 assert.match(html, /const searchTerm=\(\$\('productSearch'\)\?\.value\|\|''\)/, 'La recherche d’articles doit être conservée lors du changement de filtre');
 assert.match(html, /if\(productSearch\)productSearch\.oninput=renderProducts/, 'La liste doit se rafraîchir immédiatement pendant la recherche');
 assert.match(html, /id="recentSales"/, 'Le tableau de bord doit afficher les dernières ventes');
+assert.match(html, /id="lowStockGo"/, 'Le tableau de bord doit proposer un raccourci vers le stock à surveiller');
+assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le raccourci stock doit afficher en premier les articles les plus bas');
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);

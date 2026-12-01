@@ -703,14 +703,14 @@ function getCurrentSupplierOffers(){
   const outbound=Math.max(0,Number($('soutbound').value)||0);
   const extraSale=Math.max(0,Number($('sextra').value)||0);
   const rate=1-(fee+charges)/100;
-  return [1,2,3].map(i=>({
-    name:$('offerName'+i).value.trim()||'Fournisseur '+i,
-    price:Math.max(0,Number($('offerPrice'+i).value)||0),
-    shipping:Math.max(0,Number($('offerShip'+i).value)||0),
-    other:Math.max(0,Number($('offerExtra'+i).value)||0)
-  })).filter(o=>['offerPrice','offerShip','offerExtra'].some(prefix=>$(prefix+([1,2,3].find(i=> $('offerName'+i).value.trim()===o.name)||1)).value.trim()!=='')||o.price>0||o.shipping>0||o.other>0)
-    .map(o=>({...o,total:o.price+o.shipping+o.other,profit:sell*rate-(o.price+o.shipping+o.other+outbound+extraSale)}))
-    .filter(o=>o.price>0||o.shipping>0||o.other>0);
+  return [1,2,3].map(i=>{
+    const entered=['offerPrice','offerShip','offerExtra'].some(prefix=>$(prefix+i).value.trim()!=='');
+    const name=$('offerName'+i).value.trim()||'Fournisseur '+i;
+    const price=Math.max(0,Number($('offerPrice'+i).value)||0);
+    const shipping=Math.max(0,Number($('offerShip'+i).value)||0);
+    const other=Math.max(0,Number($('offerExtra'+i).value)||0);
+    return {name,price,shipping,other,total:price+shipping+other,profit:sell*rate-(price+shipping+other+outbound+extraSale),entered};
+  }).filter(o=>o.entered);
 }
 function renderSavedSupplierOffers(){
   const host=$('savedSupplierOffers');

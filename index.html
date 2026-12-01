@@ -315,6 +315,9 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
         <option value="positive">Bénéfice positif uniquement</option>
         <option value="negative">Bénéfice nul ou négatif</option>
         <option value="highmargin">Marge de 25 % ou plus</option>
+        <option value="market-good">Signaux marché encourageants</option>
+        <option value="market-check">À approfondir</option>
+        <option value="market-low">Pas assez de preuves</option>
       </select>
     </label>
     <p id="studyRankingSummary" class="notice">Classement basé sur les frais saisis.</p>
@@ -820,6 +823,11 @@ function renderStudies(){
     if(filter==='positive')return number(item,'profit')>0;
     if(filter==='negative')return number(item,'profit')<=0;
     if(filter==='highmargin')return number(item,'margin')>=25;
+    const sold=number(item,'marketSold'),listings=number(item,'marketListings');
+    const marketPoints=(sold>=5?2:sold>0?1:0)+(listings>0?(listings<=5?2:listings<=20?1:0):0)+(item.sourceChecked?2:0);
+    if(filter==='market-good')return marketPoints>=5;
+    if(filter==='market-check')return marketPoints>=3&&marketPoints<5;
+    if(filter==='market-low')return marketPoints<3;
     return true;
   });
   const profitable=studies.filter(item=>number(item,'profit')>0).length;

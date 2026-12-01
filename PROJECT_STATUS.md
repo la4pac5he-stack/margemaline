@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V42
+Version technique du service worker : V43
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V42 (service worker V42)
+- Version applicative : V43 (service worker V43)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
 - Dernier contenu vérifié de `index.html` : `15d5418ba42c7b6c5f9632dd0296eff17a4ca4ee`
 - Dernier contenu vérifié de `sw.js` : `d06ff32486e71f353c690848aca59c0ef263dafd`
-- Cache du service worker : `margemaline-v42`
+- Cache du service worker : `margemaline-v43`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -105,3 +105,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Aucun changement au calcul ou à l'historique des ventes ; aucune donnée existante n'est modifiée.
 - Test statique ajouté pour vérifier la présence de cette confirmation.
 - Service worker V42 pour actualiser les installations PWA.
+
+
+## V43 — recherche articles plus fiable
+- La recherche par nom est désormais appliquée directement à la liste filtrée et triée.
+- Le texte recherché reste actif quand l'utilisateur change le tri ou le filtre de stock.
+- La liste se met à jour immédiatement pendant la saisie.
+- Aucun champ ni aucune donnée existante n'est modifié.
+- Test statique ajouté pour vérifier la recherche combinée aux filtres.
+- Service worker V43 pour actualiser les installations PWA.

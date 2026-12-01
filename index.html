@@ -334,7 +334,7 @@ function renderProducts(){
     return `
     <div class="item">
       <div><strong>${escapeHtml(item.name)}</strong><br><small class="muted">Achat ${euro(unitCost)} · Vente ${euro(unitPrice)} / unité</small><br><small class="muted">Stock : ${stock} · Vendus : ${sold}</small><br><small class="muted">CA réalisé : ${euro(item.soldRevenue||0)} · Bénéfice estimé : ${euro(item.soldProfit||0)}</small></div>
-      <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">+1 stock</button><br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
+      <div style="text-align:right"><button class="btn" data-sell-product="${escapeHtml(item.id)}" ${stock<1?'disabled':''} style="padding:6px 9px;font-size:12px">Vendre 1</button><br><button class="btn secondary" data-restock-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">+1 stock</button>${Array.isArray(item.salesHistory)&&item.salesHistory.length?'<br><button class="btn secondary" data-undo-sale="'+escapeHtml(item.id)+'" style="padding:5px 9px;font-size:12px;margin-top:5px">Annuler vente</button>':''}<br><button class="btn danger" data-delete-product="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin-top:5px">Supprimer</button></div>
     </div>`;
   }).join(''):'Aucun article pour le moment.';
   document.querySelectorAll('[data-sell-product]').forEach(button=>button.addEventListener('click',()=>{
@@ -361,6 +361,23 @@ function renderProducts(){
     if(index<0)return;
     const updated=[...products];
     updated[index]={...updated[index],qty:Math.max(0,Number(updated[index].qty)||0)+1};
+    if(writeList('mm_products',updated)){products=updated;renderProducts();}
+  }));
+  document.querySelectorAll('[data-undo-sale]').forEach(button=>button.addEventListener('click',()=>{
+    const index=products.findIndex(item=>String(item.id)===button.dataset.undoSale);
+    if(index<0)return;
+    const updated=[...products];
+    const item={...updated[index]};
+    const history=Array.isArray(item.salesHistory)?[...item.salesHistory]:[];
+    if(!history.length)return;
+    const sale=history.pop();
+    item.salesHistory=history;
+    item.qty=(Number(item.qty)||0)+1;
+    item.soldCount=Math.max(0,(Number(item.soldCount)||0)-1);
+    item.soldRevenue=Math.max(0,(Number(item.soldRevenue)||0)-(Number(sale.revenue)||0));
+    item.soldProfit=(Number(item.soldProfit)||0)-(Number(sale.profit)||0);
+    item.lastSoldAt=history.length?history[history.length-1].date:null;
+    updated[index]=item;
     if(writeList('mm_products',updated)){products=updated;renderProducts();}
   }));
   document.querySelectorAll('[data-delete-product]').forEach(button=>button.addEventListener('click',()=>{

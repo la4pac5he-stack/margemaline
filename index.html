@@ -489,8 +489,11 @@ function renderProducts(){
     if(productSortMode==='sold')return (Number(b.soldCount)||0)-(Number(a.soldCount)||0);
     return String(a.name||'').localeCompare(String(b.name||''),'fr',{sensitivity:'base'});
   });
+  const searchTerm=($('productSearch')?.value||'').trim().toLocaleLowerCase('fr');
   const filteredProducts=sortedProducts.filter(item=>{
     const stock=Math.max(0,Number(item.qty)||0);
+    const matchesSearch=String(item.name||'').toLocaleLowerCase('fr').includes(searchTerm);
+    if(!matchesSearch)return false;
     if(productFilterMode==='low')return stock>0&&stock<=2;
     if(productFilterMode==='out')return stock===0;
     if(productFilterMode==='available')return stock>=3;
@@ -526,14 +529,7 @@ function renderProducts(){
     };
   }
   const productSearch=$('productSearch');
-  if(productSearch){
-    productSearch.oninput=()=>{
-      const term=productSearch.value.trim().toLocaleLowerCase();
-      document.querySelectorAll('[data-product-card]').forEach(card=>{
-        card.style.display=card.dataset.productName.includes(term)?'':'none';
-      });
-    };
-  }
+  if(productSearch)productSearch.oninput=renderProducts;
   document.querySelectorAll('[data-edit-product]').forEach(button=>button.addEventListener('click',()=>{
     const index=products.findIndex(item=>String(item.id)===button.dataset.editProduct);
     if(index<0)return;

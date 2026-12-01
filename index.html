@@ -684,7 +684,7 @@ function renderStudies(){
     <div class="item">
       <div><strong>${index+1}. ${escapeHtml(item.name)}</strong><br><small class="muted">Achat + arrivée ${euro(item.cost)} · Vente ${euro(item.sell)} · Commission ${number(item,'fee')} % · Charges ${number(item,'charges')} %</small><br><small class="muted">Concurrent : ${number(item,'competitor')>0?euro(item.competitor):'non renseigné'} · ROI : ${number(item,'roi').toFixed(1).replace('.',',')} %</small></div>
       <div style="text-align:right"><strong>${euro(item.profit)}</strong><br><small class="muted">${number(item,'margin').toFixed(1).replace('.',',')} % de marge</small><br><button class="btn secondary" data-load-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px;margin:5px 0">Reprendre</button><br><button class="btn danger" data-delete-study="${escapeHtml(item.id)}" style="padding:5px 9px;font-size:12px">Supprimer</button></div>
-    </div>`).join(''):'Aucun produit étudié pour le moment.';
+    </div>`).join(''):(studies.length?'Aucun résultat pour ce filtre.':'Aucun produit étudié pour le moment.');
   document.querySelectorAll('[data-load-study]').forEach(button=>button.addEventListener('click',()=>{
     const item=studies.find(entry=>String(entry.id)===button.dataset.loadStudy);
     if(!item)return;

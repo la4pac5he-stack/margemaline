@@ -6,10 +6,10 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const scripts = html.split('<script>').slice(1).map(block => block.split('</script>')[0]);
 assert.ok(scripts.length > 0, 'Le script principal doit exister');
-for (const [index, match] of scripts.entries()) {
-  new vm.Script(match[1], {filename: `index-inline-${index}.js`});
+for (const [index, script] of scripts.entries()) {
+  new vm.Script(script, {filename: `index-inline-${index}.js`});
 }
 
 for (const id of [

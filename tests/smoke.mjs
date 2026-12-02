@@ -205,3 +205,9 @@ assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf
 assert.doesNotMatch(html, /<[^>]+id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
 assert.ok(html.includes('<label class="field" style="display:none"><span>Frais du profil</span><input id="sfee"'), 'Les frais du profil doivent rester présents mais masqués dans l’étude');
 assert.match(sw, /margemaline-v73/, 'Le cache doit être versionné après le déplacement du profil vendeur');
+
+assert.match(html, /id="channelFeeSettings"/, 'Le profil doit afficher les commissions propres à chaque canal');
+assert.match(html, /data-channel-fee/, 'Chaque canal sélectionné doit disposer de son taux de commission');
+assert.match(html, /profile\.channelFees/, 'Les commissions par canal doivent être conservées dans le profil');
+assert.match(html, /id="channelProfitComparison"/, 'L’étude doit comparer le bénéfice selon chaque canal actif');
+assert.match(html, /channelFee\+charges/, 'La comparaison doit appliquer les frais propres au canal et les charges communes');

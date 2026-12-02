@@ -102,3 +102,10 @@ assert.doesNotMatch(html, /margem<span[^>]*>maline<\/span>/i, 'L’ancien logo t
 assert.match(html, /L’INTELLIGENCE DE LA REVENTE/, 'Le positionnement doit être visible dans l’en-tête');
 assert.match(html, /class="brand-symbol"/, 'Le nouveau symbole graphique doit exister');
 assert.match(html, /class="header-profile"/, 'L’accès profil doit rester visible');
+
+assert.match(html, /id="productNameSearch"/, 'La recherche par nom doit être disponible dans le scanner');
+assert.match(html, /function searchProductByName\(\)/, 'La recherche multi-catalogues par nom doit exister');
+assert.match(html, /function selectScannerMatch\(index\)/, 'Le choix explicite d’une fiche produit doit exister');
+assert.match(html, /data-scanner-match=/, 'Les résultats du scanner doivent être sélectionnables');
+assert.match(html, /replace\(\/\\\\D\/g,''\)/, 'La normalisation des codes-barres doit retirer les caractères non numériques');
+assert.match(html, /!\/^\\\\d\{8,14\}\$\//, 'La validation des codes-barres doit accepter 8 à 14 chiffres');

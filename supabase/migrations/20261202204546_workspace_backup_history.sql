@@ -29,7 +29,7 @@ create or replace function private.snapshot_user_workspace()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public, private
+set search_path = ''
 as $$
 begin
   if auth.uid() is not null and auth.uid() <> old.user_id then

@@ -69,3 +69,11 @@ assert.match(html, /id="lotBreakEvenUnits"/, 'Le simulateur doit calculer les un
 assert.match(html, /id="lotFullResult"/, 'Le simulateur doit afficher le résultat si tout le lot est vendu');
 assert.match(html, /\[25,50,75,100\]/, 'Le simulateur doit comparer plusieurs niveaux de vente');
 assert.match(html, /function lotScenario\(\)/, 'Le calcul du simulateur de lot doit exister');
+
+assert.match(html, /id="productUrl"/, 'Une analyse express doit accepter un lien produit');
+assert.match(html, /function analyzeProductLink\(\)/, 'L’analyse du lien doit reconnaître et préparer le produit');
+assert.match(html, /function recognizePlatform\(url\)/, 'La plateforme du lien doit être reconnue');
+assert.match(html, /id="profilePlatform"/, 'Le profil vendeur doit mémoriser la plateforme');
+assert.match(html, /mm_seller_profile/, 'Le profil vendeur doit être conservé localement');
+assert.match(html, /function refreshPersonalStats\(\)/, 'Les statistiques personnelles doivent être calculées depuis les ventes réelles');
+assert.match(html, /Tes statistiques réelles/, 'Les statistiques issues des ventes doivent être visibles');

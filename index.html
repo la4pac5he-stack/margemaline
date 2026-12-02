@@ -239,6 +239,52 @@ input,textarea,select{min-height:48px!important;padding:13px 14px!important;bord
 @media(min-width:760px){body{padding-bottom:0!important}header.brand-header{padding:14px 24px!important}.wrap{padding:28px 24px 120px!important}.tabs.modern-tabs{left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%)!important;width:min(720px,calc(100% - 48px))!important;border:1px solid #e2e9ec!important;border-radius:20px!important;padding:8px!important}}
 @media(max-width:380px){.wrap{padding-left:12px!important;padding-right:12px!important}.quick-action{padding:11px 7px!important}.modern-tabs button{font-size:9px!important}.hero-title{font-size:24px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+ 
+/* Refonte structurelle : écrans dédiés, hiérarchie et navigation mobile */
+:root{--bg:#f5f7f8;--card:#fff;--ink:#172b32;--muted:#718087;--line:#e4ebeb;--violet:#087f75;--mint:#e2f4f0}
+body{background:linear-gradient(180deg,#f3f8f7 0,#f6f7f8 42%,#f4f6f7 100%);color:var(--ink)}
+header{background:#102f38;border-radius:0 0 26px 26px;box-shadow:0 8px 26px #102f381a}
+header h1{letter-spacing:-.9px}
+.tabs.modern-tabs{background:#ffffffed!important;border-top:1px solid #e5eceb!important;box-shadow:0 -8px 28px #18363b12!important}
+.modern-tabs button{color:#7a898c!important}
+.modern-tabs button.active{background:#e5f4f1!important;color:#087f75!important}
+.modern-tabs .scan-tab{color:#087f75!important}
+.scan-tab-icon{background:linear-gradient(145deg,#11a596,#08786f)!important;box-shadow:0 7px 20px #087f7533!important}
+.modern-tabs .scan-tab span:last-child{color:#087f75!important}
+.dashboard-hero{background:linear-gradient(145deg,#123b46,#0a6666 72%,#087f75)!important;box-shadow:0 14px 32px #0a666622!important}
+.hero-kicker{color:#bde8df!important}
+.home-scan-cta{background:#fff!important;color:#173940!important;border:1px solid #d5e8e4!important;box-shadow:0 8px 24px #123b460c!important}
+.home-scan-orbit{background:#e6f5f1!important;border:0!important;box-shadow:none!important}
+.home-scan-orbit span,.home-scan-arrow{color:#087f75!important}
+.home-scan-copy small{color:#7a898c!important}
+.quick-action{border-radius:22px!important;box-shadow:0 5px 18px #18363b08!important}
+.quick-action span{background:#e5f4f1!important;color:#087f75!important}
+.card{border-radius:22px!important;border-color:#e5eceb!important;box-shadow:0 5px 20px #18363b08!important}
+.btn{background:#087f75!important;border-radius:14px!important;font-weight:750!important}
+.btn.secondary{background:#e5f4f1!important;color:#08766d!important}
+.btn.danger{background:#fee4e2!important;color:#b42318!important}
+input,textarea,select{border-color:#dce7e5!important;border-radius:14px!important;background:#fbfdfd!important}
+.panel:not(.hidden){animation:appEnter .2s ease-out}
+.dedicated-screen{min-height:calc(100dvh - 180px);padding-bottom:24px}
+.screen-top{padding:10px 4px 18px}
+.screen-top h2{font-size:30px;line-height:1.08;letter-spacing:-1px;margin:12px 0 8px}
+.screen-top p{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.back-button{display:inline-flex;align-items:center;border:0;background:#e5f4f1;color:#08766d;border-radius:12px;padding:9px 13px;font:700 13px system-ui;margin-bottom:20px}
+.account-entry{display:flex;align-items:center;gap:15px;margin-top:14px}
+.account-entry-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:16px;background:#e5f4f1;color:#087f75;font-size:25px}
+.account-entry h3,.research-entry h3{margin:0 0 6px}
+.account-entry p,.research-entry p{margin:0 0 12px;font-size:13px;line-height:1.45}
+.research-entry{margin-top:16px;padding:18px!important;background:linear-gradient(145deg,#fff,#f0f8f6)!important}
+.research-entry .btn{margin-top:8px}
+#account #cloudAccountCard,#research #aiResearchCard{margin-top:0!important}
+#account #cloudAccountCard{padding:20px!important}
+#research #aiResearchCard{padding:20px!important;background:linear-gradient(160deg,#123b46,#0a6666 72%,#087f75)!important;color:white}
+#research #aiResearchCard .muted,#research #aiResearchCard .notice{color:#d2e8e4!important}
+#research #aiResearchCard input{background:#fff!important;color:#172b32!important}
+#research #aiResearchCard .btn.secondary{background:#dff2ee!important}
+#research .screen-top .eyebrow{color:#087f75}
+@media(min-width:760px){.dedicated-screen{max-width:680px;margin:0 auto}}
+
 </style>
 </head>
 <body>
@@ -329,16 +375,12 @@ input,textarea,select{min-height:48px!important;padding:13px 14px!important;bord
       <div class="actions"><button class="btn secondary" id="searchProductName" type="button">Chercher dans les catalogues</button></div>
       <div id="scannerStatus" class="notice" aria-live="polite">Tu peux scanner un code ou chercher par nom. Les résultats proviennent de catalogues collaboratifs : vérifie toujours le modèle et la variante.</div>
       <div id="scannerMatches" class="notice"></div>
-      <article class="card" id="aiResearchCard" style="margin-top:12px">
-        <h3>Recherche IA mondiale</h3>
-        <p class="muted">L’IA recherche des pistes de fournisseurs sur le Web pour 5 marchés : France, Chine, États-Unis, Allemagne et Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
-        <button class="btn" id="launchAiProductResearch" type="button">Lancer la recherche IA</button>
-        <div id="aiResearchStatus" class="notice" aria-live="polite" style="margin-top:10px">Connecte-toi à ton compte MargeMaline pour lancer une recherche approfondie.</div>
-        <div id="aiResearchResults" class="notice" style="margin-top:10px;white-space:pre-wrap"></div>
-      </article>
+      <article class="card research-entry"><div><h3>Besoin d'une étude approfondie ?</h3><p class="muted">Lance une analyse IA séparée après avoir identifié ton produit.</p></div><button class="btn" data-go="research" type="button">Ouvrir l'analyse IA →</button></article>
     </div>
 <article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Colle-le pour lancer une étude sans scanner.</p></div><button class="btn secondary" data-go="study" type="button">Utiliser un lien →</button></article><p class="scanner-footnote">La reconnaissance visuelle par IA et la recherche automatique élargie seront activées avec le service intelligent sécurisé. Pour l'instant, le lecteur de codes et les catalogues compatibles sont disponibles.</p></section>
-<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card" id="cloudAccountCard">
+<section id="account" class="panel hidden dedicated-screen">
+  <div class="screen-top"><button class="back-button" data-go="profile" type="button">‹ Profil</button><span class="eyebrow">ESPACE SÉCURISÉ</span><h2>Ton compte</h2><p>Connecte-toi pour synchroniser tes données entre tes appareils.</p></div>
+  <article class="card profile-card" id="cloudAccountCard">
 <h3>Mon compte et ma synchronisation</h3>
 <p class="muted" id="cloudStatus">Connecte-toi pour retrouver tes données sur tes autres appareils.</p>
 <label class="field"><span>Adresse e-mail</span><input id="cloudEmail" type="email" autocomplete="email" placeholder="ton@email.com"></label>
@@ -361,7 +403,19 @@ input,textarea,select{min-height:48px!important;padding:13px 14px!important;bord
 </div>
 <p class="notice">La synchronisation est volontaire : rien n'est écrasé automatiquement. Fais une sauvegarde locale avant de remplacer les données de cet appareil.</p>
 </div>
-</article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
+</article>
+</section>
+<section id="research" class="panel hidden dedicated-screen">
+  <div class="screen-top"><button class="back-button" data-go="scanner" type="button">‹ Recherche produit</button><span class="eyebrow">MARGEMALINE IA</span><h2>Étude approfondie</h2><p>Analyse le potentiel commercial et compare les pistes fournisseurs sur cinq marchés.</p></div>
+  <article class="card" id="aiResearchCard" style="margin-top:12px">
+        <h3>Recherche IA mondiale</h3>
+        <p class="muted">L’IA recherche des pistes de fournisseurs sur le Web pour 5 marchés : France, Chine, États-Unis, Allemagne et Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
+        <button class="btn" id="launchAiProductResearch" type="button">Lancer la recherche IA</button>
+        <div id="aiResearchStatus" class="notice" aria-live="polite" style="margin-top:10px">Connecte-toi à ton compte MargeMaline pour lancer une recherche approfondie.</div>
+        <div id="aiResearchResults" class="notice" style="margin-top:10px;white-space:pre-wrap"></div>
+      </article>
+</section>
+<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card account-entry"><div class="account-entry-icon">↗</div><div><h3>Compte et synchronisation</h3><p class="muted">Connexion, sauvegarde cloud et récupération de tes données.</p><button class="btn secondary" data-go="account" type="button">Ouvrir mon espace compte →</button></div></article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
 <section id="plans" class="panel hidden">
   <div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">MargeMaline IA</span><h2>Choisis ton offre</h2><p>Commence gratuitement et débloque plus d'intelligence quand ton activité grandit.</p></div></div>
   <article class="card profile-card"><h3>Le bon outil pour chaque étape</h3><p class="muted">Le Freemium permet de démarrer sans payer. Premium met l'intelligence artificielle au centre : analyse détaillée, recherche de fournisseurs et comparaison internationale.</p><div class="result"><strong>Ton accès actuel : Freemium</strong><p class="notice">Aucun abonnement ni paiement n'est activé sur ce compte pour le moment.</p></div></article>

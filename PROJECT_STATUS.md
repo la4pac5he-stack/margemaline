@@ -290,3 +290,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les tests CI de la branche `main` sont réussis sur le commit `134b6dee29d5462467966027cde880d9c80bece6` ; le déploiement GitHub Pages du même commit est réussi.
 - Cette migration est une préparation uniquement : aucun projet Supabase, identifiant public, compte, écran de connexion ou synchronisation active n'est configuré. Les données restent exclusivement locales jusqu'à activation et tests complets du backend.
 - La migration SQL n'a pas été exécutée sur une base distante. Les contrôles CI vérifient le contenu statique du SQL et ne constituent pas un audit de sécurité ni un test d'intégration Supabase.
+
+
+## V79 — cohérence de la navigation secondaire (2 décembre 2026)
+- Correction de l'état actif de la navigation : l'écran « Compte et synchronisation » garde désormais « Profil » sélectionné ; l'écran de recherche IA garde « Scanner » sélectionné.
+- Les panneaux secondaires restent accessibles sans ajouter d'onglet supplémentaire ni modifier les données locales.
+- Cache PWA incrémenté de V78 à V79 pour forcer la mise à jour des installations.
+- Test statique ajouté pour empêcher le retour de la désynchronisation entre panneau affiché et onglet actif.
+- Le statut historique de ce fichier mentionne encore V57 dans ses premières lignes ; le code applicatif lu sur `main` était en V78 avant cette correction. Les informations de déploiement doivent être confirmées après le workflow.

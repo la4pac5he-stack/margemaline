@@ -188,3 +188,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Le profil vendeur est réappliqué aux frais de l'étude ; aucun prix de vente ou prix d'achat n'est inventé à partir d'une fiche catalogue.
 - Les catalogues sont collaboratifs et incomplets ; les résultats doivent être confirmés. La reconnaissance visuelle par photo et les comptes cloud nécessitent encore un service sécurisé dédié et ne sont pas annoncés comme actifs dans cette version.
 - Aucune donnée existante n'est modifiée ; cache PWA V52.
+
+
+## V53 — refonte de navigation mobile
+- Nouvelle navigation compacte en cinq espaces : accueil, articles, scanner central, études et profil.
+- Mise en avant du scanner dès l'accueil et création d'un écran dédié avec présentation plus immersive.
+- Déplacement du scanner existant vers son écran dédié ; le lien produit reste disponible dans l'étude.
+- Ajout d'un espace profil regroupant les réglages vendeur, sauvegardes et accès aux autres outils.
+- Les fonctionnalités calcul, annonces et radar restent accessibles depuis le profil ; les données existantes ne sont pas modifiées.
+- Les comptes obligatoires et la synchronisation cloud ne sont pas encore activés : ils nécessitent la configuration d'un backend d'authentification et de stockage sécurisé.
+- Cache PWA V53.

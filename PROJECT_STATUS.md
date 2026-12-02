@@ -246,3 +246,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Correction d'un second échappement excessif dans la validation du code-barres : la vérification accepte désormais les chiffres réels (8 à 14), et non la séquence littérale « \d ».
 - Ajustement du test automatisé de la touche Entrée pour correspondre au gestionnaire d'événement réel.
 - Cache PWA : margemaline-v56.
+
+
+## V57 — étude produit avec préremplissage du profil
+- Les commissions, charges, livraison vendeur et emballage sont automatiquement repris du profil vendeur au chargement et à chaque ouverture d'une étude.
+- Le profil vendeur est replié dans l'étude pour éviter de répéter les réglages ; il reste modifiable et sauvegardé localement.
+- Les valeurs fictives initiales du coût fournisseur, de la livraison d'achat et du prix de revente ont été retirées : aucun prix inventé ne vient fausser le calcul.
+- Lorsqu'une fiche catalogue est choisie, le nom, la marque et les informations catalogue (catégorie/quantité) sont injectés dans l'étude. Si le prix de vente est vide, la moyenne issue des ventes personnelles enregistrées peut être proposée comme repère.
+- Les prix fournisseur, prix de marché et commissions réelles par transaction ne sont pas fournis de façon fiable par les catalogues produits ouverts ni par les liens de marketplaces bloqués contre l'extraction. Ils restent à confirmer ; aucun tarif n'est inventé.
+- Une IA générative réelle nécessitera un service sécurisé et une clé côté serveur ; aucune clé secrète n'est exposée dans l'application web.
+- Cache PWA : margemaline-v57.

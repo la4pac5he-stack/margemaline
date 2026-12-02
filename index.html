@@ -1562,7 +1562,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
   targetCountries:['France','China','United States','Germany','Spain']
  };
- button.disabled=true;resultBox.textContent='';statusBox.textContent='Recherche Google et analyse des offres en cours… Cela peut prendre une minute.';
+ button.disabled=true;resultBox.textContent='';statusBox.textContent='Recherche web et analyse des offres en cours… Cela peut prendre une minute.';
  try{
   const {data,error}=await cloud.functions.invoke('product-research',{body:payload});
   if(error)throw error;
@@ -1574,7 +1574,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   }
   statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
  }catch(error){
-  statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du service Google.';
+  statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du moteur de recherche web.';
  }finally{button.disabled=false;}
 });
 el('cloudUpload').addEventListener('click',async()=>{

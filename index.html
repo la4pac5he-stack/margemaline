@@ -440,14 +440,14 @@ function downloadJson(filename,data){
 function exportBackup(){
   downloadJson('margemaline-sauvegarde.json',{
     app:'Margemaline',version:1,createdAt:new Date().toISOString(),
-    products:readList('mm_products'),studies:readList('mm_studies'),supplierOffers:readList('mm_supplier_offers')
+    products:readList('mm_products'),studies:readList('mm_studies'),supplierOffers:readList('mm_supplier_offers'),sellerProfile:getSellerProfile()
   });
 }
 async function importBackup(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text());
-    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))){
+    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))||(data.sellerProfile!==undefined&&(!data.sellerProfile||typeof data.sellerProfile!=='object'||Array.isArray(data.sellerProfile)))){
       alert('Fichier invalide : choisis une sauvegarde Margemaline.');
       return;
     }
@@ -455,18 +455,21 @@ async function importBackup(file){
     const previousProducts=localStorage.getItem('mm_products');
     const previousStudies=localStorage.getItem('mm_studies');
     const previousSupplierOffers=localStorage.getItem('mm_supplier_offers');
+    const previousSellerProfile=localStorage.getItem(SELLER_PROFILE_KEY);
     try{
       localStorage.setItem('mm_products',JSON.stringify(data.products));
       localStorage.setItem('mm_studies',JSON.stringify(data.studies));
       localStorage.setItem('mm_supplier_offers',JSON.stringify(data.supplierOffers||[]));
+      if(data.sellerProfile)localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(data.sellerProfile));else localStorage.removeItem(SELLER_PROFILE_KEY);
     }catch(error){
       if(previousProducts===null)localStorage.removeItem('mm_products');else localStorage.setItem('mm_products',previousProducts);
       if(previousStudies===null)localStorage.removeItem('mm_studies');else localStorage.setItem('mm_studies',previousStudies);
       if(previousSupplierOffers===null)localStorage.removeItem('mm_supplier_offers');else localStorage.setItem('mm_supplier_offers',previousSupplierOffers);
+      if(previousSellerProfile===null)localStorage.removeItem(SELLER_PROFILE_KEY);else localStorage.setItem(SELLER_PROFILE_KEY,previousSellerProfile);
       throw error;
     }
     products=readList('mm_products');studies=readList('mm_studies');supplierOffers=readList('mm_supplier_offers');
-    renderProducts();renderStudies();renderSavedSupplierOffers();
+    loadSellerProfile();refreshPersonalStats();renderProducts();renderStudies();renderSavedSupplierOffers();
     alert('Sauvegarde restaurée avec succès.');
   }catch(error){
     console.error('Restauration impossible',error);

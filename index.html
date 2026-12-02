@@ -1535,8 +1535,8 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   if(!data?.ok)throw new Error(data?.error||'Le service IA n’a pas pu répondre.');
   resultBox.textContent=data.report||'Aucun rapport retourné.';
   if(Array.isArray(data.sources)&&data.sources.length){
-   const links=data.sources.map(s=>s.uri&&/^https?:\\/\\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
-   if(links.length)resultBox.textContent+='\\n\\nSOURCES GOOGLE\\n'+links.join('\\n');
+   const links=data.sources.map(s=>s.uri&&/^https?:\/\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
+   if(links.length)resultBox.textContent+='\n\nSOURCES GOOGLE\n'+links.join('\n');
   }
   statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
  }catch(error){

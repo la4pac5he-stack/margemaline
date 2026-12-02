@@ -212,6 +212,27 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   <article class="card">
     <h2>🔎 Étudier un produit avant de l'acheter</h2>
     <p class="muted">Compare ton prix de vente avec tes coûts estimés. Renseigne les frais selon la plateforme utilisée.</p>
+    <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
+      <h3>⚡ Analyse express par lien</h3>
+      <p class="muted">Colle le lien du produit. MargeMaline reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>
+      <label class="field"><span>Lien du produit</span><input id="productUrl" type="url" inputmode="url" placeholder="https://..."></label>
+      <div class="actions"><button class="btn" id="analyzeProductLink">Analyser ce lien</button><button class="btn secondary" id="openProductLink" type="button">Ouvrir le produit</button></div>
+      <p id="linkAnalysisStatus" class="notice">Le lien aide à reconnaître le produit et la plateforme. Les marketplaces bloquent souvent la lecture automatique de leurs pages : le prix d'achat sera confirmé si le lien ne le révèle pas.</p>
+      <div id="personalStats" class="notice"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>👤 Mon profil vendeur</h3>
+      <p class="muted">Configure tes frais une seule fois. Ils seront réutilisés automatiquement dans tes prochaines études.</p>
+      <div class="grid">
+        <label class="field"><span>Plateforme de vente</span><select id="profilePlatform"><option value="Vinted">Vinted</option><option value="Leboncoin">Leboncoin</option><option value="eBay">eBay</option><option value="Shopify">Shopify</option><option value="Autre">Autre</option></select></label>
+        <label class="field"><span>Commission / frais (%)</span><input id="profileFee" type="number" min="0" max="100" step=".1" value="0"></label>
+        <label class="field"><span>Charges (%)</span><input id="profileCharges" type="number" min="0" max="100" step=".1" value="0"></label>
+        <label class="field"><span>Livraison payée par moi (€)</span><input id="profileOutbound" type="number" min="0" step=".01" value="0"></label>
+        <label class="field"><span>Emballage / autres frais (€)</span><input id="profileExtra" type="number" min="0" step=".01" value="0"></label>
+      </div>
+      <div class="actions"><button class="btn secondary" id="saveSellerProfile">Enregistrer mon profil</button></div>
+      <p id="profileStatus" class="notice">Ces réglages restent sur ton téléphone et ne changent pas tes anciennes ventes.</p>
+    </div>
     <label class="field"><span>Nom du produit</span><input id="sname" placeholder="Ex. Organisateur de cuisine"></label>
     <div class="grid">
       <label class="field"><span>Prix d'achat fournisseur (€)</span><input id="scost" type="number" min="0" step=".01" value="8"></label>
@@ -725,6 +746,86 @@ $('copyAd').addEventListener('click',async()=>{
 });
 
 const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','scompetitor','smarketSold','smarketListings','ssourceChecked'];
+const SELLER_PROFILE_KEY='mm_seller_profile';
+function getSellerProfile(){
+  try{return JSON.parse(localStorage.getItem(SELLER_PROFILE_KEY)||'{}')||{};}catch(error){return {};}
+}
+function saveSellerProfile(showMessage=true){
+  const profile={platform:$('profilePlatform').value,fee:Math.min(100,Math.max(0,Number($('profileFee').value)||0)),charges:Math.min(100,Math.max(0,Number($('profileCharges').value)||0)),outbound:Math.max(0,Number($('profileOutbound').value)||0),extra:Math.max(0,Number($('profileExtra').value)||0)};
+  try{localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(profile));if(showMessage)$('profileStatus').textContent='Profil enregistré. Tes prochains calculs reprendront ces frais automatiquement.';return true;}
+  catch(error){if(showMessage)$('profileStatus').textContent='Enregistrement impossible sur cet appareil.';return false;}
+}
+function loadSellerProfile(){
+  const profile=getSellerProfile();
+  if(profile.platform)$('profilePlatform').value=profile.platform;
+  for(const [field,key] of [['profileFee','fee'],['profileCharges','charges'],['profileOutbound','outbound'],['profileExtra','extra']]){
+    if(profile[key]!==undefined)$(field).value=profile[key];
+  }
+}
+function refreshPersonalStats(){
+  const sales=products.flatMap(item=>(Array.isArray(item.salesHistory)?item.salesHistory:[]).map(sale=>({sale,item})));
+  const count=sales.length;
+  const avgPrice=count?sales.reduce((sum,x)=>sum+(Number(x.sale.revenue)||0),0)/count:0;
+  const avgProfit=count?sales.reduce((sum,x)=>sum+(Number(x.sale.profit)||0),0)/count:0;
+  const margin=count?sales.reduce((sum,x)=>sum+(Number(x.sale.revenue)>0?(Number(x.sale.profit)||0)/Number(x.sale.revenue)*100:0),0)/count:0;
+  $('personalStats').textContent=count?'Tes statistiques réelles : '+count+' vente(s) enregistrée(s) · prix moyen '+euro(avgPrice)+' · bénéfice moyen '+euro(avgProfit)+' · marge moyenne '+margin.toFixed(1).replace('.',',')+' %.':'Pas encore assez de ventes enregistrées pour établir tes statistiques personnelles. Les chiffres apparaîtront automatiquement après tes premières ventes.';
+  return {count,avgPrice,avgProfit,margin};
+}
+function extractProductNameFromUrl(url){
+  try{
+    const parsed=new URL(url);
+    const candidates=[parsed.searchParams.get('q'),parsed.searchParams.get('query'),parsed.searchParams.get('keyword'),parsed.pathname.split('/').filter(Boolean).pop()];
+    let value=candidates.find(x=>x&&x.length>2)||'';
+    value=decodeURIComponent(value).replace(/[-_+]/g,' ').replace(/\.(html?|php)$/i,'').replace(/\b\d{8,}\b/g,'').replace(/\s+/g,' ').trim();
+    return value.slice(0,90);
+  }catch(error){return '';}
+}
+function extractPriceFromUrl(url){
+  try{
+    const parsed=new URL(url);
+    const keys=['price','amount','sale_price','product_price'];
+    for(const key of keys){const value=parsed.searchParams.get(key);if(value&&Number.isFinite(Number(value.replace(',','.')))&&Number(value.replace(',','.'))>0)return Number(value.replace(',','.'));}
+  }catch(error){}
+  return null;
+}
+function recognizePlatform(url){
+  try{
+    const host=new URL(url).hostname.toLowerCase();
+    if(host.includes('vinted'))return 'Vinted';
+    if(host.includes('leboncoin'))return 'Leboncoin';
+    if(host.includes('ebay'))return 'eBay';
+    if(host.includes('aliexpress')||host.includes('alibaba')||host.includes('1688'))return 'Fournisseur international';
+    if(host.includes('amazon'))return 'Amazon';
+    if(host.includes('shopify'))return 'Shopify';
+  }catch(error){}
+  return 'site marchand';
+}
+function analyzeProductLink(){
+  const raw=$('productUrl').value.trim();
+  let parsed;
+  try{parsed=new URL(raw);if(!['http:','https:'].includes(parsed.protocol))throw new Error('URL');}
+  catch(error){$('linkAnalysisStatus').textContent='Colle un lien internet complet commençant par https://';return;}
+  const name=extractProductNameFromUrl(raw);
+  const platform=recognizePlatform(raw);
+  const price=extractPriceFromUrl(raw);
+  if(name&&!/^(item|product|listing|p|dp)$/i.test(name))$('sname').value=name;
+  if(price!==null)$('scost').value=price;
+  const profile=getSellerProfile();
+  if(profile.platform)$('sfee').value=profile.fee??0;
+  if(profile.charges!==undefined)$('scharges').value=profile.charges;
+  if(profile.outbound!==undefined)$('soutbound').value=profile.outbound;
+  if(profile.extra!==undefined)$('sextra').value=profile.extra;
+  const stats=refreshPersonalStats();
+  if(stats.count&&stats.avgPrice>0&&!Number($('ssell').value))$('ssell').value=stats.avgPrice.toFixed(2);
+  studyCalc();lotScenario();compareSupplierOffers();
+  $('linkAnalysisStatus').textContent='Lien reconnu : '+platform+'. '+(name?'Nom proposé : '+name+'. ':'')+(price!==null?'Prix trouvé dans le lien : '+euro(price)+'. ':'Prix non lisible directement dans l’adresse : vérifie le prix d’achat affiché sur la page. ')+(stats.count?'Tes frais enregistrés et tes statistiques de ventes sont pris en compte.':'Tes frais du profil sont repris ; tes statistiques personnelles se construiront avec tes ventes.');
+  $('openProductLink').onclick=()=>window.open(parsed.href,'_blank','noopener,noreferrer');
+  $('openProductLink').disabled=false;
+}
+$('analyzeProductLink').addEventListener('click',analyzeProductLink);
+$('saveSellerProfile').addEventListener('click',()=>saveSellerProfile(true));
+loadSellerProfile();
+
 function openProductSearch(kind){
   const name=$('sname').value.trim();
   if(!name){alert('Saisis d’abord le nom du produit à rechercher.');$('sname').focus();return;}
@@ -1010,6 +1111,7 @@ document.querySelectorAll('[data-market-product]').forEach(button=>button.addEve
   $('sname').focus();
 }));
 calc();
+refreshPersonalStats();
 studyCalc();
 compareSupplierOffers();
 renderSavedSupplierOffers();

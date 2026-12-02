@@ -71,7 +71,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v79/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
+assert.match(sw, /margemaline-v80/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -148,6 +148,7 @@ assert.match(html, /<span>Commission \/ frais \(%\)<\/span><input id="profileFee
 assert.match(html, /Les informations catalogue sont importées/, 'Les informations catalogue doivent être distinguées des prix à confirmer');
 
 const cloudMigration = readFileSync(new URL('../supabase/migrations/202612020001_user_workspaces.sql', import.meta.url), 'utf8');
+const cloudBackupMigration = readFileSync(new URL('../supabase/migrations/20261202204546_workspace_backup_history.sql', import.meta.url), 'utf8');
 const backendGuide = readFileSync(new URL('../supabase/README.md', import.meta.url), 'utf8');
 for (const required of [
   'create table if not exists public.user_workspaces',
@@ -214,13 +215,13 @@ assert.match(html, /primaryChannel:sellerProfile\?\.platform/, 'Le canal princip
 assert.match(html, /id="profileWebsite"/, 'Le site personnel doit pouvoir être renseigné pour filtrer les recherches');
 assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site personnel doit être sauvegardée et restaurée');
 assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
-assert.match(sw, /margemaline-v79/, 'Le cache doit être versionné pour le profil multi-canaux');
+assert.match(sw, /margemaline-v80/, 'Le cache doit être versionné pour le profil multi-canaux');
 
 assert.ok(html.slice(html.indexOf('<section id="profile"'), html.indexOf('<section id="plans"')).includes('Configurer mon profil vendeur'), 'Les réglages vendeur doivent être dans l’onglet Profil');
 assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf('<section id="profile"')), /Réglages vendeur|Mes réseaux de distribution|profileFee/, 'L’étude ne doit plus contenir les réglages du profil vendeur');
 assert.doesNotMatch(html, /<[^>]+id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
 assert.ok(html.includes('<label class="field" style="display:none"><span>Frais du profil</span><input id="sfee"'), 'Les frais du profil doivent rester présents mais masqués dans l’étude');
-assert.match(sw, /margemaline-v79/, 'Le cache doit être versionné après le déplacement du profil vendeur');
+assert.match(sw, /margemaline-v80/, 'Le cache doit être versionné après le déplacement du profil vendeur');
 
 assert.match(html, /const navigationTab=tab==='account'\?'profile':tab==='research'\?'scanner':tab/, 'Les écrans secondaires doivent conserver leur onglet parent actif');
 assert.match(html, /id="channelFeeSettings"/, 'Le profil doit afficher les commissions propres à chaque canal');
@@ -229,3 +230,20 @@ assert.match(html, /host\.querySelectorAll\('\[data-channel-fee\]'\)\.forEach\(i
 assert.match(html, /profile\.channelFees/, 'Les commissions par canal doivent être conservées dans le profil');
 assert.match(html, /id="channelProfitComparison"/, 'L’étude doit comparer le bénéfice selon chaque canal actif');
 assert.match(html, /channelFee\+charges/, 'La comparaison doit appliquer les frais propres au canal et les charges communes');
+
+assert.match(html, /function readWorkspaceDataStrict\(\)/, 'Les sauvegardes locales doivent refuser les données illisibles au lieu de les convertir en listes vides');
+assert.match(html, /function applyWorkspaceStorage\(data\)/, 'La restauration locale doit passer par un mécanisme commun');
+assert.match(html, /Vérification après écriture impossible/, 'Chaque clé restaurée doit être relue après écriture');
+assert.match(html, /retour arrière incomplet/, 'Un échec de rollback doit être signalé explicitement sans prétendre que les données sont intactes');
+assert.match(html, /window\.applyWorkspaceStorage=applyWorkspaceStorage/, 'La restauration cloud doit utiliser le mécanisme local vérifié');
+assert.match(html, /Donnée locale illisible : '\+label\+'\. Envoi cloud bloqué/, 'Une donnée locale corrompue doit bloquer l’envoi cloud');
+assert.match(html, /const lowerCategories=\['products','studies','supplierOffers','buyingSafety'\]/, 'La synchronisation doit comparer aussi les contrôles avant achat');
+assert.match(html, /profil vendeur manquant/, 'La synchronisation doit protéger le profil vendeur présent uniquement dans le cloud');
+assert.match(html, /Récupère d’abord le cloud sur cet appareil/, 'Une copie locale incomplète ne doit pas écraser le cloud');
+
+assert.match(cloudBackupMigration, /create table if not exists public\.user_workspace_backups/, 'La table d’historique cloud doit être versionnée dans Git');
+assert.match(cloudBackupMigration, /enable row level security/i, 'L’historique cloud doit activer RLS');
+assert.match(cloudBackupMigration, /auth\.uid\(\)/, 'L’historique cloud doit être isolé par propriétaire');
+assert.match(cloudBackupMigration, /before update or delete/i, 'Une copie doit être créée avant remplacement ou suppression');
+assert.match(cloudBackupMigration, /offset 20/i, 'L’historique cloud doit être limité aux 20 dernières versions');
+assert.match(cloudBackupMigration, /security definer/i, 'Le déclencheur d’historique doit pouvoir écrire sans droit client direct');

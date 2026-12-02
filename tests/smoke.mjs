@@ -59,7 +59,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v75/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v76/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -202,13 +202,13 @@ assert.match(html, /primaryChannel:sellerProfile\?\.platform/, 'Le canal princip
 assert.match(html, /id="profileWebsite"/, 'Le site personnel doit pouvoir être renseigné pour filtrer les recherches');
 assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site personnel doit être sauvegardée et restaurée');
 assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
-assert.match(sw, /margemaline-v75/, 'Le cache doit être versionné pour le profil multi-canaux');
+assert.match(sw, /margemaline-v76/, 'Le cache doit être versionné pour le profil multi-canaux');
 
 assert.ok(html.slice(html.indexOf('<section id="profile"'), html.indexOf('<section id="plans"')).includes('Configurer mon profil vendeur'), 'Les réglages vendeur doivent être dans l’onglet Profil');
 assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf('<section id="profile"')), /Réglages vendeur|Mes réseaux de distribution|profileFee/, 'L’étude ne doit plus contenir les réglages du profil vendeur');
 assert.doesNotMatch(html, /<[^>]+id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
 assert.ok(html.includes('<label class="field" style="display:none"><span>Frais du profil</span><input id="sfee"'), 'Les frais du profil doivent rester présents mais masqués dans l’étude');
-assert.match(sw, /margemaline-v75/, 'Le cache doit être versionné après le déplacement du profil vendeur');
+assert.match(sw, /margemaline-v76/, 'Le cache doit être versionné après le déplacement du profil vendeur');
 
 assert.match(html, /id="channelFeeSettings"/, 'Le profil doit afficher les commissions propres à chaque canal');
 assert.match(html, /data-channel-fee/, 'Chaque canal sélectionné doit disposer de son taux de commission');

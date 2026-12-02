@@ -176,3 +176,6 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Le lien externe n'est pas présenté comme une extraction garantie : les marketplaces bloquent souvent la lecture automatique de leurs pages depuis une application web. Le prix absent de l'adresse doit être confirmé sur la page du vendeur.
 - Les données du profil sont stockées dans une nouvelle clé locale ; les anciennes données et sauvegardes restent intactes.
 - Tests statiques ajoutés ; cache PWA V50.
+
+- Correctif V51 : le profil vendeur est désormais inclus dans les sauvegardes JSON et restauré avec les autres données. Les anciennes sauvegardes sans profil restent acceptées ; le profil existant est protégé en cas d'échec de restauration.
+- Cache PWA V51.

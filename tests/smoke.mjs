@@ -136,6 +136,6 @@ for (const required of [
 ]) {
   assert.ok(cloudMigration.toLowerCase().includes(required.toLowerCase()), `Élément de sécurité cloud manquant : ${required}`);
 }
-assert.equal((cloudMigration.match(/auth\\.uid\\(\\)/g) || []).length, 4, 'Chaque opération doit vérifier le propriétaire connecté');
+assert.equal((cloudMigration.match(/auth\.uid\(\)/g) || []).length, 4, 'Chaque opération doit vérifier le propriétaire connecté');
 assert.ok(backendGuide.includes('Ne jamais écraser silencieusement les données locales'), 'Le guide doit imposer une synchronisation sans perte');
 assert.ok(backendGuide.includes('clé secret/service-role contourne RLS et reste côté serveur uniquement'), 'Le guide doit interdire toute clé privilégiée côté navigateur');

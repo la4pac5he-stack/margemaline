@@ -96,3 +96,9 @@ assert.match(html, /class="home-scan-cta"/, 'Le scanner doit être mis en avant 
 assert.match(html, /id="scanner" class="panel hidden scanner-screen"/, 'Un écran scanner dédié doit exister');
 assert.match(html, /id="profile" class="panel hidden"/, 'Un espace profil dédié doit exister');
 assert.match(html, /id="smartScannerCard"/, 'Le scanner existant doit être déplacé dans son écran dédié');
+
+assert.match(html, /class="brand-header"/, 'Le nouvel en-tête de marque doit être présent');
+assert.doesNotMatch(html, /margem<span[^>]*>maline<\/span>/i, 'L’ancien logo textuel doit disparaître');
+assert.match(html, /L’INTELLIGENCE DE LA REVENTE/, 'Le positionnement doit être visible dans l’en-tête');
+assert.match(html, /class="brand-symbol"/, 'Le nouveau symbole graphique doit exister');
+assert.match(html, /class="header-profile"/, 'L’accès profil doit rester visible');

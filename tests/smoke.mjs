@@ -55,7 +55,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v69/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v70/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -181,3 +181,10 @@ assert.match(html, /id="targetNetProfit"/, 'Le vendeur doit pouvoir saisir son b
 assert.match(html, /id="guardrailResult"/, 'La décision d’achat doit être affichée');
 assert.match(html, /Prix maximum d’achat/, 'Le prix plafond doit être présenté');
 assert.match(html, /PASSE TON TOUR/, 'Le parcours doit pouvoir recommander de ne pas acheter');
+
+assert.match(html, /id="buyingSafety"/, 'La liste de vérification avant paiement doit exister');
+assert.match(html, /data-safety-check="seller"/, 'Le contrôle identité vendeur doit exister');
+assert.match(html, /data-safety-check="landed"/, 'Le contrôle du coût total rendu doit exister');
+assert.match(html, /data-safety-check="payment"/, 'Le contrôle du paiement protégé doit exister');
+assert.match(html, /mm_buying_safety/, 'Les vérifications doivent être conservées localement');
+assert.match(html, /ne certifie pas l'identité du fournisseur/, 'Le produit ne doit pas prétendre certifier les fournisseurs');

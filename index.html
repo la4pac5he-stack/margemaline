@@ -1763,7 +1763,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
  let sellerProfile=null;
  try{sellerProfile=JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{}
  const payload={
-  product:{name:productName,barcode,condition:'À confirmer',purchasePrice:Number(el('sbuy')?.value)||null,resalePrice:Number(el('ssell')?.value)||null},
+  product:{name:productName,barcode,condition:'À confirmer',purchasePrice:Number(el('scost')?.value)||null,resalePrice:Number(el('ssell')?.value)||null},
   sellerProfile,
   sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
   targetCountries:['France','China','United States','Germany','Spain']

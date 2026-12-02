@@ -511,6 +511,11 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 <button class="btn secondary" id="cloudDownload" type="button">Récupérer mes données du cloud</button>
 </div>
 <p class="notice">La synchronisation est volontaire : rien n'est écrasé automatiquement. Fais une sauvegarde locale avant de remplacer les données de cet appareil.</p>
+<button class="btn secondary" id="cloudHistoryRefresh" type="button">Voir l’historique des sauvegardes</button>
+<div id="cloudHistoryPanel" class="hidden">
+<p class="notice">Jusqu’à 20 versions sont conservées automatiquement avant chaque remplacement du cloud. Restaurer une version crée d’abord une copie de la version actuelle.</p>
+<div id="cloudHistoryList"></div>
+</div>
 </div>
 </article>
 </section>
@@ -1963,6 +1968,44 @@ const validCloudBackup=data=>!!data&&typeof data==='object'&&!Array.isArray(data
  &&Array.isArray(data.supplierOffers)
  &&(data.buyingSafety===undefined||Array.isArray(data.buyingSafety))
  &&(data.sellerProfile===null||data.sellerProfile===undefined||(typeof data.sellerProfile==='object'&&!Array.isArray(data.sellerProfile)));
+const historyPanel=el('cloudHistoryPanel'),historyList=el('cloudHistoryList');
+el('cloudHistoryRefresh').addEventListener('click',async()=>{
+ const {data:{session}}=await cloud.auth.getSession();
+ if(!session){status('Connecte-toi pour consulter ton historique.');return;}
+ historyPanel.classList.remove('hidden');
+ historyList.textContent='Chargement de l’historique…';
+ const {data,error}=await cloud.from('user_workspace_backups')
+  .select('id,data,created_at,reason')
+  .eq('user_id',session.user.id)
+  .order('created_at',{ascending:false}).limit(20);
+ if(error){historyList.textContent='Historique indisponible : '+error.message;return;}
+ historyList.replaceChildren();
+ if(!data?.length){historyList.textContent='Aucune ancienne version pour le moment. La première sera créée au prochain remplacement de la sauvegarde cloud.';return;}
+ data.forEach(snapshot=>{
+  const item=document.createElement('article');
+  item.className='card';
+  const counts=recordCounts(snapshot.data);
+  const title=document.createElement('strong');
+  title.textContent=new Date(snapshot.created_at).toLocaleString('fr-FR')+' · '+counts.products+' produit(s), '+counts.studies+' étude(s), '+counts.supplierOffers+' offre(s)';
+  const detail=document.createElement('p');
+  detail.className='muted';
+  detail.textContent=snapshot.reason==='before_delete'?'Version conservée avant suppression du cloud':'Version conservée avant remplacement du cloud';
+  const restore=document.createElement('button');
+  restore.type='button';restore.className='btn secondary';restore.textContent='Restaurer cette version dans le cloud';
+  restore.addEventListener('click',async()=>{
+   if(!validCloudBackup(snapshot.data)){status('Restauration refusée : cette ancienne version est incomplète.');return;}
+   if(!confirm('Remplacer la sauvegarde cloud actuelle par la version du '+new Date(snapshot.created_at).toLocaleString('fr-FR')+' ? La version actuelle sera elle-même conservée dans l’historique.'))return;
+   restore.disabled=true;status('Restauration de la version cloud…');
+   const {error:restoreError}=await cloud.from('user_workspaces').upsert({user_id:session.user.id,data:snapshot.data},{onConflict:'user_id'});
+   restore.disabled=false;
+   if(restoreError){status('Restauration impossible : '+restoreError.message);return;}
+   status('Ancienne version restaurée dans le cloud. Tu peux maintenant la récupérer sur cet appareil.');
+   await showSession(session);
+   el('cloudHistoryRefresh').click();
+  });
+  item.append(title,detail,restore);historyList.appendChild(item);
+ });
+});
 el('cloudUpload').addEventListener('click',async()=>{
  const {data:{session}}=await cloud.auth.getSession();
  if(!session){status('Connecte-toi avant la synchronisation.');return;}

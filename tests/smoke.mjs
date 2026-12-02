@@ -62,3 +62,10 @@ assert.match(html, /sell\*\(rate-0\.20\)-outbound-extra/, 'Le coût maximum doit
 assert.match(html, /sales30\/30/, 'Le suivi de rotation doit calculer les ventes moyennes sur 30 jours');
 assert.match(html, /Ventes 30 j : /, 'Chaque article doit afficher son rythme de vente récent');
 assert.match(html, /Stock pour ~/, 'Le suivi doit estimer la couverture du stock en jours');
+
+assert.match(html, /id="lotQty"/, 'Le simulateur doit permettre de saisir la taille du lot');
+assert.match(html, /id="lotInvestment"/, 'Le simulateur doit afficher la mise initiale');
+assert.match(html, /id="lotBreakEvenUnits"/, 'Le simulateur doit calculer les unités à vendre pour récupérer la mise');
+assert.match(html, /id="lotFullResult"/, 'Le simulateur doit afficher le résultat si tout le lot est vendu');
+assert.match(html, /\[25,50,75,100\]/, 'Le simulateur doit comparer plusieurs niveaux de vente');
+assert.match(html, /function lotScenario\(\)/, 'Le calcul du simulateur de lot doit exister');

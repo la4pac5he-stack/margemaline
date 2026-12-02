@@ -1,4 +1,4 @@
-# Backend MargeMaline — préparation Supabase
+# MargeMaline — backend Supabase
 
 Cette configuration prépare les comptes et la synchronisation cloud. **Elle ne crée pas de compte Supabase et n'active pas encore la connexion dans l'application.**
 
@@ -36,3 +36,14 @@ La structure reprend les collections locales existantes sans les effacer ni les 
 
 ## Reconnaissance photo par IA
 La fonction photo doit passer par une fonction serveur authentifiée : le navigateur envoie l'image, le serveur vérifie le compte et applique des limites d'usage, puis appelle le fournisseur IA avec une clé stockée dans les secrets du serveur. Aucun appel IA payant ni aucune clé ne sont activés par cette migration.
+
+## Recherche web des fournisseurs (Tavily)
+La fonction Edge `product-research` utilise désormais Tavily Search, et non Google Custom Search (API fermée aux nouveaux clients).
+
+Pour activer les recherches réelles :
+1. Créer un compte Tavily et récupérer une clé API depuis le tableau de bord : https://app.tavily.com/home
+2. Dans Supabase Dashboard > Edge Functions > Secrets, ajouter `TAVILY_API_KEY` avec cette clé.
+3. Ne jamais placer cette clé dans GitHub, dans `index.html` ou dans le navigateur.
+4. Tester une recherche avec un compte Premium de test et vérifier les résultats dans les cinq zones : France, Chine, États-Unis, Allemagne et Espagne.
+
+Tavily propose une enveloppe gratuite de 1 000 crédits par mois sans carte bancaire. Les limites et tarifs peuvent évoluer ; vérifier le tableau de bord avant d'ouvrir l'accès aux utilisateurs. Tant que le secret n'est pas ajouté, la fonction répond explicitement `SEARCH_NOT_CONFIGURED` et ne prétend pas effectuer de recherche.

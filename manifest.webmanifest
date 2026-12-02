@@ -1,7 +1,7 @@
 {
-  "name": "Assistant intelligent de revente",
-  "short_name": "Revente IA",
-  "description": "Identifie les produits, étudie leur potentiel et calcule ta rentabilité.",
+  "name": "MargeMaline — Ta marge, tes ventes",
+  "short_name": "MargeMaline",
+  "description": "Étudie les produits, calcule tes marges et pilote tes ventes grâce à l’IA.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

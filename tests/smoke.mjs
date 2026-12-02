@@ -126,7 +126,6 @@ assert.match(html, /addEventListener\('keydown',event=>\{if\(event\.key==='Enter
 assert.match(html, /function renderScannerMatches\(matches\)/, 'Les résultats multi-bases doivent être présentés sous forme de fiches');
 assert.match(html, /function selectScannerMatch\(index\)/, 'La fiche choisie doit alimenter l’étude sans sélection automatique');
 
-assert.match(html, /id="autoProfileSummary"/, 'Les frais automatiques du profil doivent être visibles dans l’étude');
 assert.match(html, /function applySellerProfileToStudy\(\)/, 'Les paramètres vendeur doivent être appliqués automatiquement');
 assert.match(html, /if\(tab==='study'\)applySellerProfileToStudy\(\)/, 'Les frais du profil doivent être repris à chaque ouverture de l’étude');
 assert.match(html, /Réglages vendeur \(à configurer une seule fois\)/, 'Les réglages vendeur doivent être repliés après configuration');

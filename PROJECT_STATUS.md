@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 1 décembre 2026
-Version technique du service worker : V48
+Dernière mise à jour : 2 décembre 2026
+Version technique du service worker : V54
 Branche de travail : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 
@@ -9,11 +9,11 @@ Application : https://la4pac5he-stack.github.io/margemaline/
 Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
 
 ## État publié
-- Version applicative : V48 (service worker V48)
+- Version applicative : V54 (service worker V54)
 - Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
-- Dernier contenu vérifié de `index.html` : mise à jour V48 (SHA après publication à confirmer)
-- Dernier contenu vérifié de `sw.js` : mise à jour V45 (SHA après publication à confirmer)
-- Cache du service worker : `margemaline-v48`
+- Dernier contenu vérifié de `index.html` : mise à jour V54 (publication à vérifier)
+- Dernier contenu vérifié de `sw.js` : mise à jour V54 (publication à vérifier)
+- Cache du service worker : `margemaline-v54`
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -206,3 +206,19 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Nouvelle icône PWA cohérente avec l'interface scanner-first.
 - Métadonnées de l'application actualisées sans figer un nouveau nom commercial avant vérification de disponibilité et de marque.
 - Aucun stockage utilisateur ni fonctionnalité métier modifié ; cache V54.
+
+
+## Identité de marque — vérification du 2 décembre 2026
+- SwipeSnap : écarté, nom déjà utilisé pour des applications de nettoyage de photos.
+- SwipeMonnaie : non retenu, trop descriptif et limité au français.
+- Swipora / Swiply : écartés, usages existants dans les applications et services.
+- Velmio : écarté, marque enregistrée dans le logiciel et les applications mobiles (notamment santé).
+- Nexora : écarté par prudence, demande de marque active repérée dans les logiciels SaaS.
+- Velyra : écarté par prudence, société active dans le commerce en ligne et application existante.
+- Revora : écarté, marque de l'Union européenne enregistrée et demande logicielle américaine.
+- Zenvora : écarté, marques enregistrées pour logiciels/IA au Royaume-Uni et dans l'Union européenne.
+- Kivora : écarté, application existante et demande de marque en cours.
+- Sellora : écarté, marketplace existante et dépôts de marque liés au commerce en ligne.
+- Mavero : écarté, plateforme de services et demande de marque repérées.
+- Aucun nom définitif choisi. L'interface reste volontairement neutre, sans modifier les identifiants internes de sauvegarde afin de préserver la compatibilité des données existantes.
+- La recherche web préliminaire ne remplace pas une recherche d'antériorité exhaustive INPI/EUIPO/TMview ni un avis juridique.

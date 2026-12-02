@@ -1,6 +1,6 @@
-const CACHE = 'margemaline-v63';
+const CACHE = 'margemaline-v64';
 const CACHE_PREFIX = 'margemaline-';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './i18n.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

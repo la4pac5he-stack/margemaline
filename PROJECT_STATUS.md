@@ -240,3 +240,9 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Conservation des recherches par code et par nom dans les quatre catalogues, de la caméra compatible et de l'application du profil vendeur après sélection.
 - Cache PWA : margemaline-v55.
 - Les contrôles automatisés ne remplacent pas un essai sur téléphone : la caméra et les réponses réelles des catalogues doivent encore être vérifiées sur Android.
+
+
+## V56 — correction finale du contrôle EAN
+- Correction d'un second échappement excessif dans la validation du code-barres : la vérification accepte désormais les chiffres réels (8 à 14), et non la séquence littérale « \d ».
+- Ajustement du test automatisé de la touche Entrée pour correspondre au gestionnaire d'événement réel.
+- Cache PWA : margemaline-v56.

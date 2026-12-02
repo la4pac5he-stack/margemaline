@@ -90,3 +90,9 @@ assert.match(html, /world\.openproductsfacts\.org/, 'La recherche doit interroge
 assert.match(html, /world\.openbeautyfacts\.org/, 'La recherche doit interroger Open Beauty Facts');
 assert.match(html, /world\.openpetfoodfacts\.org/, 'La recherche doit interroger Open Pet Food Facts');
 assert.match(html, /AbortSignal\.timeout\(9000\)/, 'Les recherches externes doivent avoir un délai maximal');
+
+assert.match(html, /class="modern-tabs"/, 'La navigation mobile doit avoir la nouvelle présentation');
+assert.match(html, /class="home-scan-cta"/, 'Le scanner doit être mis en avant sur l’accueil');
+assert.match(html, /id="scanner" class="panel hidden scanner-screen"/, 'Un écran scanner dédié doit exister');
+assert.match(html, /id="profile" class="panel hidden"/, 'Un espace profil dédié doit exister');
+assert.match(html, /id="smartScannerCard"/, 'Le scanner existant doit être déplacé dans son écran dédié');

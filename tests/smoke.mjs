@@ -203,8 +203,8 @@ assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site person
 assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
 assert.match(sw, /margemaline-v73/, 'Le cache doit être versionné pour le profil multi-canaux');
 
-assert.match(html, /<section id="profile"[\\s\\S]*?Configurer mon profil vendeur/, 'Les réglages vendeur doivent être dans l’onglet Profil');
+assert.ok(html.slice(html.indexOf('<section id="profile"'), html.indexOf('<section id="plans"')).includes('Configurer mon profil vendeur'), 'Les réglages vendeur doivent être dans l’onglet Profil');
 assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf('<section id="profile"')), /Réglages vendeur|Mes réseaux de distribution|profileFee/, 'L’étude ne doit plus contenir les réglages du profil vendeur');
 assert.doesNotMatch(html, /<[^>]+id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
-assert.match(html, /<label class="field" style="display:none"><span>Frais du profil<\\/span><input id="sfee"/, 'Les frais du profil doivent rester présents mais masqués dans l’étude');
+assert.ok(html.includes('<label class="field" style="display:none"><span>Frais du profil</span><input id="sfee"'), 'Les frais du profil doivent rester présents mais masqués dans l’étude');
 assert.match(sw, /margemaline-v73/, 'Le cache doit être versionné après le déplacement du profil vendeur');

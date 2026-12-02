@@ -167,3 +167,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les invendus restent considérés comme du stock : l'argent engagé n'est pas présenté comme récupéré tant que les ventes ne sont pas réalisées.
 - Le simulateur réutilise les coûts et frais déjà saisis, sans modifier ni ajouter de données personnelles ou d'historique.
 - Tests statiques ajoutés ; cache PWA V49.
+
+
+## V50 — analyse express par lien et profil vendeur
+- Ajout d'une zone d'analyse express qui accepte un lien produit, reconnaît les plateformes courantes et extrait le nom ou le prix uniquement lorsque ces informations sont présentes dans l'adresse.
+- Ajout d'un profil vendeur local : plateforme, frais, charges, livraison à la revente et autres frais. Ces réglages peuvent être réutilisés automatiquement dans les études.
+- Affichage des statistiques personnelles calculées à partir des ventes réellement enregistrées : nombre de ventes, prix moyen, bénéfice moyen et marge moyenne.
+- Le lien externe n'est pas présenté comme une extraction garantie : les marketplaces bloquent souvent la lecture automatique de leurs pages depuis une application web. Le prix absent de l'adresse doit être confirmé sur la page du vendeur.
+- Les données du profil sont stockées dans une nouvelle clé locale ; les anciennes données et sauvegardes restent intactes.
+- Tests statiques ajoutés ; cache PWA V50.

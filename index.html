@@ -1219,8 +1219,9 @@ function saveSellerProfile(showMessage=true){
 function renderChannelFeeInputs(profile=getSellerProfile()){
   const host=$('channelFeeSettings');if(!host)return;
   const channels=selectedSalesChannels();
+  const fees={...(profile.channelFees&&typeof profile.channelFees==='object'?profile.channelFees:{})};
+  host.querySelectorAll('[data-channel-fee]').forEach(input=>{fees[input.dataset.channelFee]=input.value;});
   if(!channels.length){host.innerHTML='<small class="muted">Sélectionne un réseau pour définir sa commission.</small>';return;}
-  const fees=profile.channelFees&&typeof profile.channelFees==='object'?profile.channelFees:{};
   host.innerHTML='<strong>Commission par réseau</strong><div class="grid">'+channels.map(key=>'<label class="field"><span>'+escapeHtml(SALES_CHANNEL_LABELS[key]||key)+' (%)</span><input type="number" min="0" max="100" step=".1" data-channel-fee="'+escapeHtml(key)+'" value="'+Math.min(100,Math.max(0,Number(fees[key]??profile.fee)||0))+'"></label>').join('')+'</div><small class="muted">Chaque réseau possède sa propre commission. Les frais communs restent réglés séparément ci-dessus.</small>';
 }
 function loadSellerProfile(){

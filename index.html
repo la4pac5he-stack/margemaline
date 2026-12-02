@@ -345,6 +345,25 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 #aiResearchStatus{font-size:12px;line-height:1.5}
 @media(max-width:360px){.ai-result-metric strong{font-size:17px}.ai-result-summary{padding:14px}}
 
+
+.price-guardrail{margin:16px 0;padding:19px;border-radius:23px;background:linear-gradient(145deg,#102f38,#087f75);color:#fff;box-shadow:0 14px 30px #087f7526}
+.guardrail-kicker{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#bde8df}
+.price-guardrail h3{font-size:22px;letter-spacing:-.6px;margin:9px 0 6px}
+.price-guardrail>p{font-size:12px;line-height:1.5;color:#d5eae6;margin:0 0 13px}
+.price-guardrail .field span{color:#e4f4f0}
+.price-guardrail input{background:#fff!important;color:#172b32!important;font-size:17px!important;font-weight:750}
+.guardrail-result{margin-top:12px}
+.guardrail-empty{padding:14px;border:1px dashed #ffffff60;border-radius:15px;color:#d4e9e5;font-size:12px;line-height:1.5}
+.guardrail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.guardrail-value{padding:13px;border-radius:15px;background:#ffffff16;border:1px solid #ffffff25}
+.guardrail-value small{display:block;color:#d1e8e3;font-size:10px;line-height:1.4;margin-bottom:7px}
+.guardrail-value strong{font-size:20px;letter-spacing:-.4px}
+.guardrail-decision{margin-top:10px;padding:13px;border-radius:15px;background:#fff;color:#173940}
+.guardrail-decision strong{display:block;font-size:16px}
+.guardrail-decision p{font-size:11px;line-height:1.5;color:#52666b;margin:5px 0 0}
+.price-guardrail>small{display:block;margin-top:12px;color:#c9e2dd;font-size:10px;line-height:1.5}
+@media(max-width:360px){.guardrail-value strong{font-size:17px}.price-guardrail{padding:15px}}
+
 </style>
 </head>
 <body>
@@ -604,6 +623,16 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <label class="field"><span>Charges sur le prix de vente (%) · profil</span><input id="scharges" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
       <label class="field"><span>Prix concurrent observé (€)</span><input id="scompetitor" type="number" min="0" step=".01" placeholder="Facultatif"></label>
     </div>
+    <section class="price-guardrail" id="priceGuardrail" aria-live="polite">
+      <div class="guardrail-kicker">✦ L'OUTIL QUI DÉCIDE AVEC TOI</div>
+      <h3>Combien dois-tu payer au maximum ?</h3>
+      <p>Indique le bénéfice net que tu veux gagner. MargeMaline calcule ton plafond d'achat et ton prix de négociation.</p>
+      <label class="field"><span>Mon bénéfice net souhaité par vente (€)</span><input id="targetNetProfit" type="number" min="0" step=".5" value="15"></label>
+      <div class="guardrail-result" id="guardrailResult">
+        <div class="guardrail-empty">Renseigne ton prix de vente et tes frais pour obtenir ton prix maximum d'achat.</div>
+      </div>
+      <small>Estimation basée sur les frais saisis. Les taxes, retours, douanes et coûts non renseignés ne sont pas inclus.</small>
+    </section>
     <div class="card" style="margin-top:12px">
       <h3>🌏 Recherche intelligente multi-marchés</h3>
       <p class="muted">Lance des recherches préremplies à partir du nom du produit : compare les prix en France et repère des fournisseurs internationaux, dont des plateformes chinoises.</p>
@@ -1850,6 +1879,39 @@ cloud.auth.onAuthStateChange((event,next)=>{
  },0);
 });
 </script>
-<script src="i18n.js" defer></script>
+<script src="i18n.js" defer>
+/* Prix plafond : calcul inversé à partir du bénéfice net souhaité */
+(()=>{
+ const ids=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','targetNetProfit'];
+ const get=id=>document.getElementById(id);
+ const money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+ const update=()=>{
+  const result=get('guardrailResult');if(!result)return;
+  const sell=Number(get('ssell')?.value)||0;
+  const inbound=Number(get('sinbound')?.value)||0;
+  const outbound=Number(get('soutbound')?.value)||0;
+  const extra=Number(get('sextra')?.value)||0;
+  const fee=Math.min(100,Math.max(0,Number(get('sfee')?.value)||0));
+  const charges=Math.min(100,Math.max(0,Number(get('scharges')?.value)||0));
+  const target=Math.max(0,Number(get('targetNetProfit')?.value)||0);
+  const purchase=Math.max(0,Number(get('scost')?.value)||0);
+  const netRate=1-(fee+charges)/100;
+  if(!sell||netRate<=0){result.innerHTML='<div class="guardrail-empty">Ajoute un prix de vente et vérifie les frais pour calculer ton plafond d’achat.</div>';return;}
+  const maxBuy=sell*netRate-inbound-outbound-extra-target;
+  const suggested=Math.max(0,maxBuy*.9);
+  const currentProfit=sell*netRate-purchase-inbound-outbound-extra;
+  let verdict,detail;
+  if(maxBuy<0){verdict='⛔ OBJECTIF IMPOSSIBLE';detail='Même avec un produit gratuit, les frais dépassent le prix de vente et ton bénéfice souhaité. Revois ton prix de vente ou tes frais.';}
+  else if(purchase<=0){verdict='🧭 TON PLAFOND EST PRÊT';detail='Compare ce plafond au devis fournisseur. Le prix de négociation laisse une marge de sécurité de 10 %.';}
+  else if(purchase<=suggested){verdict='🟢 ACHAT À ÉTUDIER';detail='Ton prix d’achat est sous le prix de négociation et ton objectif de bénéfice est atteint sur le papier.';}
+  else if(purchase<=maxBuy){verdict='🟠 NÉGOCIE';detail='Ton objectif reste possible, mais demande une baisse. Essaie le prix de négociation proposé.';}
+  else{verdict='🔴 PASSE TON TOUR';detail='À ce prix d’achat, tu n’atteins pas ton bénéfice net souhaité. Ne commande pas sans renégocier.';}
+  result.innerHTML='<div class="guardrail-grid"><div class="guardrail-value"><small>Prix maximum d’achat</small><strong>'+money(maxBuy)+'</strong></div><div class="guardrail-value"><small>Prix à proposer au fournisseur</small><strong>'+money(suggested)+'</strong></div><div class="guardrail-value"><small>Bénéfice net au prix saisi</small><strong>'+money(currentProfit)+'</strong></div><div class="guardrail-value"><small>Ton objectif</small><strong>'+money(target)+'</strong></div></div><div class="guardrail-decision"><strong>'+verdict+'</strong><p>'+detail+'</p></div>';
+ };
+ ids.forEach(id=>get(id)?.addEventListener('input',update));
+ update();
+})();
+
+</script>
 </body>
 </html>

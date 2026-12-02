@@ -19,5 +19,5 @@ Application web progressive (PWA) en français pour suivre des articles et calcu
 ## Installer sur Android
 Ouvrir l'adresse publiée dans Chrome, puis menu ⋮ > Installer l'application (ou Ajouter à l'écran d'accueil).
 
-## Confidentialité et limites
+## Comptes et synchronisation (préparation)\nUne migration Supabase avec authentification et règles d'accès par utilisateur est préparée dans `supabase/`. Elle n'est pas encore activée : aucun compte ni synchronisation cloud n'est disponible tant qu'un projet Supabase n'a pas été créé et configuré. Voir `supabase/README.md`.\n\n## Confidentialité et limites
 Les articles sont conservés dans le stockage local du navigateur de l'appareil. Pas de compte, serveur, paiement ni synchronisation cloud dans cette première version. L'application ne garantit aucun revenu : les ventes dépendent de la demande, des produits, des prix et de la promotion. Les marges affichées sont des estimations et n'incluent pas automatiquement les impôts, retours ou frais de plateforme.

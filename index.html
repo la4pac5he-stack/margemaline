@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Margemaline">
+<meta name="apple-mobile-web-app-title" content="Revente IA">
 <meta name="description" content="Identifie les produits, étudie leur potentiel et calcule ta rentabilité.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
@@ -203,7 +203,7 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
     <div id="recentSales" class="muted">Tes ventes enregistrées apparaîtront ici.</div>
   </article>
   <article class="card" style="margin-top:13px">
-    <h2>Bienvenue sur Margemaline</h2>
+    <h2>Bienvenue dans ton espace</h2>
     <p class="muted">Calcule la marge d'un produit, ajoute-le à tes articles et prépare tes annonces. Tes données restent sur ton téléphone.</p>
     <div class="actions"><button class="btn" data-go="calc">Calculer une marge</button><button class="btn secondary" data-go="products">Ajouter un article</button></div>
 
@@ -215,7 +215,7 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
 <section id="scanner" class="panel hidden scanner-screen"><div class="scanner-heading"><span class="eyebrow">MARGEMALINE VISION</span><h2>Qu'est-ce qu'on revend aujourd'hui ?</h2><p>Photographie ou scanne un produit pour commencer son analyse.</p></div>
     <div class="card" id="smartScannerCard" style="margin-top:12px;border:1px solid #c9b8f4;background:#f8f6ff">
       <h3>📷 Scanner intelligent multi-bases</h3>
-      <p class="muted">Scanne le code visible sur le produit. MargeMaline interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
+      <p class="muted">Scanne le code visible sur le produit. Le scanner interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
       <div class="actions">
         <button class="btn" id="startProductScanner" type="button">Ouvrir l’appareil photo</button>
         <button class="btn secondary" id="stopProductScanner" type="button" disabled>Arrêter le scan</button>
@@ -281,7 +281,7 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
     <p class="muted">Compare ton prix de vente avec tes coûts estimés. Renseigne les frais selon la plateforme utilisée.</p>
     <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
       <h3>⚡ Analyse express par lien</h3>
-      <p class="muted">Colle le lien du produit. MargeMaline reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>
+      <p class="muted">Colle le lien du produit. L’analyse reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>
       <label class="field"><span>Lien du produit</span><input id="productUrl" type="url" inputmode="url" placeholder="https://..."></label>
       <div class="actions"><button class="btn" id="analyzeProductLink">Analyser ce lien</button><button class="btn secondary" id="openProductLink" type="button">Ouvrir le produit</button></div>
       <p id="linkAnalysisStatus" class="notice">Le lien aide à reconnaître le produit et la plateforme. Les marketplaces bloquent souvent la lecture automatique de leurs pages : le prix d'achat sera confirmé si le lien ne le révèle pas.</p>
@@ -460,7 +460,7 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
   </article>
 </section>
 
-<footer>Margemaline · Outil gratuit de gestion · Tes données restent sur ton appareil.</footer>
+<footer>Assistant de revente · Tes données restent sur ton appareil.</footer>
 </main>
 
 <script>

@@ -886,46 +886,88 @@ function downloadJson(filename,data){
   link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+const WORKSPACE_STORAGE_KEYS=['mm_products','mm_studies','mm_supplier_offers','mm_seller_profile','mm_buying_safety'];
+function readWorkspaceDataStrict(){
+  const read=(key,fallback,validator,label)=>{
+    const raw=localStorage.getItem(key);
+    if(raw===null||raw==='')return fallback;
+    let value;
+    try{value=JSON.parse(raw);}catch(error){throw new Error('Donnée locale illisible : '+label+'. Aucune synchronisation ni restauration ne sera effectuée.');}
+    if(!validator(value))throw new Error('Format local invalide : '+label+'. Aucune donnée ne sera remplacée.');
+    return value;
+  };
+  return {
+    products:read('mm_products',[],Array.isArray,'articles'),
+    studies:read('mm_studies',[],Array.isArray,'études'),
+    supplierOffers:read('mm_supplier_offers',[],Array.isArray,'offres fournisseurs'),
+    sellerProfile:read(SELLER_PROFILE_KEY,null,value=>value===null||(typeof value==='object'&&!Array.isArray(value)),'profil vendeur'),
+    buyingSafety:read('mm_buying_safety',[],Array.isArray,'vérifications avant achat'),
+    schemaVersion:1
+  };
+}
+function applyWorkspaceStorage(data){
+  if(!data||!Array.isArray(data.products)||!Array.isArray(data.studies)||!Array.isArray(data.supplierOffers)||!Array.isArray(data.buyingSafety||[])||(data.sellerProfile!==null&&data.sellerProfile!==undefined&&(typeof data.sellerProfile!=='object'||Array.isArray(data.sellerProfile))))throw new Error('Sauvegarde invalide : aucune donnée locale n’a été modifiée.');
+  const next={
+    mm_products:JSON.stringify(data.products),
+    mm_studies:JSON.stringify(data.studies),
+    mm_supplier_offers:JSON.stringify(data.supplierOffers),
+    mm_seller_profile:data.sellerProfile?JSON.stringify(data.sellerProfile):null,
+    mm_buying_safety:JSON.stringify(data.buyingSafety||[])
+  };
+  const previous=Object.fromEntries(WORKSPACE_STORAGE_KEYS.map(key=>[key,localStorage.getItem(key)]));
+  try{
+    for(const key of WORKSPACE_STORAGE_KEYS){
+      if(next[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,next[key]);
+      if(localStorage.getItem(key)!==next[key])throw new Error('Vérification après écriture impossible pour '+key+'.');
+    }
+  }catch(error){
+    const rollbackErrors=[];
+    for(const key of WORKSPACE_STORAGE_KEYS){
+      try{
+        if(previous[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key]);
+        if(localStorage.getItem(key)!==previous[key])throw new Error('Vérification de restauration impossible.');
+      }catch(rollbackError){rollbackErrors.push(key);}
+    }
+    if(rollbackErrors.length)throw new Error('Restauration interrompue et retour arrière incomplet ('+rollbackErrors.join(', ')+'). Conserve le fichier de sauvegarde et ne ferme pas cette page.');
+    throw new Error('Restauration annulée : les anciennes données ont été remises en place. '+(error.message||'Erreur de stockage.'));
+  }
+  return true;
+}
+function refreshWorkspaceAfterRestore(){
+  products=readList('mm_products');studies=readList('mm_studies');supplierOffers=readList('mm_supplier_offers');
+  loadSellerProfile();refreshPersonalStats();renderProducts();renderStudies();renderSavedSupplierOffers();
+  const saved=readList('mm_buying_safety');
+  const checks=[...document.querySelectorAll('[data-safety-check]')];
+  checks.forEach(input=>{const item=saved.find(entry=>entry.id===input.dataset.safetyCheck);input.checked=!!item?.checked;});
+  checks[0]?.dispatchEvent(new Event('change',{bubbles:true}));
+}
+window.applyWorkspaceStorage=applyWorkspaceStorage;
+window.refreshWorkspaceAfterRestore=refreshWorkspaceAfterRestore;
 function exportBackup(){
+  const data=readWorkspaceDataStrict();
   downloadJson('margemaline-sauvegarde.json',{
-    app:'Margemaline',version:1,createdAt:new Date().toISOString(),
-    products:readList('mm_products'),studies:readList('mm_studies'),supplierOffers:readList('mm_supplier_offers'),sellerProfile:getSellerProfile(),buyingSafety:(()=>{try{const value=JSON.parse(localStorage.getItem('mm_buying_safety')||'[]');return Array.isArray(value)?value:[];}catch{return[];}})()
+    app:'Margemaline',version:2,schemaVersion:1,createdAt:new Date().toISOString(),...data
   });
+  return true;
 }
 async function importBackup(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text());
-    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))||(data.buyingSafety!==undefined&&!Array.isArray(data.buyingSafety))||(data.sellerProfile!==undefined&&(!data.sellerProfile||typeof data.sellerProfile!=='object'||Array.isArray(data.sellerProfile)))){
-      alert('Fichier invalide : choisis une sauvegarde Margemaline.');
+    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))||(data.buyingSafety!==undefined&&!Array.isArray(data.buyingSafety))||(data.sellerProfile!==undefined&&data.sellerProfile!==null&&(typeof data.sellerProfile!=='object'||Array.isArray(data.sellerProfile)))){
+      alert('Fichier invalide : choisis une sauvegarde MargeMaline complète.');
       return;
     }
-    if(!confirm('Restaurer cette sauvegarde ? Les listes actuelles seront remplacées par celles du fichier.'))return;
-    const previousProducts=localStorage.getItem('mm_products');
-    const previousStudies=localStorage.getItem('mm_studies');
-    const previousSupplierOffers=localStorage.getItem('mm_supplier_offers');
-    const previousSellerProfile=localStorage.getItem(SELLER_PROFILE_KEY);
-    const previousBuyingSafety=localStorage.getItem('mm_buying_safety');
-    try{
-      localStorage.setItem('mm_products',JSON.stringify(data.products));
-      localStorage.setItem('mm_studies',JSON.stringify(data.studies));
-      localStorage.setItem('mm_supplier_offers',JSON.stringify(data.supplierOffers||[]));
-      if(data.sellerProfile)localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(data.sellerProfile));else localStorage.removeItem(SELLER_PROFILE_KEY);
-      localStorage.setItem('mm_buying_safety',JSON.stringify(data.buyingSafety||[]));
-    }catch(error){
-      if(previousProducts===null)localStorage.removeItem('mm_products');else localStorage.setItem('mm_products',previousProducts);
-      if(previousStudies===null)localStorage.removeItem('mm_studies');else localStorage.setItem('mm_studies',previousStudies);
-      if(previousSupplierOffers===null)localStorage.removeItem('mm_supplier_offers');else localStorage.setItem('mm_supplier_offers',previousSupplierOffers);
-      if(previousSellerProfile===null)localStorage.removeItem(SELLER_PROFILE_KEY);else localStorage.setItem(SELLER_PROFILE_KEY,previousSellerProfile);
-      if(previousBuyingSafety===null)localStorage.removeItem('mm_buying_safety');else localStorage.setItem('mm_buying_safety',previousBuyingSafety);
-      throw error;
-    }
-    products=readList('mm_products');studies=readList('mm_studies');supplierOffers=readList('mm_supplier_offers');
-    loadSellerProfile();refreshPersonalStats();renderProducts();renderStudies();renderSavedSupplierOffers();
-    alert('Sauvegarde restaurée avec succès.');
+    if(!confirm('Restaurer cette sauvegarde ? Les données actuelles seront remplacées. Une copie de secours existe dans le fichier que tu as sélectionné.'))return;
+    applyWorkspaceStorage({
+      products:data.products,studies:data.studies,supplierOffers:data.supplierOffers||[],
+      sellerProfile:data.sellerProfile??null,buyingSafety:data.buyingSafety||[]
+    });
+    refreshWorkspaceAfterRestore();
+    alert('Sauvegarde restaurée et vérifiée avec succès.');
   }catch(error){
     console.error('Restauration impossible',error);
-    alert('Impossible de lire cette sauvegarde. Aucune modification conservée.');
+    alert(error.message||'Impossible de lire cette sauvegarde. Les données actuelles ont été conservées.');
   }
 }
 function switchTab(tab){
@@ -1821,9 +1863,22 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV');
 const el=id=>document.getElementById(id);
 const status=message=>{if(el('cloudStatus'))el('cloudStatus').textContent=message;};
-const readArray=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
-const localData=()=>({products:readArray('mm_products'),studies:readArray('mm_studies'),supplierOffers:readArray('mm_supplier_offers'),sellerProfile:(()=>{try{return JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{return null;}})(),buyingSafety:readArray('mm_buying_safety'),schemaVersion:1});
-const hasLocal=()=>{const d=localData();return d.products.length+d.studies.length+d.supplierOffers.length>0||!!d.sellerProfile;};
+const parseLocalValue=(key,fallback,validator,label)=>{
+ const raw=localStorage.getItem(key);
+ if(raw===null||raw==='')return fallback;
+ let value;
+ try{value=JSON.parse(raw);}catch{throw new Error('Donnée locale illisible : '+label+'. Envoi cloud bloqué pour éviter une sauvegarde vide.');}
+ if(!validator(value))throw new Error('Format local invalide : '+label+'. Envoi cloud bloqué.');
+ return value;
+};
+const localData=()=>({
+ products:parseLocalValue('mm_products',[],Array.isArray,'articles'),
+ studies:parseLocalValue('mm_studies',[],Array.isArray,'études'),
+ supplierOffers:parseLocalValue('mm_supplier_offers',[],Array.isArray,'offres fournisseurs'),
+ sellerProfile:parseLocalValue('mm_seller_profile',null,value=>value===null||(typeof value==='object'&&!Array.isArray(value)),'profil vendeur'),
+ buyingSafety:parseLocalValue('mm_buying_safety',[],Array.isArray,'vérifications avant achat'),
+ schemaVersion:1
+});
 const showSession=async session=>{
  const signed=!!session?.user;
  el('cloudSignup').classList.toggle('hidden',signed);
@@ -2015,7 +2070,8 @@ el('cloudUpload').addEventListener('click',async()=>{
  status('Vérification de la sauvegarde cloud existante…');
  const {data:existing,error:readError}=await cloud.from('user_workspaces').select('data,updated_at').eq('user_id',session.user.id).maybeSingle();
  if(readError){status('Envoi bloqué : impossible de vérifier la sauvegarde cloud existante. '+readError.message);return;}
- const local=localData();
+ let local;
+ try{local=localData();}catch(error){status(error.message||'Lecture locale impossible : envoi cloud bloqué.');return;}
  const localCounts=recordCounts(local);
  const cloudCounts=recordCounts(existing?.data);
  const localTotal=countTotal(localCounts),cloudTotal=countTotal(cloudCounts);
@@ -2028,11 +2084,11 @@ el('cloudUpload').addEventListener('click',async()=>{
   return;
  }
  const lowerCategories=['products','studies','supplierOffers'].filter(key=>localCounts[key]<cloudCounts[key]);
- let warning='';
  if(lowerCategories.length){
-  warning=' ATTENTION : moins de données locales que dans le cloud ('+lowerCategories.map(key=>key+': '+localCounts[key]+'/'+cloudCounts[key]).join(', ')+').';
+  status('Envoi bloqué pour protéger tes données : ton appareil contient moins d’éléments que le cloud ('+lowerCategories.map(key=>key+': '+localCounts[key]+'/'+cloudCounts[key]).join(', ')+'). Récupère d’abord le cloud sur cet appareil.');
+  return;
  }
- const question='Envoyer les données de cet appareil vers ton espace cloud ?'+(existing?' La sauvegarde cloud du '+new Date(existing.updated_at).toLocaleString('fr-FR')+' sera remplacée.':' Aucune sauvegarde cloud existante.')+'\n\nSur cet appareil : '+localCounts.products+' produit(s), '+localCounts.studies+' étude(s), '+localCounts.supplierOffers+' offre(s) fournisseur.'+warning+'\n\nUne copie JSON locale va être téléchargée avant l’envoi.';
+ const question='Envoyer les données de cet appareil vers ton espace cloud ?'+(existing?' La sauvegarde cloud du '+new Date(existing.updated_at).toLocaleString('fr-FR')+' sera remplacée.':' Aucune sauvegarde cloud existante.')+'\n\nSur cet appareil : '+localCounts.products+' produit(s), '+localCounts.studies+' étude(s), '+localCounts.supplierOffers+' offre(s) fournisseur.\n\nUne copie JSON locale sera téléchargée avant l’envoi.';
  if(!confirm(question))return;
  try{exportBackup();}catch(e){status('Sauvegarde locale impossible : envoi annulé pour protéger tes données.');return;}
  const payload={user_id:session.user.id,data:local};
@@ -2049,24 +2105,18 @@ el('cloudDownload').addEventListener('click',async()=>{
  if(!data){status('Aucune sauvegarde cloud trouvée pour ce compte.');return;}
  const d=data.data;
  if(!validCloudBackup(d)){status('Restauration bloquée : la sauvegarde cloud est incomplète ou invalide. Aucune donnée locale n’a été modifiée.');return;}
- const local=localData(),localCounts=recordCounts(local),cloudCounts=recordCounts(d);
- const restoreWarning=countTotal(localCounts)>0?'\n\nTes données locales actuelles ('+countTotal(localCounts)+' éléments) seront remplacées. Une copie JSON va être téléchargée.':'';
+ let local,localCounts;
+ try{local=localData();localCounts=recordCounts(local);}catch(error){status(error.message||'Lecture locale impossible : restauration cloud bloquée pour protéger les données.');return;}
+ const cloudCounts=recordCounts(d);
+ const restoreWarning=countTotal(localCounts)>0?'\n\nTes données locales actuelles ('+countTotal(localCounts)+' éléments) seront remplacées. Une copie JSON sera téléchargée.':'';
  if(!confirm('Récupérer la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Elle contient '+cloudCounts.products+' produit(s), '+cloudCounts.studies+' étude(s) et '+cloudCounts.supplierOffers+' offre(s) fournisseur.'+restoreWarning))return;
- try{exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée.');return;}
- const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers,'mm_buying_safety':d.buyingSafety||[]};
- const previous={};
- for(const [key,value] of Object.entries(keys))previous[key]=localStorage.getItem(key);
- previous.mm_seller_profile=localStorage.getItem('mm_seller_profile');
+ try{exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée. '+(e.message||''));return;}
  try{
-  for(const [key,value] of Object.entries(keys))localStorage.setItem(key,JSON.stringify(value));
-  if(d.sellerProfile===null||d.sellerProfile===undefined)localStorage.removeItem('mm_seller_profile');
-  else localStorage.setItem('mm_seller_profile',JSON.stringify(d.sellerProfile));
- }catch(e){
-  for(const [key,value] of Object.entries(previous)){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}
-  status('Restauration interrompue ; les anciennes données locales ont été rétablies.');
-  return;
- }
- status('Données récupérées. Recharge la page pour actualiser tous les écrans.');
+  if(typeof window.applyWorkspaceStorage!=='function')throw new Error('Outil de restauration locale indisponible.');
+  window.applyWorkspaceStorage(d);
+  window.refreshWorkspaceAfterRestore?.();
+ }catch(error){status(error.message||'Restauration locale impossible. Les données précédentes ont été protégées.');return;}
+ status('Données cloud récupérées, écriture vérifiée et écrans actualisés.');
 });
 const {data:{session}}=await cloud.auth.getSession();
 await showSession(session);

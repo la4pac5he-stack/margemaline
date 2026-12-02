@@ -345,7 +345,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
     </article>
     <article class="card plan-card plan-premium"><span class="plan-kicker">POUR ALLER PLUS LOIN</span><h2>Premium IA</h2><div class="plan-price">9,99 € <small>par mois</small><div class="muted" style="font-size:.9rem;margin-top:6px">ou 89 € par an <span class="plan-kicker">ÉCONOMISE 30,88 €</span></div></div><p class="muted">L'assistant IA analyse le produit et aide à décider avant d'investir.</p>
       <ul class="plan-features"><li><strong>Scan intelligent et analyse IA approfondie</strong></li><li>Rapport adapté à ton profil vendeur et à tes frais</li><li>Prix et potentiel dans 5 pays : France, Chine, États-Unis, Allemagne et Espagne</li><li>Recherche Google de fournisseurs et d'offres disponibles</li><li>Calcul du coût total rendu : produit, transport, frais et importation à vérifier</li><li>Comparaison des fournisseurs et estimation du bénéfice net</li><li>Analyse du marché, concurrence et recommandations d'achat</li><li>Historique et rapports détaillés des études IA</li></ul>
-      <p class="notice">Les prix, quotas d'utilisation et conditions seront affichés clairement avant toute souscription. Aucun prélèvement ne sera lancé sans validation.</p><button class="btn" type="button" data-go="profile">Préparer mon compte</button>
+      <p class="notice">Le paiement est sécurisé par Stripe. Tu vérifies le montant et confirmes toi-même avant tout prélèvement.</p><div class="actions"><button class="btn" type="button" data-checkout-plan="monthly">Choisir 9,99 € / mois</button><button class="btn secondary" type="button" data-checkout-plan="annual">Choisir 89 € / an</button></div><p class="notice" id="billingStatus" aria-live="polite">Connecte-toi à ton compte MargeMaline pour souscrire.</p>
     </article>
   </div>
   <article class="card profile-card"><h3>Une montée en gamme sans piège</h3><p class="muted">Tu conserves tes articles et tes études si tu changes d'offre. Les limites du Freemium, les quotas IA et le tarif Premium seront affichés avant activation. Les analyses restent des estimations : elles ne garantissent ni fournisseur fiable ni bénéfice.</p></article>
@@ -1514,6 +1514,39 @@ el('cloudLogout').addEventListener('click',async()=>{
  status(error?'Déconnexion impossible : '+error.message:'Tu es déconnecté. Tes données locales restent sur cet appareil.');
  if(!error)await showSession(null);
 });
+document.querySelectorAll('[data-checkout-plan]').forEach(button=>button.addEventListener('click',async()=>{
+ const billingStatus=el('billingStatus');
+ const plan=button.dataset.checkoutPlan;
+ if(!['monthly','annual'].includes(plan))return;
+ const {data:{session},error:sessionError}=await cloud.auth.getSession();
+ if(sessionError||!session){
+  if(billingStatus)billingStatus.textContent='Connecte-toi d’abord dans Mon profil vendeur, puis reviens choisir ton abonnement.';
+  if(typeof window.switchTab==='function')window.switchTab('profile');
+  return;
+ }
+ button.disabled=true;
+ if(billingStatus)billingStatus.textContent='Préparation sécurisée du paiement…';
+ try{
+  const {data,error}=await cloud.functions.invoke('create-checkout-session',{body:{plan}});
+  if(error)throw error;
+  if(!data?.url||!/^https:\/\//i.test(data.url))throw new Error(data?.error||'Lien de paiement indisponible.');
+  if(billingStatus)billingStatus.textContent='Redirection vers Stripe…';
+  window.location.assign(data.url);
+ }catch(error){
+  if(billingStatus)billingStatus.textContent='Impossible de préparer le paiement : '+(error.message||'erreur inconnue')+'. Vérifie ta connexion et réessaie.';
+  button.disabled=false;
+ }
+}));
+const billingResult=new URLSearchParams(window.location.search).get('billing');
+if(billingResult==='success'){
+ const billingStatus=el('billingStatus');
+ if(billingStatus)billingStatus.textContent='Paiement transmis à Stripe. Ton accès Premium sera activé après confirmation sécurisée de l’abonnement.';
+ if(typeof window.switchTab==='function')window.switchTab('plans');
+}else if(billingResult==='cancelled'){
+ const billingStatus=el('billingStatus');
+ if(billingStatus)billingStatus.textContent='Paiement annulé : aucun abonnement n’a été créé.';
+ if(typeof window.switchTab==='function')window.switchTab('plans');
+}
 el('launchAiProductResearch').addEventListener('click',async()=>{
  const statusBox=el('aiResearchStatus'),resultBox=el('aiResearchResults'),button=el('launchAiProductResearch');
  const {data:{session:currentSession}}=await cloud.auth.getSession();

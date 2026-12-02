@@ -63,13 +63,12 @@ Deno.serve(async (req: Request) => {
     }, 402);
   }
 
-  const googleKey = Deno.env.get("GOOGLE_CSE_API_KEY");
-  const searchEngineId = Deno.env.get("GOOGLE_CSE_CX");
-  if (!googleKey || !searchEngineId) {
+  const tavilyKey = Deno.env.get("TAVILY_API_KEY");
+  if (!tavilyKey) {
     return json({
       ok: false,
-      code: "GOOGLE_NOT_CONFIGURED",
-      error: "Le moteur Google n’est pas encore configuré côté serveur.",
+      code: "SEARCH_NOT_CONFIGURED",
+      error: "Le moteur de recherche web n’est pas encore configuré côté serveur.",
     }, 503);
   }
 
@@ -101,28 +100,34 @@ Deno.serve(async (req: Request) => {
   ];
 
   const results = await Promise.all(queries.map(async ({ country, query }) => {
-    const url = new URL("https://www.googleapis.com/customsearch/v1");
-    url.searchParams.set("key", googleKey);
-    url.searchParams.set("cx", searchEngineId);
-    url.searchParams.set("q", query);
-    url.searchParams.set("num", "5");
-    url.searchParams.set("gl", country.gl);
-    url.searchParams.set("hl", country.hl);
     try {
-      const response = await fetch(url);
+      const response = await fetch("https://api.tavily.com/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: tavilyKey,
+          query: `${query} ${country.name}`,
+          search_depth: "basic",
+          topic: "general",
+          max_results: 5,
+          include_answer: false,
+          include_raw_content: false,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
       if (!response.ok) return { country: country.name, error: "Recherche indisponible", items: [] };
       const data = await response.json();
       return {
         country: country.name,
-        items: (data.items ?? []).slice(0, 5).map((item: Record<string, unknown>) => ({
+        items: (data.results ?? []).slice(0, 5).map((item: Record<string, unknown>) => ({
           title: String(item.title ?? "").slice(0, 240),
-          snippet: String(item.snippet ?? "").slice(0, 600),
-          uri: String(item.link ?? ""),
-          displayLink: String(item.displayLink ?? ""),
+          snippet: String(item.content ?? "").slice(0, 600),
+          uri: String(item.url ?? ""),
+          displayLink: String(item.url ?? "").replace(/^https?:\\/\\//, "").split("/")[0],
         })),
       };
     } catch {
-      return { country: country.name, error: "Erreur réseau", items: [] };
+      return { country: country.name, error: "Erreur réseau ou délai dépassé", items: [] };
     }
   }));
 

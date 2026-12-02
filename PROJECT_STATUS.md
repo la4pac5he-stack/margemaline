@@ -179,3 +179,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 
 - Correctif V51 : le profil vendeur est désormais inclus dans les sauvegardes JSON et restauré avec les autres données. Les anciennes sauvegardes sans profil restent acceptées ; le profil existant est protégé en cas d'échec de restauration.
 - Cache PWA V51.
+
+
+## V52 — premier scanner multi-catalogues
+- Ajout d'un accès caméra sur appareil compatible avec BarcodeDetector, en privilégiant la caméra arrière ; arrêt du flux après détection, à la fermeture de l'onglet ou lorsque l'application passe en arrière-plan.
+- Ajout d'une saisie manuelle du code comme solution de repli.
+- Recherche parallèle dans Open Food Facts, Open Products Facts, Open Beauty Facts et Open Pet Food Facts ; affichage des fiches disponibles et proposition du nom dans l'étude.
+- Le profil vendeur est réappliqué aux frais de l'étude ; aucun prix de vente ou prix d'achat n'est inventé à partir d'une fiche catalogue.
+- Les catalogues sont collaboratifs et incomplets ; les résultats doivent être confirmés. La reconnaissance visuelle par photo et les comptes cloud nécessitent encore un service sécurisé dédié et ne sont pas annoncés comme actifs dans cette version.
+- Aucune donnée existante n'est modifiée ; cache PWA V52.

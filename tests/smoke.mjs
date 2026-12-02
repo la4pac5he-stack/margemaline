@@ -99,7 +99,7 @@ assert.match(html, /id="smartScannerCard"/, 'Le scanner existant doit être dép
 
 assert.match(html, /class="brand-header"/, 'Le nouvel en-tête de marque doit être présent');
 assert.doesNotMatch(html, /margem<span[^>]*>maline<\/span>/i, 'L’ancien logo textuel doit disparaître');
-assert.match(html, /L’INTELLIGENCE DE LA REVENTE/, 'Le positionnement doit être visible dans l’en-tête');
+assert.match(html, /PILOTAGE PROFESSIONNEL DE LA REVENTE/, 'Le positionnement professionnel doit être visible dans l’en-tête');
 assert.match(html, /class="brand-symbol"/, 'Le nouveau symbole graphique doit exister');
 assert.match(html, /class="header-profile"/, 'L’accès profil doit rester visible');
 

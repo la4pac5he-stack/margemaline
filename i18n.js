@@ -10,7 +10,7 @@ const translate=()=>{
  document.querySelectorAll('[data-mm-lang-select]').forEach(s=>s.value=lang);
  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
- for(const n of nodes){const raw=n.nodeValue,trim=raw.trim();if(!trim||!map[trim])continue;if(!n.__mmOriginal)n.__mmOriginal=raw;n.nodeValue=raw.replace(trim,map[trim]);}
+ for(const n of nodes){if(n.__mmOriginal!==undefined)n.nodeValue=n.__mmOriginal;const raw=n.nodeValue,trim=raw.trim();if(!trim||!map[trim])continue;n.__mmOriginal=raw;n.nodeValue=raw.replace(trim,map[trim]);}
  document.querySelectorAll('[data-mm-i18n]').forEach(el=>{const key=el.getAttribute('data-mm-i18n');if(el.dataset.mmOriginal===undefined)el.dataset.mmOriginal=el.textContent;el.textContent=lang==='fr'?el.dataset.mmOriginal:(map[key]||el.dataset.mmOriginal);});
 };
 const makeSelect=()=>{if(document.querySelector('[data-mm-lang-select]'))return;const s=document.createElement('select');s.setAttribute('data-mm-lang-select','');s.setAttribute('aria-label','Language / Langue');s.style.cssText='padding:8px 10px;border:1px solid #cbd2e1;border-radius:10px;background:#fff;color:#172033;font-weight:700;font-size:12px;max-width:145px';for(const [v,label] of LANGS){const o=document.createElement('option');o.value=v;o.textContent=label;s.append(o);}s.addEventListener('change',()=>{localStorage.setItem(KEY,s.value);translate();});const host=document.querySelector('.brand-header-inner,.nav');if(host){host.append(s);}else{document.body.prepend(s);}};

@@ -81,3 +81,12 @@ assert.match(html, /Tes statistiques réelles/, 'Les statistiques issues des ven
 assert.match(html, /sellerProfile:getSellerProfile\(\)/, 'Le profil vendeur doit être inclus dans les sauvegardes');
 assert.match(html, /data\.sellerProfile/, 'La restauration doit rétablir le profil vendeur');
 assert.match(html, /previousSellerProfile/, 'La restauration doit protéger le profil existant en cas d’échec');
+
+assert.match(html, /id="smartScannerCard"/, 'Le scanner intelligent doit être présent dans l’étude');
+assert.match(html, /function startProductScanner\(\)/, 'La caméra doit pouvoir démarrer');
+assert.match(html, /function stopProductScanner\(\)/, 'La caméra doit pouvoir s’arrêter');
+assert.match(html, /function lookupProductBarcode\(\)/, 'La recherche multi-bases doit exister');
+assert.match(html, /world\.openproductsfacts\.org/, 'La recherche doit interroger Open Products Facts');
+assert.match(html, /world\.openbeautyfacts\.org/, 'La recherche doit interroger Open Beauty Facts');
+assert.match(html, /world\.openpetfoodfacts\.org/, 'La recherche doit interroger Open Pet Food Facts');
+assert.match(html, /AbortSignal\.timeout\(9000\)/, 'Les recherches externes doivent avoir un délai maximal');

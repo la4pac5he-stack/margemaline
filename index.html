@@ -239,7 +239,25 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
       <div id="scannerMatches" class="notice"></div>
     </div>
 <article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Colle-le pour lancer une étude sans scanner.</p></div><button class="btn secondary" data-go="study" type="button">Utiliser un lien →</button></article><p class="scanner-footnote">La reconnaissance visuelle par IA et la recherche automatique élargie seront activées avec le service intelligent sécurisé. Pour l'instant, le lecteur de codes et les catalogues compatibles sont disponibles.</p></section>
-<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Les comptes personnels et la synchronisation entre téléphones nécessitent encore l'activation d'un service de connexion sécurisé. Tes données actuelles restent conservées sur cet appareil.</p></section>
+<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card" id="cloudAccountCard">
+<h3>Mon compte et ma synchronisation</h3>
+<p class="muted" id="cloudStatus">Connecte-toi pour retrouver tes données sur tes autres appareils.</p>
+<label class="field"><span>Adresse e-mail</span><input id="cloudEmail" type="email" autocomplete="email" placeholder="ton@email.com"></label>
+<label class="field"><span>Mot de passe</span><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Au moins 8 caractères"></label>
+<div class="actions">
+<button class="btn" id="cloudSignup" type="button">Créer mon compte</button>
+<button class="btn secondary" id="cloudLogin" type="button">Me connecter</button>
+<button class="btn danger hidden" id="cloudLogout" type="button">Me déconnecter</button>
+</div>
+<div id="cloudSyncActions" class="hidden">
+<p class="notice" id="cloudUserLabel"></p>
+<div class="actions">
+<button class="btn" id="cloudUpload" type="button">Envoyer mes données vers le cloud</button>
+<button class="btn secondary" id="cloudDownload" type="button">Récupérer mes données du cloud</button>
+</div>
+<p class="notice">La synchronisation est volontaire : rien n'est écrasé automatiquement. Fais une sauvegarde locale avant de remplacer les données de cet appareil.</p>
+</div>
+</article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Les comptes personnels et la synchronisation entre téléphones nécessitent encore l'activation d'un service de connexion sécurisé. Tes données actuelles restent conservées sur cet appareil.</p></section>
 <section id="calc" class="panel hidden">
   <article class="card">
     <h2>🧮 Calculateur de marge</h2>
@@ -1341,6 +1359,90 @@ renderStudies();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker non enregistré',error));
 }
+</script>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm';
+const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV');
+const el=id=>document.getElementById(id);
+const status=message=>{if(el('cloudStatus'))el('cloudStatus').textContent=message;};
+const readArray=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
+const localData=()=>({products:readArray('mm_products'),studies:readArray('mm_studies'),supplierOffers:readArray('mm_supplier_offers'),sellerProfile:(()=>{try{return JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{return null;}})(),schemaVersion:1});
+const hasLocal=()=>{const d=localData();return d.products.length+d.studies.length+d.supplierOffers.length>0||!!d.sellerProfile;};
+const showSession=async session=>{
+ const signed=!!session?.user;
+ el('cloudSignup').classList.toggle('hidden',signed);
+ el('cloudLogin').classList.toggle('hidden',signed);
+ el('cloudLogout').classList.toggle('hidden',!signed);
+ el('cloudSyncActions').classList.toggle('hidden',!signed);
+ el('cloudUserLabel').textContent=signed?'Connecté : '+session.user.email:'';
+ if(signed){
+  const {data,error}=await cloud.from('user_workspaces').select('updated_at').eq('user_id',session.user.id).maybeSingle();
+  if(error)status('Connecté, mais lecture du cloud impossible : '+error.message);
+  else status(data?'Compte connecté · dernière sauvegarde cloud : '+new Date(data.updated_at).toLocaleString('fr-FR'):'Compte connecté · aucune sauvegarde cloud pour le moment.');
+ }else status('Connecte-toi pour retrouver tes données sur tes autres appareils.');
+};
+el('cloudSignup').addEventListener('click',async()=>{
+ const email=el('cloudEmail').value.trim(),password=el('cloudPassword').value;
+ if(!email||password.length<8){status('Saisis ton e-mail et un mot de passe de 8 caractères minimum.');return;}
+ status('Création du compte…');
+ const {data,error}=await cloud.auth.signUp({email,password});
+ if(error){status('Création impossible : '+error.message);return;}
+ if(data.session)await showSession(data.session);
+ else status('Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.');
+});
+el('cloudLogin').addEventListener('click',async()=>{
+ const email=el('cloudEmail').value.trim(),password=el('cloudPassword').value;
+ if(!email||!password){status('Saisis ton e-mail et ton mot de passe.');return;}
+ status('Connexion…');
+ const {data,error}=await cloud.auth.signInWithPassword({email,password});
+ if(error){status('Connexion impossible : '+error.message);return;}
+ await showSession(data.session);
+});
+el('cloudLogout').addEventListener('click',async()=>{
+ const {error}=await cloud.auth.signOut();
+ status(error?'Déconnexion impossible : '+error.message:'Tu es déconnecté. Tes données locales restent sur cet appareil.');
+ if(!error)await showSession(null);
+});
+el('cloudUpload').addEventListener('click',async()=>{
+ const {data:{session}}=await cloud.auth.getSession();
+ if(!session){status('Connecte-toi avant la synchronisation.');return;}
+ if(!confirm('Envoyer les données de cet appareil vers ton espace cloud ? La sauvegarde cloud actuelle sera remplacée.'))return;
+ const payload={user_id:session.user.id,data:localData()};
+ status('Envoi sécurisé des données…');
+ const {error}=await cloud.from('user_workspaces').upsert(payload,{onConflict:'user_id'});
+ if(error){status('Envoi impossible : '+error.message);return;}
+ status('Sauvegarde cloud réussie. Tes données locales sont conservées.');
+});
+el('cloudDownload').addEventListener('click',async()=>{
+ const {data:{session}}=await cloud.auth.getSession();
+ if(!session){status('Connecte-toi avant de récupérer tes données.');return;}
+ const {data,error}=await cloud.from('user_workspaces').select('data,updated_at').eq('user_id',session.user.id).maybeSingle();
+ if(error){status('Lecture cloud impossible : '+error.message);return;}
+ if(!data){status('Aucune sauvegarde cloud trouvée pour ce compte.');return;}
+ if(!confirm('Remplacer les données de cet appareil par la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Pense à sauvegarder tes données locales avant.'))return;
+ const d=data.data||{};
+ const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers};
+ const previous={};
+ for(const [key,value] of Object.entries(keys)){
+  if(!Array.isArray(value)){status('Sauvegarde cloud invalide : aucune donnée locale n’a été remplacée.');return;}
+  previous[key]=localStorage.getItem(key);
+ }
+ previous.mm_seller_profile=localStorage.getItem('mm_seller_profile');
+ try{
+  for(const [key,value] of Object.entries(keys))localStorage.setItem(key,JSON.stringify(value));
+  if(d.sellerProfile===null||typeof d.sellerProfile==='object')localStorage.setItem('mm_seller_profile',JSON.stringify(d.sellerProfile||{}));
+  else throw new Error('Profil vendeur invalide');
+ }catch(e){
+  for(const [key,value] of Object.entries(previous)){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}
+  status('Restauration interrompue ; les anciennes données locales ont été rétablies.');
+  return;
+ }
+ status('Données récupérées. Recharge la page pour actualiser tous les écrans.');
+});
+const {data:{session}}=await cloud.auth.getSession();
+await showSession(session);
+cloud.auth.onAuthStateChange((_event,next)=>{setTimeout(()=>showSession(next),0);});
 </script>
 </body>
 </html>

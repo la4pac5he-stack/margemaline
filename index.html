@@ -300,6 +300,19 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
       <p class="muted">Ajoute l'emballage et les autres frais par vente. Le taux de charges est facultatif : saisis celui qui correspond à ta situation après vérification. Le calcul reste indicatif et ne remplace pas un conseil comptable.</p>
       <p class="muted">Le prix cible est un calcul théorique avant retours, publicité et frais non renseignés. Une marge de 20 % est un repère, pas une garantie.</p>
     </div>
+    <div class="card" style="margin-top:12px">
+      <h3>📦 Simulateur de lot : combien investir sans te piéger ?</h3>
+      <p class="muted">Simule un achat en plusieurs unités. Tu vois la mise de départ et combien d’articles il faudra vendre pour récupérer cet argent, selon les frais saisis.</p>
+      <label class="field"><span>Quantité envisagée</span><input id="lotQty" type="number" min="1" max="10000" step="1" value="10"></label>
+      <div class="grid">
+        <div><small class="muted">Argent à avancer pour le lot</small><strong id="lotInvestment">—</strong></div>
+        <div><small class="muted">Articles à vendre pour récupérer la mise</small><strong id="lotBreakEvenUnits">—</strong></div>
+        <div><small class="muted">Résultat si tout le lot est vendu</small><strong id="lotFullResult">—</strong></div>
+      </div>
+      <p class="muted" style="margin-top:12px"><strong>Et si tu ne vends pas tout ?</strong> Solde de trésorerie après les ventes, une fois la mise initiale remboursée :</p>
+      <div id="lotScenarios" class="notice">Renseigne les coûts et le prix de vente pour simuler ton lot.</div>
+      <p class="notice">Simulation prudente : le solde tient compte de l’achat de tout le lot dès le départ. Les articles invendus restent en stock, mais l’argent correspondant n’est pas encore récupéré. Ce calcul ne prédit pas la demande.</p>
+    </div>
     <div class="actions"><button class="btn" id="saveStudy">Enregistrer cette opportunité</button></div>
     <p class="notice">Estimation indicative : vérifie les commissions, taxes, retours, publicité et obligations applicables avant tout achat. Aucun revenu n'est garanti.</p>
   </article>
@@ -844,7 +857,32 @@ function studyCalc(){
     }
   }
   return {cost:landed,purchaseCost:cost,inbound,sell,fee,outbound,extra,charges,competitor,profit,margin,roi,marketSold,marketListings,sourceChecked};
-}studyInputIds.forEach(id=>$(id).addEventListener('input',studyCalc));
+}
+function lotScenario(){
+  const quantity=Math.min(10000,Math.max(1,Math.floor(Number($('lotQty').value)||1)));
+  const cost=Math.max(0,Number($('scost').value)||0);
+  const inbound=Math.max(0,Number($('sinbound').value)||0);
+  const sell=Math.max(0,Number($('ssell').value)||0);
+  const fee=Math.min(100,Math.max(0,Number($('sfee').value)||0));
+  const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
+  const outbound=Math.max(0,Number($('soutbound').value)||0);
+  const extra=Math.max(0,Number($('sextra').value)||0);
+  const investment=(cost+inbound)*quantity;
+  const netPerSale=sell*Math.max(0,1-(fee+charges)/100)-outbound-extra;
+  const unitProfit=netPerSale-(cost+inbound);
+  const breakEven=netPerSale>0?Math.ceil(investment/netPerSale):Infinity;
+  $('lotInvestment').textContent=euro(investment);
+  $('lotBreakEvenUnits').textContent=Number.isFinite(breakEven)?(breakEven>quantity?'Plus que le lot ('+breakEven+' unités)':' '+breakEven+' / '+quantity+' unités'):'Impossible avec ces frais';
+  $('lotFullResult').textContent=euro(unitProfit*quantity);
+  $('lotFullResult').style.color=unitProfit*quantity>=0?'#067647':'#b42318';
+  $('lotScenarios').innerHTML=[25,50,75,100].map(percent=>{
+    const sold=Math.min(quantity,Math.ceil(quantity*percent/100));
+    const balance=sold*netPerSale-investment;
+    return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+percent+' % vendus ('+sold+' unités)</span><strong style="color:'+(balance>=0?'#067647':'#b42318')+'">'+(balance>=0?'+':'')+euro(balance)+'</strong></div>';
+  }).join('');
+}
+studyInputIds.forEach(id=>$(id).addEventListener('input',()=>{studyCalc();lotScenario();}));
+$('lotQty').addEventListener('input',lotScenario);
 
 function renderStudies(){
   const sort=$('studySort').value;
@@ -900,6 +938,7 @@ function renderStudies(){
     $('smarketListings').value=String(Number(item.marketListings)||0);
     $('ssourceChecked').value=item.sourceChecked?'yes':'no';
     studyCalc();
+lotScenario();
     switchTab('study');
     $('sname').focus();
     alert('Étude rechargée. Tu peux modifier les chiffres puis enregistrer une nouvelle version.');

@@ -282,3 +282,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - La migration est préparée dans GitHub mais **n'a pas été exécutée** : aucun projet Supabase ni identifiant de projet n'est connecté. L'inscription, la connexion, la synchronisation et l'analyse photo IA ne sont donc pas encore actives.
 - Aucune donnée locale de l'application n'a été modifiée. La version applicative reste V57 ; aucun changement de `index.html` ni de cache PWA.
 - Sources techniques officielles : https://supabase.com/docs/guides/auth et https://supabase.com/docs/guides/database/postgres/row-level-security
+
+
+## Préparation des comptes et de la synchronisation — 2 décembre 2026
+- Ajout de la migration Supabase `supabase/migrations/202612020001_user_workspaces.sql` : espace JSON versionné par utilisateur, lié à `auth.users`, avec RLS activée et politiques SELECT/INSERT/UPDATE/DELETE limitées au propriétaire via `auth.uid()`.
+- Ajout de `supabase/README.md` avec les étapes d'activation, les précautions de sauvegarde et l'interdiction d'exposer une clé service-role dans le navigateur.
+- Les tests CI de la branche `main` sont réussis sur le commit `134b6dee29d5462467966027cde880d9c80bece6` ; le déploiement GitHub Pages du même commit est réussi.
+- Cette migration est une préparation uniquement : aucun projet Supabase, identifiant public, compte, écran de connexion ou synchronisation active n'est configuré. Les données restent exclusivement locales jusqu'à activation et tests complets du backend.
+- La migration SQL n'a pas été exécutée sur une base distante. Les contrôles CI vérifient le contenu statique du SQL et ne constituent pas un audit de sécurité ni un test d'intégration Supabase.

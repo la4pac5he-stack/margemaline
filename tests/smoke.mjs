@@ -35,6 +35,12 @@ assert.match(html, /supplierOffers:readList\('mm_supplier_offers'\)/, 'Les compa
 assert.match(html, /buyingSafety:\(\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\('mm_buying_safety'\)/, 'Les vérifications avant achat doivent être exportées dans la sauvegarde locale');
 assert.match(html, /data\.buyingSafety\|\|\[\]/, 'Les vérifications avant achat doivent être restaurées depuis un fichier');
 assert.match(html, /buyingSafety:readArray\('mm_buying_safety'\)/, 'Les vérifications avant achat doivent être synchronisées vers le cloud');
+assert.match(html, /const validCloudBackup=data=>/, 'La restauration cloud doit valider intégralement le format avant toute modification');
+assert.match(html, /if\(existing&&cloudTotal>0&&localTotal===0\)/, 'Une sauvegarde locale vide ne doit jamais écraser un cloud non vide');
+assert.match(html, /if\(readError\)\{status\('Envoi bloqué/, 'Un échec de lecture du cloud doit bloquer tout écrasement');
+assert.match(html, /const lowerCategories=\['products','studies','supplierOffers'\]/, 'Une baisse du nombre d’éléments doit déclencher un avertissement avant synchronisation');
+assert.match(html, /try\{exportBackup\(\);\}catch\(e\)\{status\('Sauvegarde locale impossible : envoi annulé/, 'Une copie locale doit être déclenchée avant un écrasement cloud');
+assert.match(html, /Restauration bloquée : la sauvegarde cloud est incomplète ou invalide/, 'Une sauvegarde cloud invalide ne doit jamais être restaurée');
 assert.match(html, /'mm_buying_safety':d\.buyingSafety===undefined\?\[\]:d\.buyingSafety/, 'Les vérifications avant achat doivent être restaurées depuis le cloud');
 assert.match(html, /supplierOffers=readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être restaurées');
 assert.equal((html.match(/const rate=Math\.max\(0,1-\(fee\+charges\)\/100\);/g)||[]).length, 4, 'Les frais cumulés ne doivent jamais produire un taux de reversement négatif');

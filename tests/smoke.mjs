@@ -55,7 +55,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v70/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v72/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -186,10 +186,19 @@ assert.match(html, /data-sales-channel="leboncoin"/, 'Le profil doit proposer Le
 assert.match(html, /data-sales-channel="website"/, 'Le profil doit proposer le site internet du vendeur');
 assert.match(html, /data-sales-channel="vinted"/, 'Vinted doit être sélectionnable, pas imposé à tous les vendeurs');
 assert.match(html, /profile\.channels/, 'Les canaux de distribution doivent être sauvegardés dans le profil');
-assert.match(html, /platformSites\.length\?platformSites\.join\(' OR '\)/, 'Les recherches de revente doivent dépendre des canaux sélectionnés');
+assert.match(html, /const query='\('\+platformSites\.join\(' OR '\)/, 'Les recherches de revente doivent dépendre uniquement des canaux sélectionnés');
 assert.match(html, /id="buyingSafety"/, 'La liste de vérification avant paiement doit exister');
 assert.match(html, /data-safety-check="seller"/, 'Le contrôle identité vendeur doit exister');
 assert.match(html, /data-safety-check="landed"/, 'Le contrôle du coût total rendu doit exister');
 assert.match(html, /data-safety-check="payment"/, 'Le contrôle du paiement protégé doit exister');
 assert.match(html, /mm_buying_safety/, 'Les vérifications doivent être conservées localement');
 assert.match(html, /ne certifie pas l'identité du fournisseur/, 'Le produit ne doit pas prétendre certifier les fournisseurs');
+
+assert.match(html, /function selectedSalesChannels\(\)/, 'Les réseaux actifs doivent être centralisés');
+assert.match(html, /Choisis au moins un réseau de vente/, 'La recherche doit refuser un profil sans canal plutôt que chercher partout');
+assert.match(html, /ensureChannelSelected\('ebay'\)/, 'Les recherches eBay doivent respecter les canaux choisis');
+assert.match(html, /primaryChannel:sellerProfile\?\.platform/, 'Le canal principal doit être transmis à l’analyse IA');
+assert.match(html, /id="profileWebsite"/, 'Le site personnel doit pouvoir être renseigné pour filtrer les recherches');
+assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site personnel doit être sauvegardée et restaurée');
+assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
+assert.match(sw, /margemaline-v72/, 'Le cache doit être versionné pour le profil multi-canaux');

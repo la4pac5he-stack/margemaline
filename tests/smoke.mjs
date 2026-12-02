@@ -124,14 +124,18 @@ assert.match(html, /Les informations catalogue sont importées/, 'Les informatio
 
 const cloudMigration = readFileSync(new URL('../supabase/migrations/202612020001_user_workspaces.sql', import.meta.url), 'utf8');
 const backendGuide = readFileSync(new URL('../supabase/README.md', import.meta.url), 'utf8');
-assert.match(cloudMigration, /create table if not exists public\.user_workspaces/i, 'La base cloud doit prévoir un espace par compte');
-assert.match(cloudMigration, /references auth\.users \(id\) on delete cascade/i, 'L’espace cloud doit être lié au compte Auth');
-assert.match(cloudMigration, /enable row level security/i, 'La table cloud doit activer RLS');
-assert.match(cloudMigration, /revoke all on table public\.user_workspaces from anon, authenticated/i, 'Les permissions larges doivent être révoquées avant les grants ciblés');
-assert.match(cloudMigration, /grant select, insert, update, delete on table public\.user_workspaces to authenticated/i, 'Seuls les utilisateurs authentifiés reçoivent les opérations de l’espace');
-assert.equal((cloudMigration.match(/auth\.uid\(\)/g) || []).length, 4, 'Chaque opération doit vérifier le propriétaire connecté');
-assert.match(cloudMigration, /jsonb_typeof\(data -> 'products'\) = 'array'/, 'La migration doit valider la collection articles');
-assert.match(cloudMigration, /jsonb_typeof\(data -> 'studies'\) = 'array'/, 'La migration doit valider les études');
-assert.match(cloudMigration, /jsonb_typeof\(data -> 'supplierOffers'\) = 'array'/, 'La migration doit valider les comparaisons fournisseurs');
-assert.match(backendGuide, /Ne jamais écraser silencieusement les données locales/i, 'Le guide doit imposer une synchronisation sans perte');
-assert.match(backendGuide, /clé secret\/service-role.*côté serveur/i, 'Le guide doit interdire toute clé privilégiée côté navigateur');
+for (const required of [
+  'create table if not exists public.user_workspaces',
+  'references auth.users (id) on delete cascade',
+  'enable row level security',
+  'revoke all on table public.user_workspaces from anon, authenticated',
+  'grant select, insert, update, delete on table public.user_workspaces to authenticated',
+  "jsonb_typeof(data -> 'products') = 'array'",
+  "jsonb_typeof(data -> 'studies') = 'array'",
+  "jsonb_typeof(data -> 'supplierOffers') = 'array'"
+]) {
+  assert.ok(cloudMigration.toLowerCase().includes(required.toLowerCase()), `Élément de sécurité cloud manquant : ${required}`);
+}
+assert.equal((cloudMigration.match(/auth\\.uid\\(\\)/g) || []).length, 4, 'Chaque opération doit vérifier le propriétaire connecté');
+assert.ok(backendGuide.includes('Ne jamais écraser silencieusement les données locales'), 'Le guide doit imposer une synchronisation sans perte');
+assert.ok(backendGuide.includes('clé secret/service-role contourne RLS et reste côté serveur uniquement'), 'Le guide doit interdire toute clé privilégiée côté navigateur');

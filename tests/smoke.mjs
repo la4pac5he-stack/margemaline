@@ -5,6 +5,14 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+const site = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+assert.match(site, /MargeMaline — Ta marge, tes ventes/, 'Le site vitrine doit afficher la marque officielle');
+assert.match(site, /href="\.\.\/"/, 'Le site vitrine doit renvoyer vers l’application');
+assert.match(site, /9,99 €/, 'Le site vitrine doit afficher le tarif mensuel prévu');
+assert.match(site, /89 €/, 'Le site vitrine doit afficher le tarif annuel prévu');
+assert.match(html, /<title>MargeMaline — Ta marge, tes ventes<\/title>/, 'Le titre public doit utiliser le nom MargeMaline');
+assert.equal(manifest.short_name, 'MargeMaline', 'Le nom court de la PWA doit être MargeMaline');
+assert.match(html, /apple-mobile-web-app-title" content="MargeMaline/, 'Le nom installé doit être MargeMaline');
 
 const scripts = html.split('<script>').slice(1).map(block => block.split('</script>')[0]);
 assert.ok(scripts.length > 0, 'Le script principal doit exister');
@@ -47,6 +55,9 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
+assert.match(sw, /margemaline-v64/, 'Le cache doit être versionné après ajout des traductions');
+assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
+assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
 assert.match(sw, /request\.mode === 'navigate'/);
 assert.match(sw, /caches\.match\('\.\/index\.html'\)/, 'Un fallback hors ligne doit exister');
@@ -140,3 +151,5 @@ assert.equal((cloudMigration.match(/create policy /gi) || []).length, 4, 'Les qu
 assert.ok((cloudMigration.match(/auth\.uid\(\)/g) || []).length >= 4, 'Chaque politique doit vérifier le propriétaire connecté');
 assert.ok(backendGuide.includes('Ne jamais écraser silencieusement les données locales'), 'Le guide doit imposer une synchronisation sans perte');
 assert.ok(backendGuide.includes('clé secret/service-role contourne RLS et reste côté serveur uniquement'), 'Le guide doit interdire toute clé privilégiée côté navigateur');
+
+assert.ok(site.includes('<script src="../i18n.js" defer></script>'), 'Le site vitrine doit charger le sélecteur multilingue');

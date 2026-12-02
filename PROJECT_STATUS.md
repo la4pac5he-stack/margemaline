@@ -310,3 +310,10 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Vérification directe du projet Supabase : statut ACTIVE_HEALTHY, région eu-west-3, table user_workspace_backups présente et RLS activée. L'historique était vide lors du contrôle (aucun remplacement cloud antérieur à cet instant).
 - Cache PWA mis à jour en V80. Les deux workflows GitHub Actions (smoke checks et vérifications qualité) ont réussi sur le commit bfb771c688b29a575808b0261361b0f489fd418b. Le test Android réel et le déploiement Pages restent à confirmer.
 - Audit Supabase : aucune alerte critique ; un avertissement reste ouvert car la protection des mots de passe compromis est désactivée dans Auth. À activer dans le tableau de bord Supabase > Authentication > Security and Protection.
+
+
+## V81 — durcissement du déclencheur d'historique cloud (2 décembre 2026)
+- Le déclencheur privé SECURITY DEFINER qui archive les espaces cloud utilise maintenant un search_path vide ; toutes les tables et fonctions utilisées sont qualifiées explicitement.
+- Migration appliquée sur Supabase : 20261202212655_harden_workspace_snapshot_search_path. La définition live a été relue et confirme search_path vide.
+- Les droits de user_workspace_backups ont été vérifiés : anon ne peut pas lire ; authenticated peut lire uniquement selon RLS propriétaire et ne peut pas insérer, modifier ni supprimer directement. Les écritures restent réservées au déclencheur.
+- L'audit Supabase ne signale plus d'alerte sur le search_path. L'avertissement restant concerne la protection des mots de passe compromis désactivée dans Auth.

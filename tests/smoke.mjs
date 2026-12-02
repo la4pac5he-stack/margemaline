@@ -149,6 +149,7 @@ assert.match(html, /Les informations catalogue sont importées/, 'Les informatio
 
 const cloudMigration = readFileSync(new URL('../supabase/migrations/202612020001_user_workspaces.sql', import.meta.url), 'utf8');
 const cloudBackupMigration = readFileSync(new URL('../supabase/migrations/20261202204546_workspace_backup_history.sql', import.meta.url), 'utf8');
+const cloudHardeningMigration = readFileSync(new URL('../supabase/migrations/20261202212655_harden_workspace_snapshot_search_path.sql', import.meta.url), 'utf8');
 const backendGuide = readFileSync(new URL('../supabase/README.md', import.meta.url), 'utf8');
 for (const required of [
   'create table if not exists public.user_workspaces',
@@ -247,3 +248,7 @@ assert.match(cloudBackupMigration, /auth\.uid\(\)/, 'L’historique cloud doit �
 assert.match(cloudBackupMigration, /before update or delete/i, 'Une copie doit être créée avant remplacement ou suppression');
 assert.match(cloudBackupMigration, /offset 20/i, 'L’historique cloud doit être limité aux 20 dernières versions');
 assert.match(cloudBackupMigration, /security definer/i, 'Le déclencheur d’historique doit pouvoir écrire sans droit client direct');
+
+assert.match(cloudHardeningMigration, /set search_path = ''/i, 'Le déclencheur SECURITY DEFINER doit utiliser un search_path vide');
+assert.match(cloudHardeningMigration, /auth\.uid\(\)/, 'Le contrôle du propriétaire doit rester explicite après durcissement');
+assert.match(cloudHardeningMigration, /public\.user_workspace_backups/, 'Les tables utilisées par le déclencheur doivent être qualifiées');

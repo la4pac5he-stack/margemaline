@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Revente IA">
-<meta name="description" content="Identifie les produits, étudie leur potentiel et calcule ta rentabilité.">
+<meta name="apple-mobile-web-app-title" content="MargeMaline">
+<meta name="description" content="MargeMaline : étudie les produits, calcule tes marges et pilote tes ventes grâce à l’IA.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>Assistant intelligent de revente</title>
+<title>MargeMaline — Ta marge, tes ventes</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#697386;--line:#e7eaf1;--violet:#6941c6;--mint:#d9f7e9}
 *{box-sizing:border-box}
@@ -93,7 +93,7 @@ textarea{min-height:110px;resize:vertical}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 @media(min-width:650px){header{padding-top:30px}.wrap{padding-top:22px}}
 /* Refonte mobile : scanner central et navigation plus légère */
-.modern-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#101322f5!important;border-top:1px solid #ffffff12!important;padding-top:9px!important}
+.modern-tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;background:#101322f5!important;border-top:1px solid #ffffff12!important;padding-top:9px!important}
 .modern-tabs button{color:#a7adbd!important}
 .modern-tabs button.active{background:#292342!important;color:#d9c8ff!important}
 .modern-tabs .scan-tab{transform:translateY(-17px);gap:5px;color:#fff!important}
@@ -127,7 +127,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 .profile-card{margin-bottom:12px}
 .profile-links{display:grid;gap:8px}
 .profile-links button{border:0;border-radius:13px;padding:13px;text-align:left;background:#f4f1fb;color:#39236c;font:inherit;font-weight:700}
-@media(min-width:760px){.modern-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}.home-scan-cta{max-width:640px}}
+@media(min-width:760px){.modern-tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.home-scan-cta{max-width:640px}}
 /* Identité visuelle premium — nom de marque volontairement en attente */
 header.brand-header{background:linear-gradient(125deg,#101322 0%,#19172f 58%,#34215f 100%);color:#fff;padding:19px 20px 21px;border-radius:0 0 25px 25px;position:relative;overflow:hidden}
 header.brand-header:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff12;border-radius:50%;right:-75px;top:-112px;box-shadow:0 0 0 22px #ffffff06,0 0 0 45px #ffffff04;pointer-events:none}
@@ -205,6 +205,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
 .profile-avatar{border-radius:7px;background:#176b68;box-shadow:none}
 .profile-links button{background:#f1f5f6;color:#244454;border:1px solid #dce3e8}
 @media(min-width:760px){.modern-tabs{width:min(760px,calc(100% - 32px));bottom:12px}.wrap{padding-top:25px}.dashboard-hero{padding:26px}}
+.plan-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.plan-card h2{font-size:23px;margin:0}.plan-kicker{font-size:10px;letter-spacing:1.3px;font-weight:850;color:#176b68}
+.plan-price{font-size:25px;font-weight:850;color:#173346;letter-spacing:-.6px}.plan-price small{font-size:11px;font-weight:600;letter-spacing:0;color:#647484}
+.plan-features{padding-left:20px;margin:0;display:grid;gap:10px;color:#344b5a;font-size:13px;line-height:1.4}
+.plan-card .btn{margin-top:auto}.plan-premium{border-color:#8ebbb5;background:linear-gradient(180deg,#f3faf9,#fff 44%)}.plan-premium .plan-kicker{color:#145d59}
 @media(max-width:759px){.tabs.modern-tabs{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;box-shadow:0 -3px 12px #142b3a0c!important}.modern-tabs button{font-size:10px!important}.wrap{padding:15px 13px}.dashboard-hero{padding:18px}.hero-title{font-size:22px}}
 
 </style>
@@ -214,7 +219,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
   <div class="brand-header-inner">
     <div class="brand-symbol" aria-hidden="true"><span></span><i></i></div>
     <div class="brand-copy">
-      <div class="brand-overline">MARGEMALINE</div>
+      <div class="brand-overline">MargeMaline</div>
       <p>PILOTAGE PROFESSIONNEL DE LA REVENTE</p>
     </div>
     <button class="header-profile" data-go="profile" aria-label="Mon profil" type="button">◉</button>
@@ -222,11 +227,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
 </header>
 
 <main class="wrap">
+<div style="max-width:900px;margin:12px auto 0;padding:0 16px;text-align:right"><a href="./site/" style="color:#6841c6;font-size:12px;font-weight:800;text-decoration:none">Découvrir le projet MargeMaline ↗</a></div>
 <nav class="tabs modern-tabs" aria-label="Navigation principale">
   <button class="active" data-tab="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
   <button data-tab="products"><span class="nav-icon">▣</span><span>Articles</span></button>
   <button class="scan-tab" data-tab="scanner" aria-label="Ouvrir le scanner"><span class="scan-tab-icon">⌕</span><span>Scanner</span></button>
   <button data-tab="study"><span class="nav-icon">◈</span><span>Études</span></button>
+  <button data-tab="plans"><span class="nav-icon">✦</span><span>Offres</span></button>
   <button data-tab="profile"><span class="nav-icon">◉</span><span>Profil</span></button>
 </nav>
 
@@ -279,7 +286,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
 </section>
 
 
-<section id="scanner" class="panel hidden scanner-screen"><div class="scanner-heading"><span class="eyebrow">MARGEMALINE VISION</span><h2>Qu'est-ce qu'on revend aujourd'hui ?</h2><p>Photographie ou scanne un produit pour commencer son analyse.</p></div>
+<section id="scanner" class="panel hidden scanner-screen"><div class="scanner-heading"><span class="eyebrow">MargeMaline Vision</span><h2>Qu'est-ce qu'on revend aujourd'hui ?</h2><p>Photographie ou scanne un produit pour commencer son analyse.</p></div>
     <div class="card" id="smartScannerCard" style="margin-top:12px;border:1px solid #c9b8f4;background:#f8f6ff">
       <h3>📷 Scanner intelligent multi-bases</h3>
       <p class="muted">Scanne le code visible sur le produit. Le scanner interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
@@ -328,6 +335,21 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
 <p class="notice">La synchronisation est volontaire : rien n'est écrasé automatiquement. Fais une sauvegarde locale avant de remplacer les données de cet appareil.</p>
 </div>
 </article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
+<section id="plans" class="panel hidden">
+  <div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">MargeMaline IA</span><h2>Choisis ton offre</h2><p>Commence gratuitement et débloque plus d'intelligence quand ton activité grandit.</p></div></div>
+  <article class="card profile-card"><h3>Le bon outil pour chaque étape</h3><p class="muted">Le Freemium permet de démarrer sans payer. Premium met l'intelligence artificielle au centre : analyse détaillée, recherche de fournisseurs et comparaison internationale.</p><div class="result"><strong>Ton accès actuel : Freemium</strong><p class="notice">Aucun abonnement ni paiement n'est activé sur ce compte pour le moment.</p></div></article>
+  <div class="grid">
+    <article class="card plan-card"><span class="plan-kicker">POUR DÉMARRER</span><h2>Freemium</h2><div class="plan-price">0 € <small>/ toujours</small></div><p class="muted">Les outils essentiels pour gérer tes premières reventes.</p>
+      <ul class="plan-features"><li>Calculateur de marge et bénéfice</li><li>Gestion des articles, stocks et ventes</li><li>Création de textes d'annonces</li><li>Profil vendeur et frais personnalisés</li><li>Scan code-barres et recherche catalogue</li><li>Informations produit essentielles et aperçu simplifié</li><li>Sauvegarde locale et export de tes données</li></ul>
+      <p class="notice">Les recherches IA approfondies, les prix internationaux détaillés et les données fournisseurs complètes restent réservés à l'offre Premium.</p><button class="btn secondary" type="button" data-go="home">Continuer gratuitement</button>
+    </article>
+    <article class="card plan-card plan-premium"><span class="plan-kicker">POUR ALLER PLUS LOIN</span><h2>Premium IA</h2><div class="plan-price">9,99 € <small>par mois</small><div class="muted" style="font-size:.9rem;margin-top:6px">ou 89 € par an <span class="plan-kicker">ÉCONOMISE 30,88 €</span></div></div><p class="muted">L'assistant IA analyse le produit et aide à décider avant d'investir.</p>
+      <ul class="plan-features"><li><strong>Scan intelligent et analyse IA approfondie</strong></li><li>Rapport adapté à ton profil vendeur et à tes frais</li><li>Prix et potentiel dans 5 pays : France, Chine, États-Unis, Allemagne et Espagne</li><li>Recherche Google de fournisseurs et d'offres disponibles</li><li>Calcul du coût total rendu : produit, transport, frais et importation à vérifier</li><li>Comparaison des fournisseurs et estimation du bénéfice net</li><li>Analyse du marché, concurrence et recommandations d'achat</li><li>Historique et rapports détaillés des études IA</li></ul>
+      <p class="notice">Le paiement est sécurisé par Stripe. Tu vérifies le montant et confirmes toi-même avant tout prélèvement.</p><div class="actions"><button class="btn" type="button" data-checkout-plan="monthly">Choisir 9,99 € / mois</button><button class="btn secondary" type="button" data-checkout-plan="annual">Choisir 89 € / an</button></div><p class="notice" id="billingStatus" aria-live="polite">Connecte-toi à ton compte MargeMaline pour souscrire.</p>
+    </article>
+  </div>
+  <article class="card profile-card"><h3>Une montée en gamme sans piège</h3><p class="muted">Tu conserves tes articles et tes études si tu changes d'offre. Les limites du Freemium, les quotas IA et le tarif Premium seront affichés avant activation. Les analyses restent des estimations : elles ne garantissent ni fournisseur fiable ni bénéfice.</p></article>
+</section>
 <section id="calc" class="panel hidden">
   <article class="card">
     <h2>🧮 Calculateur de marge</h2>
@@ -1492,8 +1514,40 @@ el('cloudLogout').addEventListener('click',async()=>{
  status(error?'Déconnexion impossible : '+error.message:'Tu es déconnecté. Tes données locales restent sur cet appareil.');
  if(!error)await showSession(null);
 });
-el('cloudUpload').addEventListener('click',async()=>{
- el('launchAiProductResearch').addEventListener('click',async()=>{
+document.querySelectorAll('[data-checkout-plan]').forEach(button=>button.addEventListener('click',async()=>{
+ const billingStatus=el('billingStatus');
+ const plan=button.dataset.checkoutPlan;
+ if(!['monthly','annual'].includes(plan))return;
+ const {data:{session},error:sessionError}=await cloud.auth.getSession();
+ if(sessionError||!session){
+  if(billingStatus)billingStatus.textContent='Connecte-toi d’abord dans Mon profil vendeur, puis reviens choisir ton abonnement.';
+  if(typeof window.switchTab==='function')window.switchTab('profile');
+  return;
+ }
+ button.disabled=true;
+ if(billingStatus)billingStatus.textContent='Préparation sécurisée du paiement…';
+ try{
+  const {data,error}=await cloud.functions.invoke('create-checkout-session',{body:{plan}});
+  if(error)throw error;
+  if(!data?.url||!/^https:\/\//i.test(data.url))throw new Error(data?.error||'Lien de paiement indisponible.');
+  if(billingStatus)billingStatus.textContent='Redirection vers Stripe…';
+  window.location.assign(data.url);
+ }catch(error){
+  if(billingStatus)billingStatus.textContent='Impossible de préparer le paiement : '+(error.message||'erreur inconnue')+'. Vérifie ta connexion et réessaie.';
+  button.disabled=false;
+ }
+}));
+const billingResult=new URLSearchParams(window.location.search).get('billing');
+if(billingResult==='success'){
+ const billingStatus=el('billingStatus');
+ if(billingStatus)billingStatus.textContent='Paiement transmis à Stripe. Ton accès Premium sera activé après confirmation sécurisée de l’abonnement.';
+ if(typeof window.switchTab==='function')window.switchTab('plans');
+}else if(billingResult==='cancelled'){
+ const billingStatus=el('billingStatus');
+ if(billingStatus)billingStatus.textContent='Paiement annulé : aucun abonnement n’a été créé.';
+ if(typeof window.switchTab==='function')window.switchTab('plans');
+}
+el('launchAiProductResearch').addEventListener('click',async()=>{
  const statusBox=el('aiResearchStatus'),resultBox=el('aiResearchResults'),button=el('launchAiProductResearch');
  const {data:{session:currentSession}}=await cloud.auth.getSession();
  if(!currentSession){statusBox.textContent='Connecte-toi dans « Mon compte » avant de lancer une recherche IA.';return;}
@@ -1508,21 +1562,22 @@ el('cloudUpload').addEventListener('click',async()=>{
   sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
   targetCountries:['France','China','United States','Germany','Spain']
  };
- button.disabled=true;resultBox.textContent='';statusBox.textContent='Recherche Google et analyse des offres en cours… Cela peut prendre une minute.';
+ button.disabled=true;resultBox.textContent='';statusBox.textContent='Recherche web et analyse des offres en cours… Cela peut prendre une minute.';
  try{
   const {data,error}=await cloud.functions.invoke('product-research',{body:payload});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.error||'Le service IA n’a pas pu répondre.');
   resultBox.textContent=data.report||'Aucun rapport retourné.';
   if(Array.isArray(data.sources)&&data.sources.length){
-   const links=data.sources.map(s=>s.uri&&/^https?:\\/\\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
-   if(links.length)resultBox.textContent+='\\n\\nSOURCES GOOGLE\\n'+links.join('\\n');
+   const links=data.sources.map(s=>s.uri&&/^https?:\/\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
+   if(links.length)resultBox.textContent+='\n\nSOURCES GOOGLE\n'+links.join('\n');
   }
   statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
  }catch(error){
-  statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du service Google.';
+  statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du moteur de recherche web.';
  }finally{button.disabled=false;}
 });
+el('cloudUpload').addEventListener('click',async()=>{
 const {data:{session}}=await cloud.auth.getSession();
  if(!session){status('Connecte-toi avant la synchronisation.');return;}
  if(!confirm('Envoyer les données de cet appareil vers ton espace cloud ? La sauvegarde cloud actuelle sera remplacée.'))return;
@@ -1569,5 +1624,6 @@ cloud.auth.onAuthStateChange((event,next)=>{
  },0);
 });
 </script>
+<script src="i18n.js" defer></script>
 </body>
 </html>

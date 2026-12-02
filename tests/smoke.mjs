@@ -77,3 +77,7 @@ assert.match(html, /id="profilePlatform"/, 'Le profil vendeur doit mémoriser la
 assert.match(html, /mm_seller_profile/, 'Le profil vendeur doit être conservé localement');
 assert.match(html, /function refreshPersonalStats\(\)/, 'Les statistiques personnelles doivent être calculées depuis les ventes réelles');
 assert.match(html, /Tes statistiques réelles/, 'Les statistiques issues des ventes doivent être visibles');
+
+assert.match(html, /sellerProfile:getSellerProfile\(\)/, 'Le profil vendeur doit être inclus dans les sauvegardes');
+assert.match(html, /data\.sellerProfile/, 'La restauration doit rétablir le profil vendeur');
+assert.match(html, /previousSellerProfile/, 'La restauration doit protéger le profil existant en cas d’échec');

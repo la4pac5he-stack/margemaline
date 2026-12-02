@@ -182,6 +182,11 @@ assert.match(html, /id="guardrailResult"/, 'La décision d’achat doit être af
 assert.match(html, /Prix maximum d’achat/, 'Le prix plafond doit être présenté');
 assert.match(html, /PASSE TON TOUR/, 'Le parcours doit pouvoir recommander de ne pas acheter');
 
+assert.match(html, /data-sales-channel="leboncoin"/, 'Le profil doit proposer Le Bon Coin comme canal de vente');
+assert.match(html, /data-sales-channel="website"/, 'Le profil doit proposer le site internet du vendeur');
+assert.match(html, /data-sales-channel="vinted"/, 'Vinted doit être sélectionnable, pas imposé à tous les vendeurs');
+assert.match(html, /profile\.channels/, 'Les canaux de distribution doivent être sauvegardés dans le profil');
+assert.match(html, /platformSites\.length\?platformSites\.join\(' OR '\)/, 'Les recherches de revente doivent dépendre des canaux sélectionnés');
 assert.match(html, /id="buyingSafety"/, 'La liste de vérification avant paiement doit exister');
 assert.match(html, /data-safety-check="seller"/, 'Le contrôle identité vendeur doit exister');
 assert.match(html, /data-safety-check="landed"/, 'Le contrôle du coût total rendu doit exister');

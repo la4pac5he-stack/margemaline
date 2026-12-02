@@ -1,4 +1,4 @@
-# Backend MargeMaline — préparation Supabase
+# MargeMaline — backend Supabase
 
 Cette configuration prépare les comptes et la synchronisation cloud. **Elle ne crée pas de compte Supabase et n'active pas encore la connexion dans l'application.**
 

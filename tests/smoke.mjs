@@ -55,6 +55,9 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
+assert.match(sw, /margemaline-v64/, 'Le cache doit être versionné après ajout des traductions');
+assert.match(sw, /'\.\/i18n\\.js'/, 'Le script de traduction doit être préchargé hors connexion');
+assert.match(html, /<script src=\"i18n\\.js\" defer><\\/script>/, 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
 assert.match(sw, /request\.mode === 'navigate'/);
 assert.match(sw, /caches\.match\('\.\/index\.html'\)/, 'Un fallback hors ligne doit exister');
@@ -148,3 +151,5 @@ assert.equal((cloudMigration.match(/create policy /gi) || []).length, 4, 'Les qu
 assert.ok((cloudMigration.match(/auth\.uid\(\)/g) || []).length >= 4, 'Chaque politique doit vérifier le propriétaire connecté');
 assert.ok(backendGuide.includes('Ne jamais écraser silencieusement les données locales'), 'Le guide doit imposer une synchronisation sans perte');
 assert.ok(backendGuide.includes('clé secret/service-role contourne RLS et reste côté serveur uniquement'), 'Le guide doit interdire toute clé privilégiée côté navigateur');
+
+assert.match(site, /<script src=\"\\.\\.\\/i18n\\.js\" defer><\\/script>/, 'Le site vitrine doit charger le sélecteur multilingue');

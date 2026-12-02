@@ -304,8 +304,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
       <div id="scannerMatches" class="notice"></div>
       <article class="card" id="aiResearchCard" style="margin-top:12px">
         <h3>Recherche IA mondiale</h3>
-        <p class="muted">L’IA recherchera des fournisseurs et des prix sur Google pour la France, la Chine, les États-Unis, l’Allemagne et l’Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
-        <button class="btn" id="launchAiProductResearch" type="button">Lancer l’analyse IA et Google</button>
+        <p class="muted">L’IA recherche des pistes de fournisseurs sur le Web pour 5 marchés : France, Chine, États-Unis, Allemagne et Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
+        <button class="btn" id="launchAiProductResearch" type="button">Lancer la recherche IA</button>
         <div id="aiResearchStatus" class="notice" aria-live="polite" style="margin-top:10px">Connecte-toi à ton compte MargeMaline pour lancer une recherche approfondie.</div>
         <div id="aiResearchResults" class="notice" style="margin-top:10px;white-space:pre-wrap"></div>
       </article>
@@ -1092,14 +1092,38 @@ async function lookupProductBarcode(){
   $('scannerStatus').textContent=matches.length+' résultat(s). Choisis la fiche qui correspond exactement à ton produit.';
   renderScannerMatches(matches);
 }
+function scannerQueryTokens(value){
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase()
+    .split(/[^a-z0-9]+/).filter(token=>token.length>1&&!['avec','pour','the','and','des','les','une','un'].includes(token));
+}
+function scoreScannerMatch(match,queryTokens,query){
+  const nameTokens=scannerQueryTokens(match.name);
+  const brandTokens=scannerQueryTokens(match.brand);
+  const categoryTokens=scannerQueryTokens(match.category);
+  const all=new Set([...nameTokens,...brandTokens,...categoryTokens]);
+  const matched=queryTokens.filter(token=>all.has(token));
+  if(!matched.length)return 0;
+  const nameHits=queryTokens.filter(token=>nameTokens.includes(token)).length;
+  const brandHits=queryTokens.filter(token=>brandTokens.includes(token)).length;
+  const categoryHits=queryTokens.filter(token=>categoryTokens.includes(token)).length;
+  const coverage=matched.length/queryTokens.length;
+  const phrase=(match.name+' '+match.brand).toLocaleLowerCase().includes(query.toLocaleLowerCase())?4:0;
+  return nameHits*5+brandHits*3+categoryHits+phrase+coverage*4;
+}
 async function searchProductByName(){
   const term=$('productNameSearch').value.trim();
-  if(term.length<2){$('scannerStatus').textContent='Saisis au moins 2 caractères pour lancer la recherche.';$('productNameSearch').focus();return;}
-  $('scannerStatus').textContent='Recherche de « '+term+' » dans plusieurs catalogues…';
+  const queryTokens=scannerQueryTokens(term);
+  if(queryTokens.length===0){$('scannerStatus').textContent='Saisis un nom de produit, une marque ou un modèle.';$('productNameSearch').focus();return;}
+  $('scannerStatus').textContent='Recherche des produits correspondant à « '+term+' »…';
   $('scannerMatches').textContent='';
-  const results=await Promise.all(scannerSources.map(async source=>{
+  const q=term.toLocaleLowerCase();
+  const sources=[scannerSources[1]];
+  if(/aliment|boisson|fromage|lait|eau|cafe|café|chocolat|pate|pâtes|huile|biscuit|food|drink/.test(q))sources.push(scannerSources[0]);
+  if(/creme|crème|maquillage|parfum|shampoo|shampoing|beaute|beauté|cosmetique|cosmétique|nivea|make.?up/.test(q))sources.push(scannerSources[2]);
+  if(/chien|chat|croquette|animal|pet|dog|cat/.test(q))sources.push(scannerSources[3]);
+  const results=await Promise.all(sources.map(async source=>{
     try{
-      const url=source.url+'/api/v2/search?search_terms='+encodeURIComponent(term)+'&fields='+scannerFields+'&page_size=8&json=1';
+      const url=source.url+'/api/v2/search?search_terms='+encodeURIComponent(term)+'&fields='+scannerFields+'&page_size=30&json=1';
       const response=await fetch(url,{signal:AbortSignal.timeout(9000)});
       if(!response.ok)throw new Error('HTTP '+response.status);
       const data=await response.json();
@@ -1112,11 +1136,14 @@ async function searchProductByName(){
   const unique=new Map();
   results.flat().forEach(m=>{
     const key=(m.brand+' '+m.name).toLocaleLowerCase().replace(/\s+/g,' ').trim();
-    if(key&&!unique.has(key))unique.set(key,m);
+    const score=scoreScannerMatch(m,queryTokens,term);
+    if(score<5)return;
+    const previous=unique.get(key);
+    if(!previous||score>previous.score)unique.set(key,{...m,score});
   });
-  const matches=[...unique.values()].slice(0,20);
-  if(!matches.length){$('scannerStatus').textContent='Aucun résultat trouvé. Essaie un nom plus court, la marque ou le code-barres.';return;}
-  $('scannerStatus').textContent=matches.length+' résultat(s) trouvés. Choisis le produit exact :';
+  const matches=[...unique.values()].sort((a,b)=>b.score-a.score).slice(0,12).map(({score,...match})=>match);
+  if(!matches.length){$('scannerStatus').textContent='Aucun résultat suffisamment proche. Essaie la marque ou le modèle exact, scanne le code-barres ou ajoute le produit manuellement.';return;}
+  $('scannerStatus').textContent=matches.length+' résultat(s) pertinents. Vérifie le modèle et la variante avant de choisir.';
   renderScannerMatches(matches);
 }
 $('scannerMatches').addEventListener('click',event=>{
@@ -1570,7 +1597,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   resultBox.textContent=data.report||'Aucun rapport retourné.';
   if(Array.isArray(data.sources)&&data.sources.length){
    const links=data.sources.map(s=>s.uri&&/^https?:\/\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
-   if(links.length)resultBox.textContent+='\n\nSOURCES GOOGLE\n'+links.join('\n');
+   if(links.length)resultBox.textContent+='\n\nSOURCES WEB\n'+links.join('\n');
   }
   statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
  }catch(error){

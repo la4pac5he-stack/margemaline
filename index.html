@@ -247,7 +247,12 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
 <div class="actions">
 <button class="btn" id="cloudSignup" type="button">Créer mon compte</button>
 <button class="btn secondary" id="cloudLogin" type="button">Me connecter</button>
+<button class="btn secondary" id="cloudReset" type="button">Mot de passe oublié ?</button>
 <button class="btn danger hidden" id="cloudLogout" type="button">Me déconnecter</button>
+</div>
+<div id="cloudRecovery" class="hidden">
+<label class="field"><span>Nouveau mot de passe</span><input id="cloudNewPassword" type="password" autocomplete="new-password" placeholder="8 caractères minimum"></label>
+<button class="btn" id="cloudSavePassword" type="button">Enregistrer le nouveau mot de passe</button>
 </div>
 <div id="cloudSyncActions" class="hidden">
 <p class="notice" id="cloudUserLabel"></p>
@@ -257,7 +262,7 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
 </div>
 <p class="notice">La synchronisation est volontaire : rien n'est écrasé automatiquement. Fais une sauvegarde locale avant de remplacer les données de cet appareil.</p>
 </div>
-</article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Les comptes personnels et la synchronisation entre téléphones nécessitent encore l'activation d'un service de connexion sécurisé. Tes données actuelles restent conservées sur cet appareil.</p></section>
+</article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
 <section id="calc" class="panel hidden">
   <article class="card">
     <h2>🧮 Calculateur de marge</h2>
@@ -1399,6 +1404,23 @@ el('cloudLogin').addEventListener('click',async()=>{
  if(error){status('Connexion impossible : '+error.message);return;}
  await showSession(data.session);
 });
+el('cloudReset').addEventListener('click',async()=>{
+ const email=el('cloudEmail').value.trim();
+ if(!email){status('Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.');el('cloudEmail').focus();return;}
+ status('Envoi du lien de réinitialisation…');
+ const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split('?')[0]});
+ status(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifie aussi les courriers indésirables.');
+});
+el('cloudSavePassword').addEventListener('click',async()=>{
+ const password=el('cloudNewPassword').value;
+ if(password.length<8){status('Le nouveau mot de passe doit contenir au moins 8 caractères.');return;}
+ status('Mise à jour du mot de passe…');
+ const {error}=await cloud.auth.updateUser({password});
+ if(error){status('Modification impossible : '+error.message);return;}
+ el('cloudNewPassword').value='';
+ el('cloudRecovery').classList.add('hidden');
+ status('Mot de passe modifié avec succès.');
+});
 el('cloudLogout').addEventListener('click',async()=>{
  const {error}=await cloud.auth.signOut();
  status(error?'Déconnexion impossible : '+error.message:'Tu es déconnecté. Tes données locales restent sur cet appareil.');
@@ -1420,7 +1442,8 @@ el('cloudDownload').addEventListener('click',async()=>{
  const {data,error}=await cloud.from('user_workspaces').select('data,updated_at').eq('user_id',session.user.id).maybeSingle();
  if(error){status('Lecture cloud impossible : '+error.message);return;}
  if(!data){status('Aucune sauvegarde cloud trouvée pour ce compte.');return;}
- if(!confirm('Remplacer les données de cet appareil par la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Pense à sauvegarder tes données locales avant.'))return;
+ if(!confirm('Remplacer les données de cet appareil par la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Une sauvegarde JSON de tes données locales va être téléchargée avant le remplacement.'))return;
+ try{exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée.');return;}
  const d=data.data||{};
  const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers};
  const previous={};
@@ -1442,7 +1465,12 @@ el('cloudDownload').addEventListener('click',async()=>{
 });
 const {data:{session}}=await cloud.auth.getSession();
 await showSession(session);
-cloud.auth.onAuthStateChange((_event,next)=>{setTimeout(()=>showSession(next),0);});
+cloud.auth.onAuthStateChange((event,next)=>{
+ setTimeout(()=>{
+  if(event==='PASSWORD_RECOVERY')el('cloudRecovery').classList.remove('hidden');
+  showSession(next);
+ },0);
+});
 </script>
 </body>
 </html>

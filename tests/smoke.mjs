@@ -37,6 +37,9 @@ assert.match(html, /data\.buyingSafety\|\|\[\]/, 'Les vérifications avant achat
 assert.match(html, /buyingSafety:parseLocalValue\('mm_buying_safety',\[\],Array\.isArray,'vérifications avant achat'\)/, 'Les vérifications avant achat doivent être synchronisées vers le cloud');
 assert.match(html, /const validCloudBackup=data=>/, 'La restauration cloud doit valider intégralement le format avant toute modification');
 assert.match(html, /id="cloudHistoryRefresh"/, 'L’historique des sauvegardes cloud doit être accessible depuis le compte');
+assert.match(html, /id="cloudCredentials"/, 'Les champs de connexion doivent être regroupés pour être masqués après connexion');
+assert.match(html, /cloudCredentials'\)\.classList\.toggle\('hidden',signed\)/, 'Les identifiants ne doivent plus rester visibles après connexion');
+assert.match(html, /cloudPassword'\)\.value=''/, 'Le mot de passe doit être effacé après une connexion réussie');
 assert.match(html, /user_workspace_backups/, 'L’application doit lire les anciennes versions cloud');
 assert.match(html, /Restaurer cette version dans le cloud/, 'Une ancienne version doit pouvoir être restaurée');
 assert.match(html, /La version actuelle sera elle-même conservée dans l’historique/, 'La restauration doit elle-même préserver la version cloud actuelle');
@@ -71,7 +74,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v80/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
+assert.match(sw, /margemaline-v81/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -216,13 +219,13 @@ assert.match(html, /primaryChannel:sellerProfile\?\.platform/, 'Le canal princip
 assert.match(html, /id="profileWebsite"/, 'Le site personnel doit pouvoir être renseigné pour filtrer les recherches');
 assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site personnel doit être sauvegardée et restaurée');
 assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
-assert.match(sw, /margemaline-v80/, 'Le cache doit être versionné pour le profil multi-canaux');
+assert.match(sw, /margemaline-v81/, 'Le cache doit être versionné pour le profil multi-canaux');
 
 assert.ok(html.slice(html.indexOf('<section id="profile"'), html.indexOf('<section id="plans"')).includes('Configurer mon profil vendeur'), 'Les réglages vendeur doivent être dans l’onglet Profil');
 assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf('<section id="profile"')), /Réglages vendeur|Mes réseaux de distribution|profileFee/, 'L’étude ne doit plus contenir les réglages du profil vendeur');
 assert.doesNotMatch(html, /<[^>]+id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
 assert.ok(html.includes('<label class="field" style="display:none"><span>Frais du profil</span><input id="sfee"'), 'Les frais du profil doivent rester présents mais masqués dans l’étude');
-assert.match(sw, /margemaline-v80/, 'Le cache doit être versionné après le déplacement du profil vendeur');
+assert.match(sw, /margemaline-v81/, 'Le cache doit être versionné après le déplacement du profil vendeur');
 
 assert.match(html, /const navigationTab=tab==='account'\?'profile':tab==='research'\?'scanner':tab/, 'Les écrans secondaires doivent conserver leur onglet parent actif');
 assert.match(html, /id="channelFeeSettings"/, 'Le profil doit afficher les commissions propres à chaque canal');

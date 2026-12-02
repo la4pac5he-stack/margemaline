@@ -32,6 +32,10 @@ for (const key of ['mm_products', 'mm_studies', 'mm_supplier_offers']) {
   assert.ok(html.includes(key), `Stockage manquant : ${key}`);
 }
 assert.match(html, /supplierOffers:readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être exportées');
+assert.match(html, /buyingSafety:\(\(\)=>\{try\{const value=JSON\.parse\(localStorage\.getItem\('mm_buying_safety'\)/, 'Les vérifications avant achat doivent être exportées dans la sauvegarde locale');
+assert.match(html, /data\.buyingSafety\|\|\[\]/, 'Les vérifications avant achat doivent être restaurées depuis un fichier');
+assert.match(html, /buyingSafety:readArray\('mm_buying_safety'\)/, 'Les vérifications avant achat doivent être synchronisées vers le cloud');
+assert.match(html, /'mm_buying_safety':d\.buyingSafety===undefined\?\[\]:d\.buyingSafety/, 'Les vérifications avant achat doivent être restaurées depuis le cloud');
 assert.match(html, /supplierOffers=readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être restaurées');
 assert.equal((html.match(/const rate=Math\.max\(0,1-\(fee\+charges\)\/100\);/g)||[]).length, 4, 'Les frais cumulés ne doivent jamais produire un taux de reversement négatif');
 assert.match(html, /les frais de plateforme et charges absorbent 100 % ou plus/i, 'Un avertissement doit signaler les frais excessifs');

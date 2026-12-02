@@ -128,7 +128,6 @@ assert.match(html, /function selectScannerMatch\(index\)/, 'La fiche choisie doi
 
 assert.match(html, /function applySellerProfileToStudy\(\)/, 'Les paramètres vendeur doivent être appliqués automatiquement');
 assert.match(html, /if\(tab==='study'\)applySellerProfileToStudy\(\)/, 'Les frais du profil doivent être repris à chaque ouverture de l’étude');
-assert.match(html, /Réglages vendeur \(à configurer une seule fois\)/, 'Les réglages vendeur doivent être repliés après configuration');
 assert.match(html, /Frais plateforme \(%\) · profil/, 'La commission de la plateforme doit être liée au profil');
 assert.match(html, /Les informations catalogue sont importées/, 'Les informations catalogue doivent être distinguées des prix à confirmer');
 

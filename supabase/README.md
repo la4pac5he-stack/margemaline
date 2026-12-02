@@ -26,7 +26,8 @@ Les écrans d'inscription, de connexion, de réinitialisation de mot de passe, d
 
 ## Sécurité et limites
 - Les données cloud sont isolées par `user_id = auth.uid()` avec RLS.
-- Le navigateur n'utilise qu'une clé publishable ; toute clé `secret`/`service_role` reste côté serveur.
+- Ne jamais écraser silencieusement les données locales par une copie cloud plus ancienne ou plus complète.
+- Le navigateur n'utilise qu'une clé publishable ; une clé secret/service-role contourne RLS et reste côté serveur uniquement.
 - L'envoi cloud est bloqué si les données locales sont illisibles ou contiennent moins d'éléments que la copie cloud dans une collection suivie.
 - Avant une récupération cloud, une sauvegarde JSON locale est téléchargée ; la restauration vérifie les écritures et tente un retour arrière en cas d'échec.
 - Les sauvegardes locales JSON restent disponibles même sans connexion.

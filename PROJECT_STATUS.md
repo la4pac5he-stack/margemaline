@@ -323,3 +323,9 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Lorsque l'utilisateur est connecté, les champs e-mail et mot de passe sont masqués ; l'adresse du compte reste visible dans l'indicateur de session.
 - Le mot de passe est vidé après une connexion ou une inscription réussie afin de ne pas le laisser affiché dans le formulaire.
 - Cache PWA mis à jour en V81. Les tests de non-régression couvrent cette règle d'affichage.
+
+
+## V83 — récupération cloud après corruption locale (2 décembre 2026)
+- Si une donnée locale est illisible, l'application peut maintenant télécharger une copie brute des cinq clés de stockage avant une récupération cloud ; elle n'abandonne plus la récupération uniquement parce que la copie locale est corrompue.
+- L'envoi vers le cloud reste bloqué si les données locales ne sont pas valides. La copie brute est une archive de secours ; elle n'est pas utilisée comme donnée cloud.
+- Cache PWA mis à jour en V82. Test automatique ajouté pour la voie de récupération brute.

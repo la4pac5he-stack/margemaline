@@ -945,7 +945,7 @@ function selectScannerMatch(index){
 }
 async function lookupProductBarcode(){
   const code=$('productBarcode').value.replace(/\D/g,'');
-  if(!/^\\d{8,14}$/.test(code)){
+  if(!/^\d{8,14}$/.test(code)){
     $('scannerStatus').textContent='Entre un code produit valide de 8 à 14 chiffres.';
     $('productBarcode').focus();return;
   }

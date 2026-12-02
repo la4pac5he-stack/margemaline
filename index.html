@@ -1973,7 +1973,11 @@ el('cloudUpload').addEventListener('click',async()=>{
  const localCounts=recordCounts(local);
  const cloudCounts=recordCounts(existing?.data);
  const localTotal=countTotal(localCounts),cloudTotal=countTotal(cloudCounts);
- if(existing&&cloudTotal>0&&localTotal===0){
+ const hasProfile=value=>!!value?.sellerProfile&&typeof value.sellerProfile==='object'&&Object.keys(value.sellerProfile).length>0;
+ const hasSafety=value=>Array.isArray(value?.buyingSafety)&&value.buyingSafety.length>0;
+ const localHasData=localTotal>0||hasProfile(local)||hasSafety(local);
+ const cloudHasData=cloudTotal>0||hasProfile(existing?.data)||hasSafety(existing?.data);
+ if(existing&&cloudHasData&&!localHasData){
   status('Protection activée : ton appareil ne contient aucun produit, étude ou fournisseur alors que le cloud contient des données. Rien n’a été écrasé. Récupère d’abord la sauvegarde cloud.');
   return;
  }

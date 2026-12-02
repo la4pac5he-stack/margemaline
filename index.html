@@ -92,6 +92,42 @@ textarea{min-height:110px;resize:vertical}
 .notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 @media(min-width:650px){header{padding-top:30px}.wrap{padding-top:22px}}
+/* Refonte mobile : scanner central et navigation plus légère */
+.modern-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#101322f5!important;border-top:1px solid #ffffff12!important;padding-top:9px!important}
+.modern-tabs button{color:#a7adbd!important}
+.modern-tabs button.active{background:#292342!important;color:#d9c8ff!important}
+.modern-tabs .scan-tab{transform:translateY(-17px);gap:5px;color:#fff!important}
+.scan-tab-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:22px;background:linear-gradient(145deg,#a78bfa,#6841c6);border:4px solid #f4f6fb;box-shadow:0 7px 22px #6941c655;font-size:33px;line-height:1}
+.modern-tabs .scan-tab span:last-child{font-size:10px;font-weight:800;color:#d9c8ff}
+.home-scan-cta{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:17px;border:1px solid #d9ccff;border-radius:23px;background:linear-gradient(120deg,#17152e,#39236c 72%,#6841c6);color:white;margin:14px 0;box-shadow:0 12px 28px #39236c26}
+.home-scan-orbit{width:76px;height:76px;flex:0 0 76px;border-radius:25px;display:grid;place-items:center;background:#ffffff16;border:1px solid #ffffff35;box-shadow:inset 0 0 0 7px #ffffff08}
+.home-scan-orbit span{font-size:46px;color:#e5d9ff}
+.home-scan-copy{display:flex;flex-direction:column;gap:5px;flex:1}
+.home-scan-copy strong{font-size:18px;letter-spacing:-.4px}
+.home-scan-copy small{color:#d8ccef;font-size:12px;line-height:1.35}
+.home-scan-arrow{font-size:25px;color:#d8c6ff}
+.scanner-screen{padding-bottom:18px}
+.scanner-heading{padding:10px 4px 16px}
+.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:850;color:#8a68dc}
+.scanner-heading h2,.profile-top h2{font-size:27px;line-height:1.08;letter-spacing:-.8px;margin:9px 0}
+.scanner-heading p,.profile-top p{color:var(--muted);margin:0;font-size:13px}
+#smartScannerCard{border:0!important;border-radius:28px!important;padding:18px!important;background:linear-gradient(160deg,#17152e,#30215b 65%,#4a2d8d)!important;color:white;box-shadow:0 15px 34px #30215b30!important}
+#smartScannerCard h3{font-size:19px;margin:0 0 7px}
+#smartScannerCard .muted,#smartScannerCard .notice{color:#d8d0eb}
+#smartScannerCard .field span{color:#e8e1f7}
+#smartScannerCard input{border:1px solid #ffffff25;background:#ffffff12;color:white}
+#smartScannerCard input::placeholder{color:#c6bdd9}
+#smartScannerCard .btn.secondary{background:#ffffff18;color:white}
+#productScannerVideo{max-height:380px!important}
+.scanner-link-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px;background:white;border:1px solid var(--line);border-radius:20px;margin-top:13px}
+.scanner-link-card p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.scanner-footnote{font-size:11px;color:var(--muted);line-height:1.5;padding:0 5px}
+.profile-top{display:flex;align-items:center;gap:14px;padding:14px 3px 20px}
+.profile-avatar{width:62px;height:62px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#a78bfa,#6841c6);color:white;font-size:31px;box-shadow:0 9px 20px #6941c633}
+.profile-card{margin-bottom:12px}
+.profile-links{display:grid;gap:8px}
+.profile-links button{border:0;border-radius:13px;padding:13px;text-align:left;background:#f4f1fb;color:#39236c;font:inherit;font-weight:700}
+@media(min-width:760px){.modern-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}.home-scan-cta{max-width:640px}}
 </style>
 </head>
 <body>
@@ -104,13 +140,12 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 </header>
 
 <main class="wrap">
-<nav class="tabs" aria-label="Navigation principale">
+<nav class="tabs modern-tabs" aria-label="Navigation principale">
   <button class="active" data-tab="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
-  <button data-tab="calc"><span class="nav-icon">％</span><span>Calcul</span></button>
   <button data-tab="products"><span class="nav-icon">▣</span><span>Articles</span></button>
-  <button data-tab="ads"><span class="nav-icon">✎</span><span>Annonces</span></button>
-  <button data-tab="study"><span class="nav-icon">⌕</span><span>Étude</span></button>
-  <button data-tab="radar"><span class="nav-icon">◉</span><span>Radar</span></button>
+  <button class="scan-tab" data-tab="scanner" aria-label="Ouvrir le scanner"><span class="scan-tab-icon">⌕</span><span>Scanner</span></button>
+  <button data-tab="study"><span class="nav-icon">◈</span><span>Études</span></button>
+  <button data-tab="profile"><span class="nav-icon">◉</span><span>Profil</span></button>
 </nav>
 
 <section id="home" class="panel">
@@ -123,10 +158,15 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     </div>
     <div class="hero-foot"><span>● Suivi de tes ventes</span><span id="count">0</span> article(s)</div>
   </article>
+  <button class="home-scan-cta" data-go="scanner" type="button">
+    <span class="home-scan-orbit"><span>⌕</span></span>
+    <span class="home-scan-copy"><strong>Scanner un produit</strong><small>Identifie, recherche et estime sa rentabilité</small></span>
+    <span class="home-scan-arrow">→</span>
+  </button>
   <div class="quick-actions">
     <button class="quick-action" data-go="calc"><span>％</span><strong>Calculer</strong><small>Ma marge</small></button>
     <button class="quick-action" data-go="products"><span>＋</span><strong>Ajouter</strong><small>Un article</small></button>
-    <button class="quick-action" data-go="study"><span>⌕</span><strong>Étudier</strong><small>Un produit</small></button>
+    <button class="quick-action" data-go="study"><span>◈</span><strong>Mes études</strong><small>Rentabilité</small></button>
   </div>
   <article class="card chart-card">
     <div class="section-heading"><div><h2>Évolution du bénéfice</h2><small class="muted">Tes 6 derniers mois</small></div><span class="chart-chip">Bénéfice estimé</span></div>
@@ -212,19 +252,6 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   <article class="card">
     <h2>🔎 Étudier un produit avant de l'acheter</h2>
     <p class="muted">Compare ton prix de vente avec tes coûts estimés. Renseigne les frais selon la plateforme utilisée.</p>
-    <div class="card" id="smartScannerCard" style="margin-top:12px;border:1px solid #c9b8f4;background:#f8f6ff">
-      <h3>📷 Scanner intelligent multi-bases</h3>
-      <p class="muted">Scanne le code visible sur le produit. MargeMaline interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
-      <div class="actions">
-        <button class="btn" id="startProductScanner" type="button">Ouvrir l’appareil photo</button>
-        <button class="btn secondary" id="stopProductScanner" type="button" disabled>Arrêter le scan</button>
-      </div>
-      <video id="productScannerVideo" class="hidden" playsinline muted style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#111;margin-top:10px"></video>
-      <label class="field"><span>Ou saisir le code / EAN</span><input id="productBarcode" inputmode="numeric" autocomplete="off" placeholder="Ex. 3017624010701"></label>
-      <div class="actions"><button class="btn secondary" id="lookupProductBarcode" type="button">Rechercher dans les bases</button></div>
-      <div id="scannerStatus" class="notice" aria-live="polite">Recherche dans Open Food Facts, Open Products Facts, Open Beauty Facts et Open Pet Food Facts. La couverture dépend des produits référencés.</div>
-      <div id="scannerMatches" class="notice"></div>
-    </div>
     <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
       <h3>⚡ Analyse express par lien</h3>
       <p class="muted">Colle le lien du produit. MargeMaline reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>

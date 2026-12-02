@@ -105,9 +105,9 @@ assert.match(html, /mm_seller_profile/, 'Le profil vendeur doit être conservé 
 assert.match(html, /function refreshPersonalStats\(\)/, 'Les statistiques personnelles doivent être calculées depuis les ventes réelles');
 assert.match(html, /Tes statistiques réelles/, 'Les statistiques issues des ventes doivent être visibles');
 
-assert.match(html, /sellerProfile:getSellerProfile\(\)/, 'Le profil vendeur doit être inclus dans les sauvegardes');
+assert.match(html, /sellerProfile:read\(SELLER_PROFILE_KEY,null/, 'Le profil vendeur doit être inclus dans les sauvegardes');
 assert.match(html, /data\.sellerProfile/, 'La restauration doit rétablir le profil vendeur');
-assert.match(html, /previousSellerProfile/, 'La restauration doit protéger le profil existant en cas d’échec');
+assert.match(html, /previous=Object\.fromEntries\(WORKSPACE_STORAGE_KEYS/, 'La restauration doit sauvegarder toutes les clés existantes avant modification');
 
 assert.match(html, /id="smartScannerCard"/, 'Le scanner intelligent doit être présent dans l’étude');
 assert.match(html, /function startProductScanner\(\)/, 'La caméra doit pouvoir démarrer');

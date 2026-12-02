@@ -1215,7 +1215,7 @@ $('addProduct').addEventListener('click',()=>{
   addProduct({id:Date.now(),name,cost,price,qty,soldCount:0,soldRevenue:0,soldProfit:0});
   $('pname').value='';$('pcost').value='';$('pprice').value='';$('pqty').value='1';
 });
-$('backupExport').addEventListener('click',exportBackup);
+$('backupExport').addEventListener('click',()=>{try{exportBackup();}catch(error){alert(error.message||'Sauvegarde impossible.');}});
 $('backupImportButton').addEventListener('click',()=>$('backupImportFile').click());
 $('backupImportFile').addEventListener('change',async event=>{
   await importBackup(event.target.files&&event.target.files[0]);
@@ -2091,7 +2091,7 @@ el('cloudUpload').addEventListener('click',async()=>{
  const localHasProfile=!!local.sellerProfile&&typeof local.sellerProfile==='object'&&Object.keys(local.sellerProfile).length>0;
  if(cloudHasProfile&&!localHasProfile)lowerCategories.push('profil vendeur');
  if(lowerCategories.length){
-  status('Envoi bloqué pour protéger tes données : ton appareil contient moins d’éléments que le cloud ('+lowerCategories.map(key=>key+': '+localCounts[key]+'/'+cloudCounts[key]).join(', ')+'). Récupère d’abord le cloud sur cet appareil.');
+  status('Envoi bloqué pour protéger tes données : ton appareil contient moins d’éléments que le cloud ('+lowerCategories.map(key=>key==='profil vendeur'?'profil vendeur manquant':key+': '+localCounts[key]+'/'+cloudCounts[key]).join(', ')+'). Récupère d’abord le cloud sur cet appareil.');
   return;
  }
  const question='Envoyer les données de cet appareil vers ton espace cloud ?'+(existing?' La sauvegarde cloud du '+new Date(existing.updated_at).toLocaleString('fr-FR')+' sera remplacée.':' Aucune sauvegarde cloud existante.')+'\n\nSur cet appareil : '+localCounts.products+' produit(s), '+localCounts.studies+' étude(s), '+localCounts.supplierOffers+' offre(s) fournisseur.\n\nUne copie JSON locale sera téléchargée avant l’envoi.';

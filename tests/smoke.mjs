@@ -108,7 +108,7 @@ assert.match(html, /function searchProductByName\(\)/, 'La recherche multi-catal
 assert.match(html, /function selectScannerMatch\(index\)/, 'Le choix explicite d’une fiche produit doit exister');
 assert.match(html, /data-scanner-match=/, 'Les résultats du scanner doivent être sélectionnables');
 assert.match(html, /replace\(\/\\D\/g,''\)/, 'La normalisation des codes-barres doit retirer les caractères non numériques');
-assert.match(html, /!\/^\\d\{8,14\}\$\//, 'La validation des codes-barres doit accepter 8 à 14 chiffres');
+assert.match(html, /if\(!\/\^\\d\{8,14\}\$\/\.test\(code\)\)/, 'La validation des codes-barres doit accepter 8 à 14 chiffres');
 
 assert.match(html, /replace\(\/\\s\+\/g,' '\)/, 'La déduplication des résultats doit normaliser les espaces');
 assert.match(html, /addEventListener\('keydown',event=>\{if\(event\.key==='Enter'\)searchProductByName\(\);?\}\)/, 'La recherche par nom doit être accessible avec Entrée');

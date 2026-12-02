@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
     ? subscription.customer
     : subscription.customer.id;
   const priceId = subscription.items.data[0]?.price.id ?? null;
-  const periodEnd = subscription.items.data[0]?.current_period_end ?? null;
+  const periodEnd = subscription.current_period_end ?? null;
 
   const { error } = await admin.from("user_subscriptions").upsert({
     user_id: userId,

@@ -1,6 +1,6 @@
 # MargeMaline — backend Supabase
 
-Cette configuration prépare les comptes et la synchronisation cloud. **Elle ne crée pas de compte Supabase et n'active pas encore la connexion dans l'application.**
+Le projet Supabase MargeMaline est créé et actif en région `eu-west-3` (Paris). L'application utilise son URL et une clé publishable côté navigateur ; aucune clé `secret` ou `service_role` ne doit être publiée.
 
 ## Pourquoi Supabase
 Supabase fournit l'authentification et une base PostgreSQL. Les règles Row Level Security (RLS) permettent de limiter chaque ligne au compte connecté. Documentation officielle :
@@ -8,31 +8,28 @@ Supabase fournit l'authentification et une base PostgreSQL. Les règles Row Leve
 - Sécurisation des données et RLS : https://supabase.com/docs/guides/database/secure-data
 - Politiques RLS : https://supabase.com/docs/guides/database/postgres/row-level-security
 
-## Étape préparée dans ce dépôt
-La migration `supabase/migrations/202612020001_user_workspaces.sql` crée une table privée `user_workspaces` :
-- une ligne par utilisateur authentifié ;
-- les articles, études, comparaisons fournisseurs et profil vendeur dans un document JSON versionné ;
-- accès SELECT/INSERT/UPDATE/DELETE accordé uniquement au rôle authentifié ;
-- politiques RLS qui imposent `user_id = auth.uid()` ;
-- aucune permission de lecture ou écriture pour les visiteurs anonymes ;
-- suppression automatique de l'espace si le compte Auth est supprimé.
+## État du backend et migrations
+Le backend est actif. Les migrations recensées sur le projet sont :
+- `create_user_workspaces` : espace JSON privé par utilisateur, lié à `auth.users`, avec RLS et contrôle du propriétaire ;
+- `create_server_managed_user_subscriptions` : état d'abonnement géré côté serveur ;
+- `workspace_backup_history` : historique des anciennes versions de l'espace cloud.
 
-La structure reprend les collections locales existantes sans les effacer ni les migrer automatiquement. Les anciennes sauvegardes JSON restent une solution de secours.
+La table `user_workspace_backups` conserve automatiquement une copie avant chaque modification ou suppression de l'espace cloud. Le déclencheur ignore les mises à jour qui ne changent pas le document et conserve au maximum 20 versions par compte. L'historique est lisible uniquement par le compte propriétaire ; les écritures sont effectuées par le déclencheur privé, pas directement par le navigateur.
 
-## Activation nécessaire (pas encore réalisée)
-1. Créer un projet Supabase et choisir une région proche des utilisateurs (par exemple Europe).
-2. Exécuter la migration SQL dans le SQL Editor ou la déployer avec Supabase CLI.
-3. Configurer l'URL du projet et sa clé publishable dans la configuration publique de l'application.
-4. Garder toute clé secrète/service-role exclusivement côté serveur ; jamais dans `index.html`, GitHub Pages ou le navigateur.
-5. Configurer les URL de redirection Auth pour `https://la4pac5he-stack.github.io/margemaline/` et choisir la confirmation d'adresse e-mail.
-6. Connecter l'interface d'inscription/connexion, puis ajouter une synchronisation avec gestion des conflits et une procédure de récupération locale avant tout import cloud.
+Les écrans d'inscription, de connexion, de réinitialisation de mot de passe, d'envoi cloud, de récupération cloud et d'historique sont présents dans l'application. La synchronisation reste volontaire : aucun remplacement silencieux n'est effectué. La migration d'historique a été appliquée sur le projet et son fichier SQL est conservé dans ce dépôt pour la reproductibilité.
+
+## Vérifications restantes
+1. Vérifier dans Supabase Auth les URL de redirection et le mode de confirmation d'adresse e-mail pour `https://la4pac5he-stack.github.io/margemaline/`.
+2. Tester inscription, confirmation d'e-mail, connexion et réinitialisation avec un compte de test.
+3. Effectuer un premier envoi cloud, vérifier l'historique créé lors du remplacement suivant, puis tester une récupération sur un second appareil.
+4. Vérifier les Edge Functions IA et leurs secrets séparément avant d'annoncer l'analyse IA comme disponible.
 
 ## Sécurité et limites
-- Ne pas activer un écran de connexion obligatoire avant que l'inscription, la récupération de compte et la synchronisation soient testées de bout en bout.
-- Ne jamais écraser silencieusement les données locales par une copie cloud plus ancienne.
-- Avant la première synchronisation, proposer une sauvegarde et comparer les dates/version des données.
-- La clé publishable est destinée au client et doit être utilisée avec RLS ; une clé secret/service-role contourne RLS et reste côté serveur uniquement.
-- Aucune clé ni aucun identifiant de projet n'est enregistré dans ce dépôt.
+- Les données cloud sont isolées par `user_id = auth.uid()` avec RLS.
+- Le navigateur n'utilise qu'une clé publishable ; toute clé `secret`/`service_role` reste côté serveur.
+- L'envoi cloud est bloqué si les données locales sont illisibles ou contiennent moins d'éléments que la copie cloud dans une collection suivie.
+- Avant une récupération cloud, une sauvegarde JSON locale est téléchargée ; la restauration vérifie les écritures et tente un retour arrière en cas d'échec.
+- Les sauvegardes locales JSON restent disponibles même sans connexion.
 
 ## Reconnaissance photo par IA
 La fonction photo doit passer par une fonction serveur authentifiée : le navigateur envoie l'image, le serveur vérifie le compte et applique des limites d'usage, puis appelle le fournisseur IA avec une clé stockée dans les secrets du serveur. Aucun appel IA payant ni aucune clé ne sont activés par cette migration.

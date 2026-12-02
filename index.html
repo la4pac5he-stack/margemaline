@@ -201,6 +201,23 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 
 </section>
 
+
+<section id="scanner" class="panel hidden scanner-screen"><div class="scanner-heading"><span class="eyebrow">MARGEMALINE VISION</span><h2>Qu'est-ce qu'on revend aujourd'hui ?</h2><p>Photographie ou scanne un produit pour commencer son analyse.</p></div>
+    <div class="card" id="smartScannerCard" style="margin-top:12px;border:1px solid #c9b8f4;background:#f8f6ff">
+      <h3>📷 Scanner intelligent multi-bases</h3>
+      <p class="muted">Scanne le code visible sur le produit. MargeMaline interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
+      <div class="actions">
+        <button class="btn" id="startProductScanner" type="button">Ouvrir l’appareil photo</button>
+        <button class="btn secondary" id="stopProductScanner" type="button" disabled>Arrêter le scan</button>
+      </div>
+      <video id="productScannerVideo" class="hidden" playsinline muted style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#111;margin-top:10px"></video>
+      <label class="field"><span>Ou saisir le code / EAN</span><input id="productBarcode" inputmode="numeric" autocomplete="off" placeholder="Ex. 3017624010701"></label>
+      <div class="actions"><button class="btn secondary" id="lookupProductBarcode" type="button">Rechercher dans les bases</button></div>
+      <div id="scannerStatus" class="notice" aria-live="polite">Recherche dans Open Food Facts, Open Products Facts, Open Beauty Facts et Open Pet Food Facts. La couverture dépend des produits référencés.</div>
+      <div id="scannerMatches" class="notice"></div>
+    </div>
+<article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Colle-le pour lancer une étude sans scanner.</p></div><button class="btn secondary" data-go="study" type="button">Utiliser un lien →</button></article><p class="scanner-footnote">La reconnaissance visuelle par IA et la recherche automatique élargie seront activées avec le service intelligent sécurisé. Pour l'instant, le lecteur de codes et les catalogues compatibles sont disponibles.</p></section>
+<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Les comptes personnels et la synchronisation entre téléphones nécessitent encore l'activation d'un service de connexion sécurisé. Tes données actuelles restent conservées sur cet appareil.</p></section>
 <section id="calc" class="panel hidden">
   <article class="card">
     <h2>🧮 Calculateur de marge</h2>

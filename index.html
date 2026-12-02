@@ -1952,15 +1952,44 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du moteur de recherche web.';
  }finally{button.disabled=false;}
 });
+const recordCounts=data=>({
+ products:Array.isArray(data?.products)?data.products.length:0,
+ studies:Array.isArray(data?.studies)?data.studies.length:0,
+ supplierOffers:Array.isArray(data?.supplierOffers)?data.supplierOffers.length:0
+});
+const countTotal=counts=>counts.products+counts.studies+counts.supplierOffers;
+const validCloudBackup=data=>!!data&&typeof data==='object'&&!Array.isArray(data)
+ &&Array.isArray(data.products)&&Array.isArray(data.studies)
+ &&Array.isArray(data.supplierOffers)
+ &&(data.buyingSafety===undefined||Array.isArray(data.buyingSafety))
+ &&(data.sellerProfile===null||data.sellerProfile===undefined||(typeof data.sellerProfile==='object'&&!Array.isArray(data.sellerProfile)));
 el('cloudUpload').addEventListener('click',async()=>{
-const {data:{session}}=await cloud.auth.getSession();
+ const {data:{session}}=await cloud.auth.getSession();
  if(!session){status('Connecte-toi avant la synchronisation.');return;}
- if(!confirm('Envoyer les données de cet appareil vers ton espace cloud ? La sauvegarde cloud actuelle sera remplacée.'))return;
- const payload={user_id:session.user.id,data:localData()};
+ status('Vérification de la sauvegarde cloud existante…');
+ const {data:existing,error:readError}=await cloud.from('user_workspaces').select('data,updated_at').eq('user_id',session.user.id).maybeSingle();
+ if(readError){status('Envoi bloqué : impossible de vérifier la sauvegarde cloud existante. '+readError.message);return;}
+ const local=localData();
+ const localCounts=recordCounts(local);
+ const cloudCounts=recordCounts(existing?.data);
+ const localTotal=countTotal(localCounts),cloudTotal=countTotal(cloudCounts);
+ if(existing&&cloudTotal>0&&localTotal===0){
+  status('Protection activée : ton appareil ne contient aucun produit, étude ou fournisseur alors que le cloud contient des données. Rien n’a été écrasé. Récupère d’abord la sauvegarde cloud.');
+  return;
+ }
+ const lowerCategories=['products','studies','supplierOffers'].filter(key=>localCounts[key]<cloudCounts[key]);
+ let warning='';
+ if(lowerCategories.length){
+  warning=' ATTENTION : moins de données locales que dans le cloud ('+lowerCategories.map(key=>key+': '+localCounts[key]+'/'+cloudCounts[key]).join(', ')+').';
+ }
+ const question='Envoyer les données de cet appareil vers ton espace cloud ?'+(existing?' La sauvegarde cloud du '+new Date(existing.updated_at).toLocaleString('fr-FR')+' sera remplacée.':' Aucune sauvegarde cloud existante.')+'\n\nSur cet appareil : '+localCounts.products+' produit(s), '+localCounts.studies+' étude(s), '+localCounts.supplierOffers+' offre(s) fournisseur.'+warning+'\n\nUne copie JSON locale va être téléchargée avant l’envoi.';
+ if(!confirm(question))return;
+ try{exportBackup();}catch(e){status('Sauvegarde locale impossible : envoi annulé pour protéger tes données.');return;}
+ const payload={user_id:session.user.id,data:local};
  status('Envoi sécurisé des données…');
  const {error}=await cloud.from('user_workspaces').upsert(payload,{onConflict:'user_id'});
- if(error){status('Envoi impossible : '+error.message);return;}
- status('Sauvegarde cloud réussie. Tes données locales sont conservées.');
+ if(error){status('Envoi impossible : '+error.message+'. Les données cloud existantes sont conservées.');return;}
+ status('Sauvegarde cloud réussie. Copie locale téléchargée ; données locales conservées.');
 });
 el('cloudDownload').addEventListener('click',async()=>{
  const {data:{session}}=await cloud.auth.getSession();
@@ -1968,20 +1997,20 @@ el('cloudDownload').addEventListener('click',async()=>{
  const {data,error}=await cloud.from('user_workspaces').select('data,updated_at').eq('user_id',session.user.id).maybeSingle();
  if(error){status('Lecture cloud impossible : '+error.message);return;}
  if(!data){status('Aucune sauvegarde cloud trouvée pour ce compte.');return;}
- if(!confirm('Remplacer les données de cet appareil par la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Une sauvegarde JSON de tes données locales va être téléchargée avant le remplacement.'))return;
+ const d=data.data;
+ if(!validCloudBackup(d)){status('Restauration bloquée : la sauvegarde cloud est incomplète ou invalide. Aucune donnée locale n’a été modifiée.');return;}
+ const local=localData(),localCounts=recordCounts(local),cloudCounts=recordCounts(d);
+ const restoreWarning=countTotal(localCounts)>0?'\n\nTes données locales actuelles ('+countTotal(localCounts)+' éléments) seront remplacées. Une copie JSON va être téléchargée.':'';
+ if(!confirm('Récupérer la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Elle contient '+cloudCounts.products+' produit(s), '+cloudCounts.studies+' étude(s) et '+cloudCounts.supplierOffers+' offre(s) fournisseur.'+restoreWarning))return;
  try{exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée.');return;}
- const d=data.data||{};
- const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers,'mm_buying_safety':d.buyingSafety===undefined?[]:d.buyingSafety};
+ const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers,'mm_buying_safety':d.buyingSafety||[]};
  const previous={};
- for(const [key,value] of Object.entries(keys)){
-  if(!Array.isArray(value)){status('Sauvegarde cloud invalide : aucune donnée locale n’a été remplacée.');return;}
-  previous[key]=localStorage.getItem(key);
- }
+ for(const [key,value] of Object.entries(keys))previous[key]=localStorage.getItem(key);
  previous.mm_seller_profile=localStorage.getItem('mm_seller_profile');
  try{
   for(const [key,value] of Object.entries(keys))localStorage.setItem(key,JSON.stringify(value));
-  if(d.sellerProfile===null||typeof d.sellerProfile==='object')localStorage.setItem('mm_seller_profile',JSON.stringify(d.sellerProfile||{}));
-  else throw new Error('Profil vendeur invalide');
+  if(d.sellerProfile===null||d.sellerProfile===undefined)localStorage.removeItem('mm_seller_profile');
+  else localStorage.setItem('mm_seller_profile',JSON.stringify(d.sellerProfile));
  }catch(e){
   for(const [key,value] of Object.entries(previous)){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}
   status('Restauration interrompue ; les anciennes données locales ont été rétablies.');

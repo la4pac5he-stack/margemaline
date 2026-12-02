@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
   const report = [
     `RECHERCHE FOURNISSEURS — ${productQuery}`,
     "",
-    "Les résultats ci-dessous sont des pages trouvées sur Google, pas des fournisseurs certifiés. Vérifie identité, MOQ, avis, échantillons, conformité et conditions avant toute commande.",
+    "Les résultats ci-dessous sont des pages trouvées sur le web via Tavily, pas des fournisseurs certifiés. Vérifie identité, MOQ, avis, échantillons, conformité et conditions avant toute commande.",
     "",
     ...results.map((group) => [
       group.country.toUpperCase(),
@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
     `Profil : ${JSON.stringify(sellerProfile).slice(0, 900)}`,
     `Frais communiqués : ${JSON.stringify(costs).slice(0, 900)}`,
     "",
-    "Aucun prix livré, droit d’importation, TVA ou bénéfice net n’est affirmé sans devis fournisseur, poids/dimensions, pays d’expédition et code douanier vérifiés. Les résultats Google ne constituent pas une cotation en temps réel.",
+    "Aucun prix livré, droit d’importation, TVA ou bénéfice net n’est affirmé sans devis fournisseur, poids/dimensions, pays d’expédition et code douanier vérifiés. Les résultats de recherche ne constituent pas une cotation en temps réel.",
   ].join("\n");
 
   return json({ ok: true, report, sources, countryResults: results });

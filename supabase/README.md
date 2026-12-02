@@ -15,6 +15,7 @@ Le backend est actif. Les migrations recensées sur le projet sont :
 - `workspace_backup_history` : historique des anciennes versions de l'espace cloud.
 
 La table `user_workspace_backups` conserve automatiquement une copie avant chaque modification ou suppression de l'espace cloud. Le déclencheur ignore les mises à jour qui ne changent pas le document et conserve au maximum 20 versions par compte. L'historique est lisible uniquement par le compte propriétaire ; les écritures sont effectuées par le déclencheur privé, pas directement par le navigateur.
+La fonction SECURITY DEFINER du déclencheur utilise désormais un search_path vide et qualifie explicitement les objets SQL, conformément aux recommandations de sécurité Supabase.
 
 Les écrans d'inscription, de connexion, de réinitialisation de mot de passe, d'envoi cloud, de récupération cloud et d'historique sont présents dans l'application. La synchronisation reste volontaire : aucun remplacement silencieux n'est effectué. La migration d'historique a été appliquée sur le projet et son fichier SQL est conservé dans ce dépôt pour la reproductibilité.
 

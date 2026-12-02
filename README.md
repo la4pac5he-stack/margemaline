@@ -13,6 +13,9 @@ Application web progressive (PWA) en français pour étudier les produits, calcu
 - Installation possible sur Android depuis le navigateur.
 - Fonctionnement hors connexion après la première visite grâce au service worker.
 
+## Site vitrine
+Une présentation détaillée du projet est disponible dans `site/` et sera publiée à l'adresse : https://la4pac5he-stack.github.io/margemaline/site/ . Elle renvoie directement vers l'application.
+
 ## Publication sur GitHub Pages
 Le dépôt technique reste nommé `margemaline` afin de préserver les liens existants.
 L'application est publiée à l'adresse : https://la4pac5he-stack.github.io/margemaline/

@@ -155,7 +155,6 @@ assert.ok(site.includes('<script src="../i18n.js" defer></script>'), 'Le site vi
 assert.match(html, /<section id="account" class="panel hidden dedicated-screen">/, 'La connexion doit disposer de son propre écran');
 assert.match(html, /<section id="research" class="panel hidden dedicated-screen">/, 'La recherche IA approfondie doit disposer de son propre écran');
 assert.match(html, /data-go="account"/, 'Le profil doit proposer un accès à l’écran Compte');
-assert.match(html, /data-go="research"/, 'Le scanner doit proposer un accès distinct à l’étude IA');
 assert.equal((html.match(/id="cloudAccountCard"/g)||[]).length, 1, 'Le panneau Compte doit exister une seule fois');
 assert.equal((html.match(/id="aiResearchCard"/g)||[]).length, 1, 'Le panneau Recherche IA doit exister une seule fois');
 

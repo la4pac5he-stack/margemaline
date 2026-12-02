@@ -947,8 +947,20 @@ function refreshWorkspaceAfterRestore(){
 }
 window.applyWorkspaceStorage=applyWorkspaceStorage;
 window.refreshWorkspaceAfterRestore=refreshWorkspaceAfterRestore;
+function exportRawBackup(){
+  const rawStorage=Object.fromEntries(WORKSPACE_STORAGE_KEYS.map(key=>[key,localStorage.getItem(key)]));
+  downloadJson('margemaline-sauvegarde-brute.json',{
+    app:'Margemaline',version:1,backupType:'raw-storage',createdAt:new Date().toISOString(),rawStorage
+  });
+  return true;
+}
 function exportBackup(){
-  const data=readWorkspaceDataStrict();
+  let data;
+  try{data=readWorkspaceDataStrict();}
+  catch(error){
+    exportRawBackup();
+    throw new Error((error.message||'Donnée locale illisible.')+' Une copie brute de secours a été téléchargée.');
+  }
   downloadJson('margemaline-sauvegarde.json',{
     app:'Margemaline',version:2,schemaVersion:1,createdAt:new Date().toISOString(),...data
   });
@@ -2116,12 +2128,12 @@ el('cloudDownload').addEventListener('click',async()=>{
  if(!data){status('Aucune sauvegarde cloud trouvée pour ce compte.');return;}
  const d=data.data;
  if(!validCloudBackup(d)){status('Restauration bloquée : la sauvegarde cloud est incomplète ou invalide. Aucune donnée locale n’a été modifiée.');return;}
- let local,localCounts;
- try{local=localData();localCounts=recordCounts(local);}catch(error){status(error.message||'Lecture locale impossible : restauration cloud bloquée pour protéger les données.');return;}
+ let localCounts=recordCounts(null),localReadError=null;
+ try{localCounts=recordCounts(localData());}catch(error){localReadError=error;}
  const cloudCounts=recordCounts(d);
- const restoreWarning=countTotal(localCounts)>0?'\n\nTes données locales actuelles ('+countTotal(localCounts)+' éléments) seront remplacées. Une copie JSON sera téléchargée.':'';
+ const restoreWarning=localReadError?'\n\nCertaines données locales sont illisibles. Une copie brute de secours sera téléchargée avant la récupération cloud.':countTotal(localCounts)>0?'\n\nTes données locales actuelles ('+countTotal(localCounts)+' éléments) seront remplacées. Une copie JSON sera téléchargée.':'';
  if(!confirm('Récupérer la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Elle contient '+cloudCounts.products+' produit(s), '+cloudCounts.studies+' étude(s) et '+cloudCounts.supplierOffers+' offre(s) fournisseur.'+restoreWarning))return;
- try{exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée. '+(e.message||''));return;}
+ try{if(localReadError)exportRawBackup();else exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée. '+(e.message||''));return;}
  try{
   if(typeof window.applyWorkspaceStorage!=='function')throw new Error('Outil de restauration locale indisponible.');
   window.applyWorkspaceStorage(d);

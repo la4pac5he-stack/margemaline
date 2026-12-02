@@ -128,7 +128,7 @@ assert.match(html, /function selectScannerMatch\(index\)/, 'La fiche choisie doi
 
 assert.match(html, /function applySellerProfileToStudy\(\)/, 'Les paramètres vendeur doivent être appliqués automatiquement');
 assert.match(html, /if\(tab==='study'\)applySellerProfileToStudy\(\)/, 'Les frais du profil doivent être repris à chaque ouverture de l’étude');
-assert.match(html, /Frais plateforme \(%\) · profil/, 'La commission de la plateforme doit être liée au profil');
+assert.match(html, /<span>Commission \/ frais \(%\)<\/span><input id="profileFee"/, 'La commission doit être configurée dans le profil vendeur');
 assert.match(html, /Les informations catalogue sont importées/, 'Les informations catalogue doivent être distinguées des prix à confirmer');
 
 const cloudMigration = readFileSync(new URL('../supabase/migrations/202612020001_user_workspaces.sql', import.meta.url), 'utf8');

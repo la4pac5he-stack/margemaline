@@ -202,3 +202,10 @@ assert.match(html, /id="profileWebsite"/, 'Le site personnel doit pouvoir être 
 assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site personnel doit être sauvegardée et restaurée');
 assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
 assert.match(sw, /margemaline-v72/, 'Le cache doit être versionné pour le profil multi-canaux');
+
+assert.match(html, /<section id="profile"[\\s\\S]*?Configurer mon profil vendeur/, 'Les réglages vendeur doivent être dans l’onglet Profil');
+assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf('<section id="profile"')), /Réglages vendeur|Mes réseaux de distribution|profileFee/, 'L’étude ne doit plus contenir les réglages du profil vendeur');
+assert.doesNotMatch(html, /id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
+assert.match(html, /id="sfee"[^>]*|id="sfee"/, 'Le champ technique des frais doit être conservé pour les calculs');
+assert.match(html, /id="sfee"[^>]*style="display:none"/, 'Les frais du profil ne doivent plus encombrer l’écran de rentabilité');
+assert.match(sw, /margemaline-v73/, 'Le cache doit être versionné après le déplacement du profil vendeur');

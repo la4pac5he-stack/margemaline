@@ -316,6 +316,35 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 #scannerMatches:empty{display:none}
 @media(max-width:420px){.guided-progress{gap:4px}.guided-progress span{font-size:10px;gap:4px}.guided-progress b{width:21px;height:21px}.scanner-next-step{align-items:flex-start;flex-direction:column}.scanner-next-step .btn{width:100%}}
 
+
+.ai-result-summary{margin-top:16px;padding:17px;border-radius:22px;background:linear-gradient(145deg,#123b46,#0a6666 72%,#087f75);color:#fff;box-shadow:0 12px 28px #0a666622}
+.ai-result-heading{display:flex;flex-direction:column;gap:6px;margin-bottom:15px}
+.ai-result-heading .eyebrow{color:#bde8df;font-size:10px;letter-spacing:1.5px}
+.ai-result-heading strong{font-size:19px;line-height:1.25}
+.ai-result-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ai-result-metric{padding:12px;border:1px solid #ffffff27;background:#ffffff12;border-radius:15px;min-width:0}
+.ai-result-metric small{display:block;color:#c8e4df;font-size:11px;line-height:1.35;margin-bottom:8px}
+.ai-result-metric strong{display:block;font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.ai-result-verdict{margin-top:13px;padding:12px;border-radius:14px;background:#ffffff14}
+.ai-result-verdict span{font-weight:800;font-size:14px}
+.ai-result-verdict p{margin:5px 0 0;color:#d4e9e5;font-size:12px;line-height:1.5}
+.ai-market-list{margin-top:14px}.ai-market-list>small{display:block;color:#c8e4df;font-size:11px;margin-bottom:8px}
+.ai-market-list>div{display:flex;flex-wrap:wrap;gap:6px}
+.ai-market-list span{font-size:11px;padding:7px 9px;border-radius:99px;background:#ffffff17;border:1px solid #ffffff25}
+.ai-report-panel{margin-top:13px;padding:17px;border:1px solid #e1ece9;border-radius:21px;background:#fff;color:#20373d}
+.ai-report-title{display:flex;align-items:center;gap:11px;padding-bottom:13px;border-bottom:1px solid #e8efed}
+.ai-report-title>span{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#e4f4f0;color:#087f75;font-size:20px}
+.ai-report-title strong,.ai-report-title small{display:block}.ai-report-title strong{font-size:14px}
+.ai-report-title small{font-size:11px;color:#7a898c;margin-top:3px}
+.ai-report-body{padding-top:14px;font-size:13px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+.ai-report-sources{margin-top:16px;padding-top:13px;border-top:1px solid #e8efed}
+.ai-report-sources>strong{font-size:12px}
+.ai-report-sources a{display:block;padding:9px 0;color:#087f75;font-size:12px;text-decoration:none;border-bottom:1px solid #edf2f1;overflow-wrap:anywhere}
+.ai-report-sources a:last-child{border-bottom:0}
+#aiResearchCard>#launchAiProductResearch{width:100%;min-height:52px;margin-top:8px}
+#aiResearchStatus{font-size:12px;line-height:1.5}
+@media(max-width:360px){.ai-result-metric strong{font-size:17px}.ai-result-summary{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -453,7 +482,22 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
         <p class="muted">L’IA recherche des pistes de fournisseurs sur le Web pour 5 marchés : France, Chine, États-Unis, Allemagne et Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
         <button class="btn" id="launchAiProductResearch" type="button">Lancer la recherche IA</button>
         <div id="aiResearchStatus" class="notice" aria-live="polite" style="margin-top:10px">Connecte-toi à ton compte MargeMaline pour lancer une recherche approfondie.</div>
-        <div id="aiResearchResults" class="notice" style="margin-top:10px;white-space:pre-wrap"></div>
+        <section id="aiResultSummary" class="ai-result-summary hidden" aria-live="polite">
+          <div class="ai-result-heading"><span class="eyebrow">TON RÉSUMÉ PERSONNALISÉ</span><strong id="aiResultProduct">Produit étudié</strong></div>
+          <div class="ai-result-metrics">
+            <div class="ai-result-metric"><small>Bénéfice estimé / vente</small><strong id="aiResultProfit">—</strong></div>
+            <div class="ai-result-metric"><small>Marge estimée</small><strong id="aiResultMargin">—</strong></div>
+            <div class="ai-result-metric"><small>Prix minimum pour couvrir les frais</small><strong id="aiResultBreakEven">—</strong></div>
+            <div class="ai-result-metric"><small>Retour sur coût</small><strong id="aiResultRoi">—</strong></div>
+          </div>
+          <div class="ai-result-verdict"><span id="aiResultVerdict">Analyse en cours</span><p id="aiResultAdvice">Les chiffres sont calculés avec les frais renseignés dans ton étude.</p></div>
+          <div class="ai-market-list"><small>Marchés recherchés</small><div><span>🇫🇷 France</span><span>🇨🇳 Chine</span><span>🇺🇸 États-Unis</span><span>🇩🇪 Allemagne</span><span>🇪🇸 Espagne</span></div></div>
+        </section>
+        <section id="aiReportPanel" class="ai-report-panel hidden">
+          <div class="ai-report-title"><span>✦</span><div><strong>Rapport de l'intelligence artificielle</strong><small>Recherche web · Vérifie les informations avant achat</small></div></div>
+          <div id="aiResearchResults" class="ai-report-body"></div>
+          <div id="aiResearchSources" class="ai-report-sources hidden"><strong>Sources consultables</strong><div id="aiResearchSourceLinks"></div></div>
+        </section>
       </article>
 </section>
 <section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card account-entry"><div class="account-entry-icon">↗</div><div><h3>Compte et synchronisation</h3><p class="muted">Connexion, sauvegarde cloud et récupération de tes données.</p><button class="btn secondary" data-go="account" type="button">Ouvrir mon espace compte →</button></div></article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
@@ -1729,11 +1773,31 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   const {data,error}=await cloud.functions.invoke('product-research',{body:payload});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.error||'Le service IA n’a pas pu répondre.');
-  resultBox.textContent=data.report||'Aucun rapport retourné.';
-  if(Array.isArray(data.sources)&&data.sources.length){
-   const links=data.sources.map(s=>s.uri&&/^https?:\/\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
-   if(links.length)resultBox.textContent+='\n\nSOURCES WEB\n'+links.join('\n');
-  }
+  const report=String(data.report||'Aucun rapport retourné.');
+  resultBox.textContent=report;
+  const cost=Math.max(0,Number(el('scost')?.value)||0)+Math.max(0,Number(el('sinbound')?.value)||0)+Math.max(0,Number(el('soutbound')?.value)||0)+Math.max(0,Number(el('sextra')?.value)||0);
+  const sell=Math.max(0,Number(el('ssell')?.value)||0);
+  const fee=Math.min(100,Math.max(0,Number(el('sfee')?.value)||0));
+  const charges=Math.min(100,Math.max(0,Number(el('scharges')?.value)||0));
+  const rate=Math.max(0,1-(fee+charges)/100);
+  const profit=sell*rate-cost,margin=sell?profit/sell*100:0,roi=cost?profit/cost*100:0,breakEven=rate>0?cost/rate:Infinity;
+  el('aiResultProduct').textContent=productName||'Produit étudié';
+  el('aiResultProfit').textContent=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(profit);
+  el('aiResultMargin').textContent=margin.toFixed(1).replace('.',',')+' %';
+  el('aiResultBreakEven').textContent=Number.isFinite(breakEven)?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(breakEven):'Impossible';
+  el('aiResultRoi').textContent=roi.toFixed(1).replace('.',',')+' %';
+  el('aiResultVerdict').textContent=profit<=0?'Rentabilité négative':margin<15?'Marge faible':margin<25?'Potentiel à vérifier':'Potentiel intéressant sur le papier';
+  el('aiResultAdvice').textContent=el('studyRecommendation')?.textContent||'Estimation calculée à partir des frais saisis.';
+  el('aiResultSummary').classList.remove('hidden');
+  el('aiReportPanel').classList.remove('hidden');
+  const linksHost=el('aiResearchSourceLinks'),sourcesBox=el('aiResearchSources');
+  linksHost.replaceChildren();
+  (Array.isArray(data.sources)?data.sources:[]).forEach(source=>{
+   if(!source?.uri||!/^https?:\/\//i.test(source.uri))return;
+   const link=document.createElement('a');link.href=source.uri;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent=String(source.title||source.uri);linksHost.appendChild(link);
+  });
+  sourcesBox.classList.toggle('hidden',!linksHost.children.length);
   statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
  }catch(error){
   statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du moteur de recherche web.';

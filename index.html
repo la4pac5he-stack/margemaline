@@ -290,7 +290,8 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
 <section id="study" class="panel hidden">
   <article class="card">
     <h2>🔎 Étudier un produit avant de l'acheter</h2>
-    <p class="muted">Compare ton prix de vente avec tes coûts estimés. Renseigne les frais selon la plateforme utilisée.</p>
+    <p class="muted">Commence par le produit. Tes frais vendeur sont repris automatiquement depuis ton profil ; les informations disponibles sur le produit sont récupérées quand un catalogue les connaît.</p>
+    <div class="result" id="autoProfileSummary">Chargement de ton profil vendeur…</div>
     <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
       <h3>⚡ Analyse express par lien</h3>
       <p class="muted">Colle le lien du produit. L’analyse reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>
@@ -299,8 +300,10 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
       <p id="linkAnalysisStatus" class="notice">Le lien aide à reconnaître le produit et la plateforme. Les marketplaces bloquent souvent la lecture automatique de leurs pages : le prix d'achat sera confirmé si le lien ne le révèle pas.</p>
       <div id="personalStats" class="notice"></div>
     </div>
-    <div class="card" style="margin-top:12px">
-      <h3>👤 Mon profil vendeur</h3>
+    <details class="card" style="margin-top:12px">
+      <summary style="font-weight:800;cursor:pointer">👤 Réglages vendeur (à configurer une seule fois)</summary>
+      <div style="padding-top:10px">
+      <h3>Mon profil vendeur</h3>
       <p class="muted">Configure tes frais une seule fois. Ils seront réutilisés automatiquement dans tes prochaines études.</p>
       <div class="grid">
         <label class="field"><span>Plateforme de vente</span><select id="profilePlatform"><option value="Vinted">Vinted</option><option value="Leboncoin">Leboncoin</option><option value="eBay">eBay</option><option value="Shopify">Shopify</option><option value="Autre">Autre</option></select></label>
@@ -310,17 +313,18 @@ header.brand-header:after{content:"";position:absolute;width:180px;height:180px;
         <label class="field"><span>Emballage / autres frais (€)</span><input id="profileExtra" type="number" min="0" step=".01" value="0"></label>
       </div>
       <div class="actions"><button class="btn secondary" id="saveSellerProfile">Enregistrer mon profil</button></div>
-      <p id="profileStatus" class="notice">Ces réglages restent sur ton téléphone et ne changent pas tes anciennes ventes.</p>
-    </div>
+      <p id="profileStatus" class="notice">Ces réglages restent sur ton téléphone et sont repris automatiquement dans chaque nouvelle étude.</p>
+      </div>
+    </details>
     <label class="field"><span>Nom du produit</span><input id="sname" placeholder="Ex. Organisateur de cuisine"></label>
     <div class="grid">
-      <label class="field"><span>Prix d'achat fournisseur (€)</span><input id="scost" type="number" min="0" step=".01" value="8"></label>
-      <label class="field"><span>Livraison fournisseur (€)</span><input id="sinbound" type="number" min="0" step=".01" value="1"></label>
-      <label class="field"><span>Prix de vente envisagé (€)</span><input id="ssell" type="number" min="0" step=".01" value="24.90"></label>
-      <label class="field"><span>Frais plateforme (%)</span><input id="sfee" type="number" min="0" max="100" step=".1" value="10"></label>
-      <label class="field"><span>Livraison payée par toi (€)</span><input id="soutbound" type="number" min="0" step=".01" value="0"></label>
-      <label class="field"><span>Emballage et autres frais (€)</span><input id="sextra" type="number" min="0" step=".01" value="0"></label>
-      <label class="field"><span>Charges sur le prix de vente (%)</span><input id="scharges" type="number" min="0" max="100" step=".1" value="0"></label>
+      <label class="field"><span>Prix d'achat fournisseur (€)</span><input id="scost" type="number" min="0" step=".01" placeholder="À récupérer du lien ou de l’offre"></label>
+      <label class="field"><span>Livraison fournisseur (€)</span><input id="sinbound" type="number" min="0" step=".01" placeholder="Selon le fournisseur"></label>
+      <label class="field"><span>Prix de vente envisagé (€)</span><input id="ssell" type="number" min="0" step=".01" placeholder="Prix observé ou estimé"></label>
+      <label class="field"><span>Frais plateforme (%)</span><input id="sfee" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
+      <label class="field"><span>Livraison payée par toi (€)</span><input id="soutbound" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
+      <label class="field"><span>Emballage et autres frais (€)</span><input id="sextra" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
+      <label class="field"><span>Charges sur le prix de vente (%)</span><input id="scharges" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
       <label class="field"><span>Prix concurrent observé (€)</span><input id="scompetitor" type="number" min="0" step=".01" placeholder="Facultatif"></label>
     </div>
     <div class="card" style="margin-top:12px">
@@ -558,6 +562,7 @@ async function importBackup(file){
 function switchTab(tab){
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab));
   document.querySelectorAll('.tabs button').forEach(button=>button.classList.toggle('active',button.dataset.tab===tab));
+  if(tab==='study')applySellerProfileToStudy();
 }
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.go)));
@@ -919,10 +924,12 @@ async function startProductScanner(){
 }
 function applySellerProfileToStudy(){
   const profile=getSellerProfile();
-  if(profile.fee!==undefined)$('sfee').value=profile.fee;
-  if(profile.charges!==undefined)$('scharges').value=profile.charges;
-  if(profile.outbound!==undefined)$('soutbound').value=profile.outbound;
-  if(profile.extra!==undefined)$('sextra').value=profile.extra;
+  const platform=profile.platform||$('profilePlatform').value||'plateforme non définie';
+  const values={sfee:profile.fee??0,scharges:profile.charges??0,soutbound:profile.outbound??0,sextra:profile.extra??0};
+  Object.entries(values).forEach(([id,value])=>$(id).value=value);
+  const summary=$('autoProfileSummary');
+  if(summary)summary.textContent='✓ Frais repris automatiquement : '+platform+' · commission '+values.sfee+' % · charges '+values.scharges+' % · livraison '+euro(values.soutbound)+' · emballage/autres '+euro(values.sextra)+'. Modifie-les dans ton profil si nécessaire.';
+  studyCalc();
 }
 let scannerMatchesData=[];
 const scannerSources=[
@@ -939,8 +946,13 @@ function renderScannerMatches(matches){
 function selectScannerMatch(index){
   const chosen=scannerMatchesData[index];if(!chosen)return;
   $('sname').value=[chosen.brand,chosen.name].filter(Boolean).join(' — ');
-  applySellerProfileToStudy();studyCalc();lotScenario();compareSupplierOffers();
-  $('scannerStatus').textContent='Produit sélectionné : '+chosen.name+'. Vérifie la variante, puis complète les prix d’achat et de vente dans l’étude.';
+  $('adname').value=[chosen.brand,chosen.name].filter(Boolean).join(' — ');
+  applySellerProfileToStudy();
+  const stats=refreshPersonalStats();
+  if(!Number($('ssell').value)&&stats.avgPrice>0)$('ssell').value=stats.avgPrice.toFixed(2);
+  studyCalc();lotScenario();compareSupplierOffers();
+  const facts=[chosen.category,chosen.quantity].filter(Boolean).join(' · ');
+  $('scannerStatus').textContent='Fiche produit ajoutée : '+chosen.name+(facts?' · '+facts:'')+'. Les informations catalogue sont importées ; les prix d’achat et de revente doivent être confirmés s’ils ne figurent pas dans tes données.';
   $('sname').focus();
 }
 async function lookupProductBarcode(){
@@ -1031,8 +1043,9 @@ function analyzeProductLink(){
   $('openProductLink').disabled=false;
 }
 $('analyzeProductLink').addEventListener('click',analyzeProductLink);
-$('saveSellerProfile').addEventListener('click',()=>saveSellerProfile(true));
+$('saveSellerProfile').addEventListener('click',()=>{if(saveSellerProfile(true))applySellerProfileToStudy();});
 loadSellerProfile();
+applySellerProfileToStudy();
 
 function openProductSearch(kind){
   const name=$('sname').value.trim();

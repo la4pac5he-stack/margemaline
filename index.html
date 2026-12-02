@@ -295,6 +295,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid #9bc9c4;outline-offset
       <div class="actions"><button class="btn secondary" id="searchProductName" type="button">Chercher dans les catalogues</button></div>
       <div id="scannerStatus" class="notice" aria-live="polite">Tu peux scanner un code ou chercher par nom. Les résultats proviennent de catalogues collaboratifs : vérifie toujours le modèle et la variante.</div>
       <div id="scannerMatches" class="notice"></div>
+      <article class="card" id="aiResearchCard" style="margin-top:12px">
+        <h3>Recherche IA mondiale</h3>
+        <p class="muted">L’IA recherchera des fournisseurs et des prix sur Google pour la France, la Chine, les États-Unis, l’Allemagne et l’Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
+        <button class="btn" id="launchAiProductResearch" type="button">Lancer l’analyse IA et Google</button>
+        <div id="aiResearchStatus" class="notice" aria-live="polite" style="margin-top:10px">Connecte-toi à ton compte MargeMaline pour lancer une recherche approfondie.</div>
+        <div id="aiResearchResults" class="notice" style="margin-top:10px;white-space:pre-wrap"></div>
+      </article>
     </div>
 <article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Colle-le pour lancer une étude sans scanner.</p></div><button class="btn secondary" data-go="study" type="button">Utiliser un lien →</button></article><p class="scanner-footnote">La reconnaissance visuelle par IA et la recherche automatique élargie seront activées avec le service intelligent sécurisé. Pour l'instant, le lecteur de codes et les catalogues compatibles sont disponibles.</p></section>
 <section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card" id="cloudAccountCard">
@@ -1486,7 +1493,37 @@ el('cloudLogout').addEventListener('click',async()=>{
  if(!error)await showSession(null);
 });
 el('cloudUpload').addEventListener('click',async()=>{
- const {data:{session}}=await cloud.auth.getSession();
+ el('launchAiProductResearch').addEventListener('click',async()=>{
+ const statusBox=el('aiResearchStatus'),resultBox=el('aiResearchResults'),button=el('launchAiProductResearch');
+ const {data:{session:currentSession}}=await cloud.auth.getSession();
+ if(!currentSession){statusBox.textContent='Connecte-toi dans « Mon compte » avant de lancer une recherche IA.';return;}
+ const productName=(el('sname')?.value||el('productNameSearch')?.value||'').trim();
+ const barcode=(el('productBarcode')?.value||'').trim();
+ if(!productName&&!barcode){statusBox.textContent='Scanne un code-barres ou sélectionne un produit avant de lancer la recherche.';return;}
+ let sellerProfile=null;
+ try{sellerProfile=JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{}
+ const payload={
+  product:{name:productName,barcode,condition:'À confirmer',purchasePrice:Number(el('sbuy')?.value)||null,resalePrice:Number(el('ssell')?.value)||null},
+  sellerProfile,
+  sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
+  targetCountries:['France','China','United States','Germany','Spain']
+ };
+ button.disabled=true;resultBox.textContent='';statusBox.textContent='Recherche Google et analyse des offres en cours… Cela peut prendre une minute.';
+ try{
+  const {data,error}=await cloud.functions.invoke('product-research',{body:payload});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||'Le service IA n’a pas pu répondre.');
+  resultBox.textContent=data.report||'Aucun rapport retourné.';
+  if(Array.isArray(data.sources)&&data.sources.length){
+   const links=data.sources.map(s=>s.uri&&/^https?:\\/\\//i.test(s.uri)?s.title+' — '+s.uri:null).filter(Boolean);
+   if(links.length)resultBox.textContent+='\\n\\nSOURCES GOOGLE\\n'+links.join('\\n');
+  }
+  statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
+ }catch(error){
+  statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du service Google.';
+ }finally{button.disabled=false;}
+});
+const {data:{session}}=await cloud.auth.getSession();
  if(!session){status('Connecte-toi avant la synchronisation.');return;}
  if(!confirm('Envoyer les données de cet appareil vers ton espace cloud ? La sauvegarde cloud actuelle sera remplacée.'))return;
  const payload={user_id:session.user.id,data:localData()};

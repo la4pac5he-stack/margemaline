@@ -5,6 +5,9 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+assert.match(html, /<title>MargeMaline — Ta marge, tes ventes<\/title>/, 'Le titre public doit utiliser le nom MargeMaline');
+assert.equal(manifest.short_name, 'MargeMaline', 'Le nom court de la PWA doit être MargeMaline');
+assert.match(html, /apple-mobile-web-app-title" content="MargeMaline/, 'Le nom installé doit être MargeMaline');
 
 const scripts = html.split('<script>').slice(1).map(block => block.split('</script>')[0]);
 assert.ok(scripts.length > 0, 'Le script principal doit exister');

@@ -232,3 +232,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les recherches sont limitées dans le temps (9 secondes par source) et restent utilisables même si une ou plusieurs bases ne répondent pas.
 - La reconnaissance visuelle par IA n'est pas activée : elle nécessite un service IA sécurisé et sa configuration. Le scanner ne prétend pas identifier une photo.
 - Cache PWA mis à jour en V55. Tests statiques/CI à confirmer après commit ; test caméra réel Android non effectué.
+
+
+## V55 — fiabilisation du scanner
+- Correction effective des expressions régulières de normalisation : les codes-barres éliminent les caractères non numériques et acceptent correctement 8 à 14 chiffres ; la déduplication normalise les espaces.
+- Renforcement des contrôles automatiques pour détecter une régression de ces expressions régulières, vérifier la recherche par Entrée et les fiches de résultats sélectionnables.
+- Conservation des recherches par code et par nom dans les quatre catalogues, de la caméra compatible et de l'application du profil vendeur après sélection.
+- Cache PWA : margemaline-v55.
+- Les contrôles automatisés ne remplacent pas un essai sur téléphone : la caméra et les réponses réelles des catalogues doivent encore être vérifiées sur Android.

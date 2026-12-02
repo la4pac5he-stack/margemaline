@@ -308,4 +308,5 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - La lecture locale invalide bloque également l'envoi cloud : aucune liste vide de substitution ne peut écraser une sauvegarde valide.
 - La migration 20261202204546_workspace_backup_history.sql, déjà appliquée sur le projet Supabase actif, est maintenant suivie dans Git. Le déclencheur conserve les 20 dernières versions avant UPDATE/DELETE ; RLS limite la lecture à l'utilisateur propriétaire.
 - Vérification directe du projet Supabase : statut ACTIVE_HEALTHY, région eu-west-3, table user_workspace_backups présente et RLS activée. L'historique était vide lors du contrôle (aucun remplacement cloud antérieur à cet instant).
-- Cache PWA mis à jour en V80. Les tests GitHub Actions doivent confirmer cette version avant de considérer la correction comme validée ; le test Android réel reste à effectuer.
+- Cache PWA mis à jour en V80. Les deux workflows GitHub Actions (smoke checks et vérifications qualité) ont réussi sur le commit bfb771c688b29a575808b0261361b0f489fd418b. Le test Android réel et le déploiement Pages restent à confirmer.
+- Audit Supabase : aucune alerte critique ; un avertissement reste ouvert car la protection des mots de passe compromis est désactivée dans Auth. À activer dans le tableau de bord Supabase > Authentication > Security and Protection.

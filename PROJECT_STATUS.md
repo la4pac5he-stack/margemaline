@@ -222,3 +222,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Mavero : écarté, plateforme de services et demande de marque repérées.
 - Aucun nom définitif choisi. L'interface reste volontairement neutre, sans modifier les identifiants internes de sauvegarde afin de préserver la compatibilité des données existantes.
 - La recherche web préliminaire ne remplace pas une recherche d'antériorité exhaustive INPI/EUIPO/TMview ni un avis juridique.
+
+
+## Évolutions scanner — 2 décembre 2026
+- Correction de la normalisation et validation du code-barres (8 à 14 chiffres).
+- Ajout d'une recherche produit par nom/marque dans quatre catalogues ouverts : Open Food Facts, Open Products Facts, Open Beauty Facts et Open Pet Food Facts.
+- Les résultats sont dédoublonnés et présentés sous forme de fiches sélectionnables ; aucune fiche n'est imposée automatiquement.
+- La sélection alimente le nom du produit dans l'étude et applique le profil vendeur enregistré.
+- Les recherches sont limitées dans le temps (9 secondes par source) et restent utilisables même si une ou plusieurs bases ne répondent pas.
+- La reconnaissance visuelle par IA n'est pas activée : elle nécessite un service IA sécurisé et sa configuration. Le scanner ne prétend pas identifier une photo.
+- Cache PWA mis à jour en V55. Tests statiques/CI à confirmer après commit ; test caméra réel Android non effectué.

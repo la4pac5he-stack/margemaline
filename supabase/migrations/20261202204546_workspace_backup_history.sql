@@ -11,7 +11,7 @@ create table if not exists public.user_workspace_backups (
 );
 
 create index if not exists user_workspace_backups_user_created_idx
-  on public.user_workspace_backups (user_id, created_at desc, id desc);
+  on public.user_workspace_backups (user_id, created_at desc);
 
 alter table public.user_workspace_backups enable row level security;
 revoke all on table public.user_workspace_backups from anon, authenticated;

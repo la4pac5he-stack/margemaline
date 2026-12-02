@@ -198,3 +198,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les fonctionnalités calcul, annonces et radar restent accessibles depuis le profil ; les données existantes ne sont pas modifiées.
 - Les comptes obligatoires et la synchronisation cloud ne sont pas encore activés : ils nécessitent la configuration d'un backend d'authentification et de stockage sécurisé.
 - Cache PWA V53.
+
+
+## V54 — identité visuelle et travail de marque
+- Suppression du bandeau textuel « margemmaline » et du badge « 100 % gratuit ».
+- Nouvel en-tête sombre premium avec symbole graphique, accroche courte et accès direct au profil.
+- Nouvelle icône PWA cohérente avec l'interface scanner-first.
+- Métadonnées de l'application actualisées sans figer un nouveau nom commercial avant vérification de disponibilité et de marque.
+- Aucun stockage utilisateur ni fonctionnalité métier modifié ; cache V54.

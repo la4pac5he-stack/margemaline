@@ -13,6 +13,7 @@ Le backend est actif. Les migrations recensées sur le projet sont :
 - `create_user_workspaces` : espace JSON privé par utilisateur, lié à `auth.users`, avec RLS et contrôle du propriétaire ;
 - `create_server_managed_user_subscriptions` : état d'abonnement géré côté serveur ;
 - `workspace_backup_history` : historique des anciennes versions de l'espace cloud.
+- `harden_workspace_snapshot_search_path` : durcissement du déclencheur d'historique avec un search_path vide.
 
 La table `user_workspace_backups` conserve automatiquement une copie avant chaque modification ou suppression de l'espace cloud. Le déclencheur ignore les mises à jour qui ne changent pas le document et conserve au maximum 20 versions par compte. L'historique est lisible uniquement par le compte propriétaire ; les écritures sont effectuées par le déclencheur privé, pas directement par le navigateur.
 La fonction SECURITY DEFINER du déclencheur utilise désormais un search_path vide et qualifie explicitement les objets SQL, conformément aux recommandations de sécurité Supabase.

@@ -922,13 +922,15 @@ function applyWorkspaceStorage(data){
     }
   }catch(error){
     const rollbackErrors=[];
+    for(const key of WORKSPACE_STORAGE_KEYS){try{localStorage.removeItem(key);}catch(rollbackError){rollbackErrors.push(key);}}
     for(const key of WORKSPACE_STORAGE_KEYS){
+      if(previous[key]===null)continue;
       try{
-        if(previous[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key]);
+        localStorage.setItem(key,previous[key]);
         if(localStorage.getItem(key)!==previous[key])throw new Error('Vérification de restauration impossible.');
       }catch(rollbackError){rollbackErrors.push(key);}
     }
-    if(rollbackErrors.length)throw new Error('Restauration interrompue et retour arrière incomplet ('+rollbackErrors.join(', ')+'). Conserve le fichier de sauvegarde et ne ferme pas cette page.');
+    if(rollbackErrors.length)throw new Error('Restauration interrompue et retour arrière incomplet ('+[...new Set(rollbackErrors)].join(', ')+'). Conserve le fichier de sauvegarde et ne ferme pas cette page.');
     throw new Error('Restauration annulée : les anciennes données ont été remises en place. '+(error.message||'Erreur de stockage.'));
   }
   return true;
@@ -2018,9 +2020,10 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
 const recordCounts=data=>({
  products:Array.isArray(data?.products)?data.products.length:0,
  studies:Array.isArray(data?.studies)?data.studies.length:0,
- supplierOffers:Array.isArray(data?.supplierOffers)?data.supplierOffers.length:0
+ supplierOffers:Array.isArray(data?.supplierOffers)?data.supplierOffers.length:0,
+ buyingSafety:Array.isArray(data?.buyingSafety)?data.buyingSafety.length:0
 });
-const countTotal=counts=>counts.products+counts.studies+counts.supplierOffers;
+const countTotal=counts=>counts.products+counts.studies+counts.supplierOffers+counts.buyingSafety;
 const validCloudBackup=data=>!!data&&typeof data==='object'&&!Array.isArray(data)
  &&Array.isArray(data.products)&&Array.isArray(data.studies)
  &&Array.isArray(data.supplierOffers)
@@ -2083,7 +2086,10 @@ el('cloudUpload').addEventListener('click',async()=>{
   status('Protection activée : ton appareil ne contient aucun produit, étude ou fournisseur alors que le cloud contient des données. Rien n’a été écrasé. Récupère d’abord la sauvegarde cloud.');
   return;
  }
- const lowerCategories=['products','studies','supplierOffers'].filter(key=>localCounts[key]<cloudCounts[key]);
+ const lowerCategories=['products','studies','supplierOffers','buyingSafety'].filter(key=>localCounts[key]<cloudCounts[key]);
+ const cloudHasProfile=!!existing?.data?.sellerProfile&&typeof existing.data.sellerProfile==='object'&&Object.keys(existing.data.sellerProfile).length>0;
+ const localHasProfile=!!local.sellerProfile&&typeof local.sellerProfile==='object'&&Object.keys(local.sellerProfile).length>0;
+ if(cloudHasProfile&&!localHasProfile)lowerCategories.push('profil vendeur');
  if(lowerCategories.length){
   status('Envoi bloqué pour protéger tes données : ton appareil contient moins d’éléments que le cloud ('+lowerCategories.map(key=>key+': '+localCounts[key]+'/'+cloudCounts[key]).join(', ')+'). Récupère d’abord le cloud sur cet appareil.');
   return;

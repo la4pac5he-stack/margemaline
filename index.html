@@ -1479,7 +1479,7 @@ el('cloudSignup').addEventListener('click',async()=>{
  const email=el('cloudEmail').value.trim(),password=el('cloudPassword').value;
  if(!email||password.length<8){status('Saisis ton e-mail et un mot de passe de 8 caractères minimum.');return;}
  status('Création du compte…');
- const {data,error}=await cloud.auth.signUp({email,password});
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
  if(error){status('Création impossible : '+error.message);return;}
  if(data.session)await showSession(data.session);
  else status('Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.');

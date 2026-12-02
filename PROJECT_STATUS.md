@@ -159,3 +159,11 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Si aucune vente n'a été enregistrée sur cette période, l'application indique qu'il manque de l'historique au lieu d'inventer une prévision.
 - Calcul basé uniquement sur les ventes réellement saisies dans MargeMaline ; ce n'est pas une prévision garantie.
 - Aucune donnée ni historique modifié. Tests statiques ajoutés ; cache PWA V48.
+
+
+## V49 — simulateur de lot et récupération de mise
+- Ajout d'un simulateur dans l'étude produit : quantité envisagée, argent à avancer pour acheter le lot, nombre d'unités à vendre pour récupérer la mise et résultat si tout le lot est vendu.
+- Comparaison du solde de trésorerie après 25 %, 50 %, 75 % et 100 % de ventes, après déduction de la mise initiale et des frais par vente.
+- Les invendus restent considérés comme du stock : l'argent engagé n'est pas présenté comme récupéré tant que les ventes ne sont pas réalisées.
+- Le simulateur réutilise les coûts et frais déjà saisis, sans modifier ni ajouter de données personnelles ou d'historique.
+- Tests statiques ajoutés ; cache PWA V49.

@@ -55,7 +55,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v66/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v67/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -160,3 +160,12 @@ assert.match(html, /data-go="account"/, 'Le profil doit proposer un accès à l�
 assert.match(html, /data-go="research"/, 'Le scanner doit proposer un accès distinct à l’étude IA');
 assert.equal((html.match(/id="cloudAccountCard"/g)||[]).length, 1, 'Le panneau Compte doit exister une seule fois');
 assert.equal((html.match(/id="aiResearchCard"/g)||[]).length, 1, 'Le panneau Recherche IA doit exister une seule fois');
+
+assert.match(html, /data-search-mode="name"/, 'La recherche par nom doit être un mode dédié');
+assert.match(html, /data-search-mode="barcode"/, 'Le scan code-barres doit être un mode dédié');
+assert.match(html, /id="nameSearchMode"/, 'Le panneau de recherche par nom doit exister');
+assert.match(html, /id="barcodeSearchMode"/, 'Le panneau code-barres doit exister');
+assert.match(html, /id="scannerMatches"/, 'Les résultats du scanner doivent rester disponibles');
+assert.match(html, /Continuer vers|Continuer <span>→<\/span>/, 'Le parcours doit proposer de passer à l’étude de rentabilité');
+assert.match(html, /Vérifions si ce produit est rentable/, 'L’étude doit être présentée comme la deuxième étape');
+assert.match(html, /Ton analyse intelligente/, 'L’analyse IA doit être présentée comme la troisième étape');

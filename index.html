@@ -930,7 +930,10 @@ async function importBackup(file){
 }
 function switchTab(tab){
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('hidden',panel.id!==tab));
-  document.querySelectorAll('.tabs button').forEach(button=>button.classList.toggle('active',button.dataset.tab===tab));
+  // Les écrans secondaires conservent l'onglet parent dans la navigation.
+  // Le compte appartient à Profil et la recherche IA prolonge le Scanner.
+  const navigationTab=tab==='account'?'profile':tab==='research'?'scanner':tab;
+  document.querySelectorAll('.tabs button').forEach(button=>button.classList.toggle('active',button.dataset.tab===navigationTab));
   if(tab==='study')applySellerProfileToStudy();
 }
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));

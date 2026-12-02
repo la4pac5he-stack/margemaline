@@ -212,6 +212,19 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
   <article class="card">
     <h2>🔎 Étudier un produit avant de l'acheter</h2>
     <p class="muted">Compare ton prix de vente avec tes coûts estimés. Renseigne les frais selon la plateforme utilisée.</p>
+    <div class="card" id="smartScannerCard" style="margin-top:12px;border:1px solid #c9b8f4;background:#f8f6ff">
+      <h3>📷 Scanner intelligent multi-bases</h3>
+      <p class="muted">Scanne le code visible sur le produit. MargeMaline interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
+      <div class="actions">
+        <button class="btn" id="startProductScanner" type="button">Ouvrir l’appareil photo</button>
+        <button class="btn secondary" id="stopProductScanner" type="button" disabled>Arrêter le scan</button>
+      </div>
+      <video id="productScannerVideo" class="hidden" playsinline muted style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#111;margin-top:10px"></video>
+      <label class="field"><span>Ou saisir le code / EAN</span><input id="productBarcode" inputmode="numeric" autocomplete="off" placeholder="Ex. 3017624010701"></label>
+      <div class="actions"><button class="btn secondary" id="lookupProductBarcode" type="button">Rechercher dans les bases</button></div>
+      <div id="scannerStatus" class="notice" aria-live="polite">Recherche dans Open Food Facts, Open Products Facts, Open Beauty Facts et Open Pet Food Facts. La couverture dépend des produits référencés.</div>
+      <div id="scannerMatches" class="notice"></div>
+    </div>
     <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
       <h3>⚡ Analyse express par lien</h3>
       <p class="muted">Colle le lien du produit. MargeMaline reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>
@@ -803,6 +816,91 @@ function recognizePlatform(url){
   }catch(error){}
   return 'site marchand';
 }
+let productScannerStream=null,productScannerFrame=0,productScannerDetector=null;
+function stopProductScanner(){
+  if(productScannerFrame)cancelAnimationFrame(productScannerFrame);
+  productScannerFrame=0;
+  if(productScannerStream)productScannerStream.getTracks().forEach(track=>track.stop());
+  productScannerStream=null;
+  const video=$('productScannerVideo');video.pause();video.srcObject=null;video.classList.add('hidden');
+  $('stopProductScanner').disabled=true;
+}
+async function startProductScanner(){
+  if(!navigator.mediaDevices?.getUserMedia){$('scannerStatus').textContent='La caméra n’est pas disponible ici. Saisis le code du produit manuellement.';return;}
+  if(!('BarcodeDetector' in window)){ $('scannerStatus').textContent='Ce navigateur ne prend pas encore en charge la lecture automatique. Saisis le code ci-dessous ou essaie Chrome à jour sur Android.';return;}
+  try{
+    productScannerDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf']});
+    productScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const video=$('productScannerVideo');video.srcObject=productScannerStream;video.classList.remove('hidden');await video.play();
+    $('stopProductScanner').disabled=false;$('scannerStatus').textContent='Pointe la caméra vers le code du produit…';
+    const scan=async()=>{
+      if(!productScannerStream)return;
+      try{
+        const codes=await productScannerDetector.detect(video);
+        if(codes.length&&codes[0].rawValue){
+          $('productBarcode').value=codes[0].rawValue;stopProductScanner();
+          $('scannerStatus').textContent='Code détecté : '+codes[0].rawValue+'. Recherche des fiches produit…';
+          await lookupProductBarcode();return;
+        }
+      }catch(error){}
+      productScannerFrame=requestAnimationFrame(scan);
+    };
+    productScannerFrame=requestAnimationFrame(scan);
+  }catch(error){
+    stopProductScanner();
+    $('scannerStatus').textContent='Impossible d’ouvrir la caméra. Autorise son accès dans le navigateur ou saisis le code manuellement.';
+  }
+}
+function applySellerProfileToStudy(){
+  const profile=getSellerProfile();
+  if(profile.fee!==undefined)$('sfee').value=profile.fee;
+  if(profile.charges!==undefined)$('scharges').value=profile.charges;
+  if(profile.outbound!==undefined)$('soutbound').value=profile.outbound;
+  if(profile.extra!==undefined)$('sextra').value=profile.extra;
+}
+async function lookupProductBarcode(){
+  const code=$('productBarcode').value.replace(/\\D/g,'');
+  if(!/^\\d{8,14}$/.test(code)){
+    $('scannerStatus').textContent='Entre un code produit de 8 à 14 chiffres.';
+    return;
+  }
+  $('scannerStatus').textContent='Recherche dans plusieurs catalogues…';
+  $('scannerMatches').textContent='';
+  const sources=[
+    {name:'Open Food Facts',url:'https://world.openfoodfacts.org'},
+    {name:'Open Products Facts',url:'https://world.openproductsfacts.org'},
+    {name:'Open Beauty Facts',url:'https://world.openbeautyfacts.org'},
+    {name:'Open Pet Food Facts',url:'https://world.openpetfoodfacts.org'}
+  ];
+  const fields='product_name,product_name_fr,brands,image_front_url,image_url,categories,quantity';
+  const results=await Promise.all(sources.map(async source=>{
+    try{
+      const response=await fetch(source.url+'/api/v2/product/'+encodeURIComponent(code)+'.json?fields='+fields,{signal:AbortSignal.timeout(9000)});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const data=await response.json();
+      if(data.status!==1||!data.product)return null;
+      const p=data.product;
+      const name=p.product_name_fr||p.product_name||'';
+      if(!name.trim())return null;
+      return {source:source.name,name,brand:p.brands||'',image:p.image_front_url||p.image_url||'',category:p.categories||'',quantity:p.quantity||''};
+    }catch(error){return null;}
+  }));
+  const matches=results.filter(Boolean);
+  if(!matches.length){
+    $('scannerStatus').textContent='Aucune fiche correspondante trouvée dans les catalogues interrogés. Essaie une photo ou le lien du produit ; tu peux aussi saisir son nom manuellement.';
+    $('sname').focus();return;
+  }
+  const chosen=matches[0];
+  $('sname').value=[chosen.brand,chosen.name].filter(Boolean).join(' — ');
+  applySellerProfileToStudy();studyCalc();lotScenario();compareSupplierOffers();
+  $('scannerStatus').textContent=matches.length+' fiche(s) trouvée(s). Vérifie que le modèle et la variante correspondent bien : ces bases sont collaboratives et peuvent contenir des erreurs.';
+  $('scannerMatches').innerHTML=matches.map((m,i)=>'<div style="display:flex;gap:10px;align-items:center;margin-top:9px">'+(m.image?'<img src="'+escapeHtml(m.image)+'" alt="" style="width:58px;height:58px;object-fit:contain;border-radius:9px;background:white">':'')+'<div><strong>'+escapeHtml(m.name)+'</strong><br><span class="muted">'+escapeHtml(m.brand||'Marque non renseignée')+' · '+escapeHtml(m.source)+'</span>'+(m.quantity?'<br><small>'+escapeHtml(m.quantity)+'</small>':'')+'</div></div>').join('');
+}
+$('startProductScanner').addEventListener('click',startProductScanner);
+$('stopProductScanner').addEventListener('click',stopProductScanner);
+$('lookupProductBarcode').addEventListener('click',lookupProductBarcode);
+$('productBarcode').addEventListener('keydown',event=>{if(event.key==='Enter')lookupProductBarcode();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopProductScanner();});
 function analyzeProductLink(){
   const raw=$('productUrl').value.trim();
   let parsed;

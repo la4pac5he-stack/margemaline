@@ -1,19 +1,34 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 2 décembre 2026
-Version technique du service worker : V54
-Branche de travail : `main`
+Version publiée : **V57**
+Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
+Dépôt : https://github.com/la4pac5he-stack/margemaline
 
-## Objectif
-Application mobile/PWA simple pour étudier des produits à revendre, calculer les marges, comparer des fournisseurs, gérer les articles, le stock et les ventes.
+## Publication vérifiée
+- Commit applicatif : `692c00860d3e3f403f102dd5688793e590bc34ad`.
+- Vérifications automatiques : réussies (workflow GitHub Actions).
+- Déploiement GitHub Pages : réussi pour le même commit.
+- Service worker : `margemaline-v57`.
+- Aucun test réel sur téléphone Android n'a été effectué.
 
-## État publié
-- Version applicative : V54 (service worker V54)
-- Fichiers principaux : `index.html`, `sw.js`, `manifest.webmanifest`, `icon.svg`
-- Dernier contenu vérifié de `index.html` : mise à jour V54 (publication à vérifier)
-- Dernier contenu vérifié de `sw.js` : mise à jour V54 (publication à vérifier)
-- Cache du service worker : `margemaline-v54`
+## État fonctionnel actuel
+- Application mobile/PWA d'étude de rentabilité, gestion des articles, stocks, ventes et fournisseurs.
+- Scanner code-barres et recherche par nom dans quatre catalogues ouverts ; caméra dépendante du navigateur/appareil.
+- Profil vendeur local prérempli dans les études.
+- Les prix fournisseur et prix de marché ne sont pas automatiquement garantis ; ne jamais inventer de prix.
+- Reconnaissance visuelle IA, authentification et synchronisation cloud : non implémentées ; elles nécessitent un backend sécurisé.
+- Les données utilisateur restent stockées localement dans le navigateur. La sauvegarde JSON est nécessaire pour les conserver lors d'un changement d'appareil ou de navigateur.
+
+## Règles impératives pour la suite
+1. Toujours relire les fichiers GitHub et leurs SHA avant modification.
+2. Préserver toutes les données locales et la compatibilité des anciennes sauvegardes.
+3. Ne jamais effacer les clés `mm_products`, `mm_studies`, `mm_supplier_offers` ou `mm_seller_profile`.
+4. Après chaque changement de `index.html`, incrémenter `sw.js` (prochaine version : V58).
+5. Publier sur `main`, puis vérifier le commit, le workflow qualité et le déploiement Pages.
+6. Distinguer tests statiques/CI et tests réels sur Android.
+7. Garder une interface française simple et ne jamais présenter une estimation comme un bénéfice garanti.
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.
@@ -42,7 +57,7 @@ La sauvegarde JSON exporte désormais les trois collections. La restauration acc
 1. Toujours récupérer la version actuelle des fichiers GitHub avant de les modifier.
 2. Préserver toutes les données et la compatibilité des anciennes sauvegardes.
 3. Faire des améliorations petites, simples et utiles ; l'utilisateur préfère une application facile à utiliser.
-4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (prochaine version : `margemaline-v41`).
+4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (actuellement V57 ; prochaine version V58).
 5. Publier sur `main`, puis relire les fichiers depuis GitHub pour vérifier le commit et les points modifiés.
 6. Ne pas prétendre avoir testé l'application sur un vrai téléphone ou dans un navigateur si ce test n'a pas été effectué.
 7. Ne pas présenter les calculs comme des garanties de ventes ou de bénéfices. Les prix de marché ne sont pas encore récupérés automatiquement.
@@ -65,6 +80,7 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Vérifier les flux complets : créer/éditer/vendre/annuler/réapprovisionner un article ; créer/reprendre/dupliquer/supprimer une étude ; enregistrer/supprimer une comparaison fournisseur ; exporter/importer une sauvegarde.
 - Tester les calculs avec cas limites (frais à 100 %, prix nuls, valeurs décimales, anciennes sauvegardes).
 - Étudier une synchronisation cloud sécurisée uniquement si un vrai compte et une infrastructure serveur sont ajoutés ; ne pas prétendre que les données locales sont synchronisées.
+
 
 
 ## V38 — garde-fous sur les frais

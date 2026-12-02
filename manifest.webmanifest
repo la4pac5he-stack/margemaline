@@ -1,7 +1,7 @@
 {
-  "name": "Margemaline",
-  "short_name": "Margemaline",
-  "description": "Calcule tes marges et organise tes ventes gratuitement.",
+  "name": "Assistant intelligent de revente",
+  "short_name": "Revente IA",
+  "description": "Identifie les produits, étudie leur potentiel et calcule ta rentabilité.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

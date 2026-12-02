@@ -564,6 +564,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
           <label><input type="checkbox" data-sales-channel="etsy"> Etsy</label>
           <label><input type="checkbox" data-sales-channel="amazon"> Amazon</label>
         </div>
+        <div id="channelFeeSettings" style="margin-top:12px"></div>
         <label class="field" style="margin-top:10px"><span>Adresse de mon site (facultatif)</span><input id="profileWebsite" type="url" placeholder="https://monsite.fr"></label>
         <small class="notice">Aucun canal non sélectionné ne sera ajouté aux recherches de comparaison.</small>
       </div>
@@ -745,6 +746,11 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <div id="studyDetails" class="muted">Marge nette estimée : 53,9 %</div>
       <p id="studyVerdict"><span class="pill">À étudier</span></p>
       <p id="studyRecommendation" class="notice">Conseil simple : vérifie les ventes réellement conclues avant d'acheter.</p>
+    </div>
+    <div class="card" id="channelProfitCard" style="margin-top:12px">
+      <h3>Comparaison de mes réseaux</h3>
+      <p class="muted">Bénéfice estimé au même prix de vente, avec la commission propre à chaque réseau sélectionné.</p>
+      <div id="channelProfitComparison" class="muted">Configure tes réseaux dans l’onglet Profil.</div>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>⚖️ Comparateur de prix</h3>
@@ -1202,9 +1208,20 @@ function saveSellerProfile(showMessage=true){
   const primaryKey=Object.keys(SALES_CHANNEL_LABELS).find(key=>SALES_CHANNEL_LABELS[key]===primary)||'';
   const platform=primaryKey&&channels.includes(primaryKey)?primary:(channels[0]?SALES_CHANNEL_LABELS[channels[0]]:'Autre');
   $('profilePlatform').value=platform;
-  const profile={platform,channels,fee:Math.min(100,Math.max(0,Number($('profileFee').value)||0)),charges:Math.min(100,Math.max(0,Number($('profileCharges').value)||0)),outbound:Math.max(0,Number($('profileOutbound').value)||0),extra:Math.max(0,Number($('profileExtra').value)||0),website:$('profileWebsite').value.trim()};
+  const legacyFee=Math.min(100,Math.max(0,Number($('profileFee').value)||0));
+  const channelFees={};
+  document.querySelectorAll('[data-channel-fee]').forEach(input=>{channelFees[input.dataset.channelFee]=Math.min(100,Math.max(0,Number(input.value)||0));});
+  if(!Object.keys(channelFees).length)channels.forEach(key=>channelFees[key]=legacyFee);
+  const profile={platform,channels,fee:legacyFee,channelFees,charges:Math.min(100,Math.max(0,Number($('profileCharges').value)||0)),outbound:Math.max(0,Number($('profileOutbound').value)||0),extra:Math.max(0,Number($('profileExtra').value)||0),website:$('profileWebsite').value.trim()};
   try{localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(profile));if(showMessage)$('profileStatus').textContent=channels.length?'Profil enregistré : '+channels.map(key=>SALES_CHANNEL_LABELS[key]).join(', ')+'. Canal principal : '+platform+'.':'Profil enregistré sans canal de vente. Sélectionne tes réseaux pour personnaliser les recherches.';return true;}
   catch(error){if(showMessage)$('profileStatus').textContent='Enregistrement impossible sur cet appareil.';return false;}
+}
+function renderChannelFeeInputs(profile=getSellerProfile()){
+  const host=$('channelFeeSettings');if(!host)return;
+  const channels=selectedSalesChannels();
+  if(!channels.length){host.innerHTML='<small class="muted">Sélectionne un réseau pour définir sa commission.</small>';return;}
+  const fees=profile.channelFees&&typeof profile.channelFees==='object'?profile.channelFees:{};
+  host.innerHTML='<strong>Commission par réseau</strong><div class="grid">'+channels.map(key=>'<label class="field"><span>'+escapeHtml(SALES_CHANNEL_LABELS[key]||key)+' (%)</span><input type="number" min="0" max="100" step=".1" data-channel-fee="'+escapeHtml(key)+'" value="'+Math.min(100,Math.max(0,Number(fees[key]??profile.fee)||0))+'"></label>').join('')+'</div><small class="muted">Chaque réseau possède sa propre commission. Les frais communs restent réglés séparément ci-dessus.</small>';
 }
 function loadSellerProfile(){
   const profile=getSellerProfile();
@@ -1215,6 +1232,7 @@ function loadSellerProfile(){
   for(const [field,key] of [['profileFee','fee'],['profileCharges','charges'],['profileOutbound','outbound'],['profileExtra','extra'],['profileWebsite','website']]){
     if(profile[key]!==undefined)$(field).value=profile[key];
   }
+  renderChannelFeeInputs(profile);
 }
 function refreshPersonalStats(){
   const sales=products.flatMap(item=>(Array.isArray(item.salesHistory)?item.salesHistory:[]).map(sale=>({sale,item})));
@@ -1292,7 +1310,9 @@ async function startProductScanner(){
 function applySellerProfileToStudy(){
   const profile=getSellerProfile();
   const platform=profile.platform||$('profilePlatform').value||'plateforme non définie';
-  const values={sfee:profile.fee??0,scharges:profile.charges??0,soutbound:profile.outbound??0,sextra:profile.extra??0};
+  const primaryKey=Object.keys(SALES_CHANNEL_LABELS).find(key=>SALES_CHANNEL_LABELS[key]===platform)||'';
+  const selectedFee=Number(profile.channelFees?.[primaryKey]??profile.fee??0);
+  const values={sfee:Math.min(100,Math.max(0,selectedFee)),scharges:profile.charges??0,soutbound:profile.outbound??0,sextra:profile.extra??0};
   Object.entries(values).forEach(([id,value])=>$(id).value=value);
   const summary=$('autoProfileSummary');
   if(summary)summary.textContent='✓ Frais repris automatiquement : '+platform+' · commission '+values.sfee+' % · charges '+values.scharges+' % · livraison '+euro(values.soutbound)+' · emballage/autres '+euro(values.sextra)+'. Modifie-les dans ton profil si nécessaire.';
@@ -1454,6 +1474,7 @@ $('profilePlatform').addEventListener('change',()=>{
   if(key){const input=document.querySelector('[data-sales-channel="'+key+'"]');if(input)input.checked=true;}
 });
 document.querySelectorAll('[data-sales-channel]').forEach(input=>input.addEventListener('change',()=>{
+  renderChannelFeeInputs();
   const selected=selectedSalesChannels();
   const primaryKey=Object.keys(SALES_CHANNEL_LABELS).find(key=>SALES_CHANNEL_LABELS[key]===$('profilePlatform').value);
   if(!selected.includes(primaryKey)&&selected.length)$('profilePlatform').value=SALES_CHANNEL_LABELS[selected[0]];
@@ -1566,6 +1587,13 @@ function studyCalc(){
   const profit=sell*rate-totalCost;
   const margin=sell?profit/sell*100:0;
   const roi=totalCost?profit/totalCost*100:0;
+  const profile=getSellerProfile();
+  const channelFees=profile.channelFees&&typeof profile.channelFees==='object'?profile.channelFees:{};
+  const activeChannels=Array.isArray(profile.channels)?profile.channels:[];
+  const comparison=$('channelProfitComparison');
+  if(comparison){
+    comparison.innerHTML=activeChannels.length?'<div class="channel-profit-list">'+activeChannels.map(key=>{const channelFee=Math.min(100,Math.max(0,Number(channelFees[key]??profile.fee??0)));const channelRate=Math.max(0,1-(channelFee+charges)/100);const channelProfit=sell*channelRate-totalCost;return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5ecec"><span>'+escapeHtml(SALES_CHANNEL_LABELS[key]||key)+' <small class="muted">('+channelFee.toFixed(1).replace('.',',')+' %)</small></span><strong>'+euro(channelProfit)+'</strong></div>';}).join('')+'</div>':'Configure tes réseaux dans l’onglet Profil.';
+  }
   $('studyProfit').textContent=euro(profit);
   $('studyDetails').textContent='Marge estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
   $('studyVerdict').innerHTML=profit<=0?'<span class="pill" style="background:#fee4e2;color:#b42318">À éviter</span>':margin<15?'<span class="pill">Marge trop faible</span>':margin<25?'<span class="pill">À vérifier</span>':'<span class="pill">Bon potentiel sur le papier</span>';

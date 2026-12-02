@@ -1192,18 +1192,26 @@ const SELLER_PROFILE_KEY='mm_seller_profile';
 function getSellerProfile(){
   try{return JSON.parse(localStorage.getItem(SELLER_PROFILE_KEY)||'{}')||{};}catch(error){return {};}
 }
+const SALES_CHANNEL_LABELS={leboncoin:'Leboncoin',vinted:'Vinted',ebay:'eBay',website:'Mon site internet',shopify:'Shopify',facebook:'Facebook Marketplace',etsy:'Etsy',amazon:'Amazon'};
+function selectedSalesChannels(){
+  return [...document.querySelectorAll('[data-sales-channel]:checked')].map(input=>input.dataset.salesChannel);
+}
 function saveSellerProfile(showMessage=true){
-  const channels=[...document.querySelectorAll('[data-sales-channel]:checked')].map(input=>input.dataset.salesChannel);
-  const profile={platform:$('profilePlatform').value,channels,fee:Math.min(100,Math.max(0,Number($('profileFee').value)||0)),charges:Math.min(100,Math.max(0,Number($('profileCharges').value)||0)),outbound:Math.max(0,Number($('profileOutbound').value)||0),extra:Math.max(0,Number($('profileExtra').value)||0)};
-  try{localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(profile));if(showMessage)$('profileStatus').textContent='Profil enregistré. Tes prochains calculs reprendront ces frais automatiquement.';return true;}
+  const channels=selectedSalesChannels();
+  const primary=$('profilePlatform').value;
+  const primaryKey=Object.keys(SALES_CHANNEL_LABELS).find(key=>SALES_CHANNEL_LABELS[key]===primary)||'';
+  const platform=primaryKey&&channels.includes(primaryKey)?primary:(channels[0]?SALES_CHANNEL_LABELS[channels[0]]:'Autre');
+  $('profilePlatform').value=platform;
+  const profile={platform,channels,fee:Math.min(100,Math.max(0,Number($('profileFee').value)||0)),charges:Math.min(100,Math.max(0,Number($('profileCharges').value)||0)),outbound:Math.max(0,Number($('profileOutbound').value)||0),extra:Math.max(0,Number($('profileExtra').value)||0)};
+  try{localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(profile));if(showMessage)$('profileStatus').textContent=channels.length?'Profil enregistré : '+channels.map(key=>SALES_CHANNEL_LABELS[key]).join(', ')+'. Canal principal : '+platform+'.':'Profil enregistré sans canal de vente. Sélectionne tes réseaux pour personnaliser les recherches.';return true;}
   catch(error){if(showMessage)$('profileStatus').textContent='Enregistrement impossible sur cet appareil.';return false;}
 }
 function loadSellerProfile(){
   const profile=getSellerProfile();
-  if(profile.platform)$('profilePlatform').value=profile.platform;
-  const legacyChannelMap={Leboncoin:'leboncoin',Vinted:'vinted',eBay:'ebay',Shopify:'shopify'};
+  const legacyChannelMap={Leboncoin:'leboncoin',Vinted:'vinted',eBay:'ebay',Shopify:'shopify','Site internet / Shopify':'shopify'};
   const channels=Array.isArray(profile.channels)?profile.channels:(profile.platform?[legacyChannelMap[profile.platform]].filter(Boolean):[]);
   document.querySelectorAll('[data-sales-channel]').forEach(input=>{input.checked=channels.includes(input.dataset.salesChannel);});
+  if(profile.platform)$('profilePlatform').value=profile.platform;
   for(const [field,key] of [['profileFee','fee'],['profileCharges','charges'],['profileOutbound','outbound'],['profileExtra','extra']]){
     if(profile[key]!==undefined)$(field).value=profile[key];
   }
@@ -1441,6 +1449,16 @@ function analyzeProductLink(){
   $('openProductLink').disabled=false;
 }
 $('analyzeProductLink').addEventListener('click',analyzeProductLink);
+$('profilePlatform').addEventListener('change',()=>{
+  const key=Object.keys(SALES_CHANNEL_LABELS).find(channel=>SALES_CHANNEL_LABELS[channel]===$('profilePlatform').value);
+  if(key){const input=document.querySelector('[data-sales-channel="'+key+'"]');if(input)input.checked=true;}
+});
+document.querySelectorAll('[data-sales-channel]').forEach(input=>input.addEventListener('change',()=>{
+  const selected=selectedSalesChannels();
+  const primaryKey=Object.keys(SALES_CHANNEL_LABELS).find(key=>SALES_CHANNEL_LABELS[key]===$('profilePlatform').value);
+  if(!selected.includes(primaryKey)&&selected.length)$('profilePlatform').value=SALES_CHANNEL_LABELS[selected[0]];
+  if(!selected.length)$('profilePlatform').value='Autre';
+}));
 $('saveSellerProfile').addEventListener('click',()=>{if(saveSellerProfile(true))applySellerProfileToStudy();});
 loadSellerProfile();
 applySellerProfileToStudy();
@@ -1451,10 +1469,12 @@ function openProductSearch(kind){
   const encoded=encodeURIComponent(name);
   let url='';
   if(kind==='france'){
-    const selected=[...document.querySelectorAll('[data-sales-channel]:checked')].map(input=>input.dataset.salesChannel);
+    const selected=selectedSalesChannels();
+    if(!selected.length){alert('Choisis au moins un réseau de vente dans ton profil pour obtenir une recherche adaptée.');return;}
     const domains={leboncoin:'site:leboncoin.fr',vinted:'site:vinted.fr',ebay:'site:ebay.fr',facebook:'site:facebook.com/marketplace',etsy:'site:etsy.com',amazon:'site:amazon.fr',shopify:'site:myshopify.com'};
     const platformSites=selected.filter(key=>domains[key]).map(key=>domains[key]);
-    const query=platformSites.length?platformSites.join(' OR ')+' '+name:'"'+name+'" prix vente France';
+    if(!platformSites.length){alert('Ajoute un canal marketplace compatible avec la recherche web, ou renseigne ton site pour une comparaison dédiée.');return;}
+    const query='('+platformSites.join(' OR ')+') "'+name+'" prix vente France';
     url='https://www.google.com/search?q='+encodeURIComponent(query);
   }
   if(kind==='china')url='https://www.google.com/search?q='+encodeURIComponent('(site:aliexpress.com OR site:1688.com OR site:alibaba.com) '+name+' supplier wholesale');
@@ -1464,8 +1484,13 @@ function openProductSearch(kind){
 }
 $('searchFrance').addEventListener('click',()=>openProductSearch('france'));
 $('searchChina').addEventListener('click',()=>openProductSearch('china'));
-$('searchEbay').addEventListener('click',()=>openProductSearch('ebay'));
-$('searchEbaySold').addEventListener('click',()=>openProductSearch('sold'));
+function ensureChannelSelected(channel){
+  if(selectedSalesChannels().includes(channel))return true;
+  alert('eBay n’est pas sélectionné dans tes réseaux de vente. Ajoute-le dans ton profil pour utiliser cette recherche.');
+  return false;
+}
+$('searchEbay').addEventListener('click',()=>{if(ensureChannelSelected('ebay'))openProductSearch('ebay');});
+$('searchEbaySold').addEventListener('click',()=>{if(ensureChannelSelected('ebay'))openProductSearch('sold');});
 
 function getCurrentSupplierOffers(){
   const sell=Math.max(0,Number($('ssell').value)||0);
@@ -1852,7 +1877,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
  try{sellerProfile=JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{}
  const payload={
   product:{name:productName,barcode,condition:'À confirmer',purchasePrice:Number(el('scost')?.value)||null,resalePrice:Number(el('ssell')?.value)||null},
-  sellerProfile,
+  sellerProfile:{...(sellerProfile||{}),channels:Array.isArray(sellerProfile?.channels)?sellerProfile.channels:[],primaryChannel:sellerProfile?.platform||'Autre'},
   sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
   targetCountries:['France','China','United States','Germany','Spain']
  };

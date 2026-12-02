@@ -285,6 +285,37 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 #research .screen-top .eyebrow{color:#087f75}
 @media(min-width:760px){.dedicated-screen{max-width:680px;margin:0 auto}}
 
+
+/* Parcours de recherche guidé — étape par étape */
+.guided-progress{display:flex;align-items:center;gap:7px;margin:4px 0 20px;overflow:hidden}
+.guided-progress span{display:flex;align-items:center;gap:6px;white-space:nowrap;color:#879497;font-size:11px;font-weight:700}
+.guided-progress b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#edf1f1;color:#778588;font-size:11px}
+.guided-progress span.is-current{color:#087f75}
+.guided-progress span.is-current b,.guided-progress span.is-done b{background:#087f75;color:#fff}
+.guided-progress i{height:1px;flex:1;min-width:9px;background:#dce7e5}
+.search-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border-radius:16px;background:#eef4f3;margin:18px 0 14px}
+.search-mode-switch button{border:0;border-radius:12px;padding:12px 8px;background:transparent;color:#637477;font:700 14px system-ui}
+.search-mode-switch button span{font-size:18px;margin-right:5px}
+.search-mode-switch button.is-active{background:#fff;color:#087f75;box-shadow:0 2px 9px #163c3b12}
+.search-mode-panel{padding:16px;border:1px solid #e3ecea;border-radius:18px;background:#fbfdfd}
+.search-mode-panel .field{margin-top:0}
+.search-mode-panel input{min-height:50px;font-size:16px}
+.field-hint{margin:7px 0 13px;color:#7a898c;font-size:12px}
+.search-primary{width:100%;min-height:50px;display:flex;justify-content:center;align-items:center;gap:10px}
+.scanner-next-step{margin-top:16px;padding:15px;border:1px solid #d8eae6;border-radius:18px;background:#f3faf8;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scanner-next-step>div{display:flex;align-items:center;gap:10px;min-width:0}
+.scanner-next-step small{display:block;color:#718087;font-size:11px;margin-top:3px}
+.step-number{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#087f75;color:white;font-weight:800}
+.scanner-next-step .btn{white-space:nowrap;padding:11px 14px}
+.study-intro{border:0;background:transparent!important;box-shadow:none!important;padding:4px 2px 14px!important}
+.study-intro h2{font-size:26px;letter-spacing:-.7px;margin:0 0 8px}
+.scanner-heading{margin:4px 2px 16px}
+.scanner-heading h2{font-size:27px;line-height:1.12;letter-spacing:-.8px}
+.scanner-heading p{color:#718087;line-height:1.5}
+#scannerStatus{font-size:13px;line-height:1.5}
+#scannerMatches:empty{display:none}
+@media(max-width:420px){.guided-progress{gap:4px}.guided-progress span{font-size:10px;gap:4px}.guided-progress b{width:21px;height:21px}.scanner-next-step{align-items:flex-start;flex-direction:column}.scanner-next-step .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -361,23 +392,33 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 
 <section id="scanner" class="panel hidden scanner-screen"><div class="scanner-heading"><span class="eyebrow">MargeMaline Vision</span><h2>Qu'est-ce qu'on revend aujourd'hui ?</h2><p>Photographie ou scanne un produit pour commencer son analyse.</p></div>
     <div class="card" id="smartScannerCard" style="margin-top:12px;border:1px solid #c9b8f4;background:#f8f6ff">
-      <h3>📷 Scanner intelligent multi-bases</h3>
-      <p class="muted">Scanne le code visible sur le produit. Le scanner interroge plusieurs catalogues ouverts pour retrouver sa fiche. Le code-barres est une aide, pas une obligation pour les prochaines évolutions visuelles.</p>
-      <div class="actions">
-        <button class="btn" id="startProductScanner" type="button">Ouvrir l’appareil photo</button>
-        <button class="btn secondary" id="stopProductScanner" type="button" disabled>Arrêter le scan</button>
+      <div class="guided-progress" aria-label="Étapes de recherche"><span class="is-current"><b>1</b> Trouver</span><i></i><span><b>2</b> Vérifier</span><i></i><span><b>3</b> Analyser</span></div>
+      <h3>Comment veux-tu trouver ton produit ?</h3>
+      <p class="muted">Choisis une méthode. Tu pourras changer à tout moment.</p>
+      <div class="search-mode-switch" role="group" aria-label="Méthode de recherche">
+        <button type="button" class="is-active" data-search-mode="name" aria-pressed="true"><span>⌕</span> Par nom</button>
+        <button type="button" data-search-mode="barcode" aria-pressed="false"><span>▥</span> Code-barres</button>
       </div>
-      <video id="productScannerVideo" class="hidden" playsinline muted style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#111;margin-top:10px"></video>
-      <label class="field"><span>Code-barres / EAN (facultatif)</span><input id="productBarcode" inputmode="numeric" autocomplete="off" placeholder="Ex. 3017624010701"></label>
-      <div class="actions"><button class="btn secondary" id="lookupProductBarcode" type="button">Rechercher ce code</button></div>
-      <div class="scanner-search-divider"><span>OU RETROUVER PAR LE NOM</span></div>
-      <label class="field"><span>Nom, marque ou modèle</span><input id="productNameSearch" type="search" autocomplete="off" placeholder="Ex. AirPods Pro, Lego, crème Nivea…"></label>
-      <div class="actions"><button class="btn secondary" id="searchProductName" type="button">Chercher dans les catalogues</button></div>
+      <div id="nameSearchMode" class="search-mode-panel">
+        <label class="field"><span>Quel produit recherches-tu ?</span><input id="productNameSearch" type="search" autocomplete="off" placeholder="Ex. AirPods Pro, Lego, crème Nivea…"></label>
+        <p class="field-hint">Saisis le nom, la marque ou le modèle exact.</p>
+        <button class="btn search-primary" id="searchProductName" type="button">Rechercher ce produit <span>→</span></button>
+      </div>
+      <div id="barcodeSearchMode" class="search-mode-panel hidden">
+        <p class="muted">Scanne le code-barres avec ton appareil photo ou saisis les chiffres.</p>
+        <div class="actions">
+          <button class="btn" id="startProductScanner" type="button">Ouvrir l’appareil photo</button>
+          <button class="btn secondary" id="stopProductScanner" type="button" disabled>Arrêter le scan</button>
+        </div>
+        <video id="productScannerVideo" class="hidden" playsinline muted style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;background:#111;margin-top:10px"></video>
+        <label class="field"><span>Code-barres / EAN</span><input id="productBarcode" inputmode="numeric" autocomplete="off" placeholder="Ex. 3017624010701"></label>
+        <button class="btn search-primary" id="lookupProductBarcode" type="button">Identifier le produit <span>→</span></button>
+      </div>
       <div id="scannerStatus" class="notice" aria-live="polite">Tu peux scanner un code ou chercher par nom. Les résultats proviennent de catalogues collaboratifs : vérifie toujours le modèle et la variante.</div>
       <div id="scannerMatches" class="notice"></div>
-      <article class="card research-entry"><div><h3>Besoin d'une étude approfondie ?</h3><p class="muted">Lance une analyse IA séparée après avoir identifié ton produit.</p></div><button class="btn" data-go="research" type="button">Ouvrir l'analyse IA →</button></article>
+      <div class="scanner-next-step"><div><span class="step-number">2</span><div><strong>Produit identifié ?</strong><small>Vérifie son nom et prépare sa rentabilité.</small></div></div><button class="btn" data-go="study" type="button">Continuer <span>→</span></button></div>
     </div>
-<article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Colle-le pour lancer une étude sans scanner.</p></div><button class="btn secondary" data-go="study" type="button">Utiliser un lien →</button></article><p class="scanner-footnote">La reconnaissance visuelle par IA et la recherche automatique élargie seront activées avec le service intelligent sécurisé. Pour l'instant, le lecteur de codes et les catalogues compatibles sont disponibles.</p></section>
+<article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Pas besoin de scanner : colle le lien dans l'étape suivante.</p></div><button class="btn secondary" data-go="study" type="button">Continuer avec un lien →</button></article></section>
 <section id="account" class="panel hidden dedicated-screen">
   <div class="screen-top"><button class="back-button" data-go="profile" type="button">‹ Profil</button><span class="eyebrow">ESPACE SÉCURISÉ</span><h2>Ton compte</h2><p>Connecte-toi pour synchroniser tes données entre tes appareils.</p></div>
   <article class="card profile-card" id="cloudAccountCard">
@@ -406,7 +447,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 </article>
 </section>
 <section id="research" class="panel hidden dedicated-screen">
-  <div class="screen-top"><button class="back-button" data-go="scanner" type="button">‹ Recherche produit</button><span class="eyebrow">MARGEMALINE IA</span><h2>Étude approfondie</h2><p>Analyse le potentiel commercial et compare les pistes fournisseurs sur cinq marchés.</p></div>
+  <div class="screen-top"><button class="back-button" data-go="scanner" type="button">‹ Recherche produit</button><span class="eyebrow">MARGEMALINE IA</span><div class="guided-progress" aria-label="Étapes de recherche"><span class="is-done"><b>1</b> Trouver</span><i></i><span class="is-done"><b>2</b> Rentabilité</span><i></i><span class="is-current"><b>3</b> Analyse IA</span></div><h2>Ton analyse intelligente</h2><p>MargeMaline croise ton produit, tes frais vendeur et les pistes de marché.</p></div>
   <article class="card" id="aiResearchCard" style="margin-top:12px">
         <h3>Recherche IA mondiale</h3>
         <p class="muted">L’IA recherche des pistes de fournisseurs sur le Web pour 5 marchés : France, Chine, États-Unis, Allemagne et Espagne. Elle tiendra compte de tes frais vendeur et distinguera les prix vérifiés des estimations.</p>
@@ -479,8 +520,9 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 </section>
 
 <section id="study" class="panel hidden">
-  <article class="card">
-    <h2>🔎 Étudier un produit avant de l'acheter</h2>
+  <article class="card study-intro">
+    <div class="guided-progress" aria-label="Étapes de recherche"><span class="is-done"><b>1</b> Trouver</span><i></i><span class="is-current"><b>2</b> Rentabilité</span><i></i><span><b>3</b> Analyser</span></div>
+    <h2>Vérifions si ce produit est rentable</h2>
     <p class="muted">Commence par le produit. Tes frais vendeur sont repris automatiquement depuis ton profil ; les informations disponibles sur le produit sont récupérées quand un catalogue les connaît.</p>
     <div class="result" id="autoProfileSummary">Chargement de ton profil vendeur…</div>
     <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
@@ -1235,6 +1277,18 @@ $('startProductScanner').addEventListener('click',startProductScanner);
 $('stopProductScanner').addEventListener('click',stopProductScanner);
 $('lookupProductBarcode').addEventListener('click',lookupProductBarcode);
 $('productBarcode').addEventListener('keydown',event=>{if(event.key==='Enter')lookupProductBarcode();});
+document.querySelectorAll('[data-search-mode]').forEach(button=>button.addEventListener('click',()=>{
+  const mode=button.dataset.searchMode;
+  document.querySelectorAll('[data-search-mode]').forEach(item=>{
+    const active=item===button;
+    item.classList.toggle('is-active',active);
+    item.setAttribute('aria-pressed',String(active));
+  });
+  $('nameSearchMode').classList.toggle('hidden',mode!=='name');
+  $('barcodeSearchMode').classList.toggle('hidden',mode!=='barcode');
+  if(mode==='name')$('productNameSearch').focus();
+  else $('productBarcode').focus();
+}));
 $('searchProductName').addEventListener('click',searchProductByName);
 $('productNameSearch').addEventListener('keydown',event=>{if(event.key==='Enter')searchProductByName();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopProductScanner();});

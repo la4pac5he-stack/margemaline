@@ -33,7 +33,7 @@ for (const key of ['mm_products', 'mm_studies', 'mm_supplier_offers']) {
 }
 assert.match(html, /supplierOffers:readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être exportées');
 assert.match(html, /supplierOffers=readList\('mm_supplier_offers'\)/, 'Les comparaisons fournisseurs doivent être restaurées');
-assert.equal((html.match(/const rate=Math\.max\(0,1-\(fee\+charges\)\/100\);/g)||[]).length, 3, 'Les frais cumulés ne doivent jamais produire un taux de reversement négatif');
+assert.equal((html.match(/const rate=Math\.max\(0,1-\(fee\+charges\)\/100\);/g)||[]).length, 4, 'Les frais cumulés ne doivent jamais produire un taux de reversement négatif');
 assert.match(html, /les frais de plateforme et charges absorbent 100 % ou plus/i, 'Un avertissement doit signaler les frais excessifs');
 assert.match(html, /value="market-good"/, 'Un filtre pour les signaux marché encourageants doit exister');
 assert.match(html, /value="market-check"/, 'Un filtre pour les signaux marché à approfondir doit exister');

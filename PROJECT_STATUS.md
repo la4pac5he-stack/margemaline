@@ -328,4 +328,4 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 ## V83 — récupération cloud après corruption locale (2 décembre 2026)
 - Si une donnée locale est illisible, l'application peut maintenant télécharger une copie brute des cinq clés de stockage avant une récupération cloud ; elle n'abandonne plus la récupération uniquement parce que la copie locale est corrompue.
 - L'envoi vers le cloud reste bloqué si les données locales ne sont pas valides. La copie brute est une archive de secours ; elle n'est pas utilisée comme donnée cloud.
-- Cache PWA mis à jour en V82. Test automatique ajouté pour la voie de récupération brute.
+- Cache PWA mis à jour en V82. Les workflows smoke checks et vérifications qualité ont réussi sur le commit b8f936b5e1a8208e9b94b3b2520f4ea1be6bf04b.

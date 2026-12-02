@@ -317,3 +317,9 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Migration appliquée sur Supabase : 20261202212655_harden_workspace_snapshot_search_path. La définition live a été relue et confirme search_path vide.
 - Les droits de user_workspace_backups ont été vérifiés : anon ne peut pas lire ; authenticated peut lire uniquement selon RLS propriétaire et ne peut pas insérer, modifier ni supprimer directement. Les écritures restent réservées au déclencheur.
 - L'audit Supabase ne signale plus d'alerte sur le search_path. L'avertissement restant concerne la protection des mots de passe compromis désactivée dans Auth.
+
+
+## V82 — simplification de l'écran Compte (2 décembre 2026)
+- Lorsque l'utilisateur est connecté, les champs e-mail et mot de passe sont masqués ; l'adresse du compte reste visible dans l'indicateur de session.
+- Le mot de passe est vidé après une connexion ou une inscription réussie afin de ne pas le laisser affiché dans le formulaire.
+- Cache PWA mis à jour en V81. Les tests de non-régression couvrent cette règle d'affichage.

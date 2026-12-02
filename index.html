@@ -884,14 +884,14 @@ function downloadJson(filename,data){
 function exportBackup(){
   downloadJson('margemaline-sauvegarde.json',{
     app:'Margemaline',version:1,createdAt:new Date().toISOString(),
-    products:readList('mm_products'),studies:readList('mm_studies'),supplierOffers:readList('mm_supplier_offers'),sellerProfile:getSellerProfile()
+    products:readList('mm_products'),studies:readList('mm_studies'),supplierOffers:readList('mm_supplier_offers'),sellerProfile:getSellerProfile(),buyingSafety:(()=>{try{const value=JSON.parse(localStorage.getItem('mm_buying_safety')||'[]');return Array.isArray(value)?value:[];}catch{return[];}})()
   });
 }
 async function importBackup(file){
   if(!file)return;
   try{
     const data=JSON.parse(await file.text());
-    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))||(data.sellerProfile!==undefined&&(!data.sellerProfile||typeof data.sellerProfile!=='object'||Array.isArray(data.sellerProfile)))){
+    if(!data||data.app!=='Margemaline'||!Array.isArray(data.products)||!Array.isArray(data.studies)||(data.supplierOffers!==undefined&&!Array.isArray(data.supplierOffers))||(data.buyingSafety!==undefined&&!Array.isArray(data.buyingSafety))||(data.sellerProfile!==undefined&&(!data.sellerProfile||typeof data.sellerProfile!=='object'||Array.isArray(data.sellerProfile)))){
       alert('Fichier invalide : choisis une sauvegarde Margemaline.');
       return;
     }
@@ -900,16 +900,19 @@ async function importBackup(file){
     const previousStudies=localStorage.getItem('mm_studies');
     const previousSupplierOffers=localStorage.getItem('mm_supplier_offers');
     const previousSellerProfile=localStorage.getItem(SELLER_PROFILE_KEY);
+    const previousBuyingSafety=localStorage.getItem('mm_buying_safety');
     try{
       localStorage.setItem('mm_products',JSON.stringify(data.products));
       localStorage.setItem('mm_studies',JSON.stringify(data.studies));
       localStorage.setItem('mm_supplier_offers',JSON.stringify(data.supplierOffers||[]));
       if(data.sellerProfile)localStorage.setItem(SELLER_PROFILE_KEY,JSON.stringify(data.sellerProfile));else localStorage.removeItem(SELLER_PROFILE_KEY);
+      localStorage.setItem('mm_buying_safety',JSON.stringify(data.buyingSafety||[]));
     }catch(error){
       if(previousProducts===null)localStorage.removeItem('mm_products');else localStorage.setItem('mm_products',previousProducts);
       if(previousStudies===null)localStorage.removeItem('mm_studies');else localStorage.setItem('mm_studies',previousStudies);
       if(previousSupplierOffers===null)localStorage.removeItem('mm_supplier_offers');else localStorage.setItem('mm_supplier_offers',previousSupplierOffers);
       if(previousSellerProfile===null)localStorage.removeItem(SELLER_PROFILE_KEY);else localStorage.setItem(SELLER_PROFILE_KEY,previousSellerProfile);
+      if(previousBuyingSafety===null)localStorage.removeItem('mm_buying_safety');else localStorage.setItem('mm_buying_safety',previousBuyingSafety);
       throw error;
     }
     products=readList('mm_products');studies=readList('mm_studies');supplierOffers=readList('mm_supplier_offers');
@@ -1811,7 +1814,7 @@ const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publisha
 const el=id=>document.getElementById(id);
 const status=message=>{if(el('cloudStatus'))el('cloudStatus').textContent=message;};
 const readArray=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[];}catch{return[];}};
-const localData=()=>({products:readArray('mm_products'),studies:readArray('mm_studies'),supplierOffers:readArray('mm_supplier_offers'),sellerProfile:(()=>{try{return JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{return null;}})(),schemaVersion:1});
+const localData=()=>({products:readArray('mm_products'),studies:readArray('mm_studies'),supplierOffers:readArray('mm_supplier_offers'),sellerProfile:(()=>{try{return JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{return null;}})(),buyingSafety:readArray('mm_buying_safety'),schemaVersion:1});
 const hasLocal=()=>{const d=localData();return d.products.length+d.studies.length+d.supplierOffers.length>0||!!d.sellerProfile;};
 const showSession=async session=>{
  const signed=!!session?.user;
@@ -1968,7 +1971,7 @@ el('cloudDownload').addEventListener('click',async()=>{
  if(!confirm('Remplacer les données de cet appareil par la sauvegarde cloud du '+new Date(data.updated_at).toLocaleString('fr-FR')+' ? Une sauvegarde JSON de tes données locales va être téléchargée avant le remplacement.'))return;
  try{exportBackup();}catch(e){status('Sauvegarde locale impossible : aucune donnée n’a été remplacée.');return;}
  const d=data.data||{};
- const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers};
+ const keys={'mm_products':d.products,'mm_studies':d.studies,'mm_supplier_offers':d.supplierOffers,'mm_buying_safety':d.buyingSafety===undefined?[]:d.buyingSafety};
  const previous={};
  for(const [key,value] of Object.entries(keys)){
   if(!Array.isArray(value)){status('Sauvegarde cloud invalide : aucune donnée locale n’a été remplacée.');return;}

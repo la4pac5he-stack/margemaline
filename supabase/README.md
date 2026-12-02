@@ -31,7 +31,7 @@ Les écrans d'inscription, de connexion, de réinitialisation de mot de passe, d
 - Ne jamais écraser silencieusement les données locales par une copie cloud plus ancienne ou plus complète.
 - Le navigateur n'utilise qu'une clé publishable ; une clé secret/service-role contourne RLS et reste côté serveur uniquement.
 - L'envoi cloud est bloqué si les données locales sont illisibles ou contiennent moins d'éléments que la copie cloud dans une collection suivie.
-- Avant une récupération cloud, une sauvegarde JSON locale est téléchargée ; la restauration vérifie les écritures et tente un retour arrière en cas d'échec.
+- Avant une récupération cloud, une sauvegarde JSON locale est téléchargée ; si le stockage local est illisible, une copie brute des clés est téléchargée à la place. La restauration vérifie les écritures et tente un retour arrière en cas d'échec.
 - Les sauvegardes locales JSON restent disponibles même sans connexion.
 
 ## Reconnaissance photo par IA

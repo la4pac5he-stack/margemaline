@@ -944,7 +944,7 @@ function selectScannerMatch(index){
   $('sname').focus();
 }
 async function lookupProductBarcode(){
-  const code=$('productBarcode').value.replace(/\\D/g,'');
+  const code=$('productBarcode').value.replace(/\D/g,'');
   if(!/^\\d{8,14}$/.test(code)){
     $('scannerStatus').textContent='Entre un code produit valide de 8 à 14 chiffres.';
     $('productBarcode').focus();return;
@@ -989,7 +989,7 @@ async function searchProductByName(){
   }));
   const unique=new Map();
   results.flat().forEach(m=>{
-    const key=(m.brand+' '+m.name).toLocaleLowerCase().replace(/\\s+/g,' ').trim();
+    const key=(m.brand+' '+m.name).toLocaleLowerCase().replace(/\s+/g,' ').trim();
     if(key&&!unique.has(key))unique.set(key,m);
   });
   const matches=[...unique.values()].slice(0,20);

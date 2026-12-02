@@ -121,3 +121,17 @@ assert.match(html, /if\(tab==='study'\)applySellerProfileToStudy\(\)/, 'Les frai
 assert.match(html, /Réglages vendeur \(à configurer une seule fois\)/, 'Les réglages vendeur doivent être repliés après configuration');
 assert.match(html, /Frais plateforme \(%\) · profil/, 'La commission de la plateforme doit être liée au profil');
 assert.match(html, /Les informations catalogue sont importées/, 'Les informations catalogue doivent être distinguées des prix à confirmer');
+
+const cloudMigration = readFileSync(new URL('../supabase/migrations/202612020001_user_workspaces.sql', import.meta.url), 'utf8');
+const backendGuide = readFileSync(new URL('../supabase/README.md', import.meta.url), 'utf8');
+assert.match(cloudMigration, /create table if not exists public\.user_workspaces/i, 'La base cloud doit prévoir un espace par compte');
+assert.match(cloudMigration, /references auth\.users \(id\) on delete cascade/i, 'L’espace cloud doit être lié au compte Auth');
+assert.match(cloudMigration, /enable row level security/i, 'La table cloud doit activer RLS');
+assert.match(cloudMigration, /revoke all on table public\.user_workspaces from anon, authenticated/i, 'Les permissions larges doivent être révoquées avant les grants ciblés');
+assert.match(cloudMigration, /grant select, insert, update, delete on table public\.user_workspaces to authenticated/i, 'Seuls les utilisateurs authentifiés reçoivent les opérations de l’espace');
+assert.equal((cloudMigration.match(/auth\.uid\(\)/g) || []).length, 4, 'Chaque opération doit vérifier le propriétaire connecté');
+assert.match(cloudMigration, /jsonb_typeof\(data -> 'products'\) = 'array'/, 'La migration doit valider la collection articles');
+assert.match(cloudMigration, /jsonb_typeof\(data -> 'studies'\) = 'array'/, 'La migration doit valider les études');
+assert.match(cloudMigration, /jsonb_typeof\(data -> 'supplierOffers'\) = 'array'/, 'La migration doit valider les comparaisons fournisseurs');
+assert.match(backendGuide, /Ne jamais écraser silencieusement les données locales/i, 'Le guide doit imposer une synchronisation sans perte');
+assert.match(backendGuide, /clé secret\/service-role.*côté serveur/i, 'Le guide doit interdire toute clé privilégiée côté navigateur');

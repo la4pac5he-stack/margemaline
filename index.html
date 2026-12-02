@@ -1378,6 +1378,7 @@ const showSession=async session=>{
  const signed=!!session?.user;
  el('cloudSignup').classList.toggle('hidden',signed);
  el('cloudLogin').classList.toggle('hidden',signed);
+ el('cloudReset').classList.toggle('hidden',signed);
  el('cloudLogout').classList.toggle('hidden',!signed);
  el('cloudSyncActions').classList.toggle('hidden',!signed);
  el('cloudUserLabel').textContent=signed?'Connecté : '+session.user.email:'';
@@ -1465,6 +1466,7 @@ el('cloudDownload').addEventListener('click',async()=>{
 });
 const {data:{session}}=await cloud.auth.getSession();
 await showSession(session);
+if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery')el('cloudRecovery').classList.remove('hidden');
 cloud.auth.onAuthStateChange((event,next)=>{
  setTimeout(()=>{
   if(event==='PASSWORD_RECOVERY')el('cloudRecovery').classList.remove('hidden');

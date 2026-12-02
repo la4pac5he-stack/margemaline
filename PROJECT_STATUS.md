@@ -298,3 +298,14 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Cache PWA incrémenté de V78 à V79 pour forcer la mise à jour des installations.
 - Test statique ajouté pour empêcher le retour de la désynchronisation entre panneau affiché et onglet actif.
 - Le statut historique de ce fichier mentionne encore V57 dans ses premières lignes ; le code applicatif lu sur `main` était en V78 avant cette correction. Les informations de déploiement doivent être confirmées après le workflow.
+
+
+## V80 — protection des sauvegardes locales et cloud (2 décembre 2026)
+- Les sauvegardes locales refusent désormais de transformer silencieusement une donnée JSON illisible ou au mauvais format en liste vide.
+- Une restauration locale ou cloud passe par un mécanisme commun : validation, écriture des cinq espaces de données, relecture de chaque clé et tentative de retour arrière en cas d'erreur. Si le retour arrière lui-même échoue, l'application l'indique explicitement et demande de conserver le fichier de secours.
+- La récupération cloud actualise les écrans après restauration sans imposer de rechargement manuel.
+- L'envoi vers le cloud est bloqué si une collection locale contient moins d'éléments que la copie cloud ou si le profil vendeur cloud est absent localement ; l'utilisateur doit d'abord récupérer la copie cloud.
+- La lecture locale invalide bloque également l'envoi cloud : aucune liste vide de substitution ne peut écraser une sauvegarde valide.
+- La migration 20261202204546_workspace_backup_history.sql, déjà appliquée sur le projet Supabase actif, est maintenant suivie dans Git. Le déclencheur conserve les 20 dernières versions avant UPDATE/DELETE ; RLS limite la lecture à l'utilisateur propriétaire.
+- Vérification directe du projet Supabase : statut ACTIVE_HEALTHY, région eu-west-3, table user_workspace_backups présente et RLS activée. L'historique était vide lors du contrôle (aucun remplacement cloud antérieur à cet instant).
+- Cache PWA mis à jour en V80. Les tests GitHub Actions doivent confirmer cette version avant de considérer la correction comme validée ; le test Android réel reste à effectuer.

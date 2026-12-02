@@ -272,3 +272,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les prix fournisseur, prix de marché et commissions réelles par transaction ne sont pas fournis de façon fiable par les catalogues produits ouverts ni par les liens de marketplaces bloqués contre l'extraction. Ils restent à confirmer ; aucun tarif n'est inventé.
 - Une IA générative réelle nécessitera un service sécurisé et une clé côté serveur ; aucune clé secrète n'est exposée dans l'application web.
 - Cache PWA : margemaline-v57.
+
+
+## Préparation du backend cloud — 2 décembre 2026
+- Choix technique préparé : Supabase Auth + PostgreSQL avec Row Level Security.
+- Ajout de `supabase/migrations/202612020001_user_workspaces.sql` : espace JSON versionné par compte, référence à `auth.users`, RLS activée, droits anon révoqués, opérations réservées au rôle authenticated et politiques vérifiant `auth.uid()`.
+- Ajout de `supabase/README.md` : étapes de création/configuration du projet, règles de protection des clés et précautions contre l'écrasement des données locales.
+- Tests statiques ajoutés pour vérifier les éléments de sécurité de la migration.
+- La migration est préparée dans GitHub mais **n'a pas été exécutée** : aucun projet Supabase ni identifiant de projet n'est connecté. L'inscription, la connexion, la synchronisation et l'analyse photo IA ne sont donc pas encore actives.
+- Aucune donnée locale de l'application n'a été modifiée. La version applicative reste V57 ; aucun changement de `index.html` ni de cache PWA.
+- Sources techniques officielles : https://supabase.com/docs/guides/auth et https://supabase.com/docs/guides/database/postgres/row-level-security

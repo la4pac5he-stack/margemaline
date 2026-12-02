@@ -55,7 +55,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v67/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v68/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -169,3 +169,9 @@ assert.match(html, /id="scannerMatches"/, 'Les résultats du scanner doivent res
 assert.match(html, /Continuer vers|Continuer <span>→<\/span>/, 'Le parcours doit proposer de passer à l’étude de rentabilité');
 assert.match(html, /Vérifions si ce produit est rentable/, 'L’étude doit être présentée comme la deuxième étape');
 assert.match(html, /Ton analyse intelligente/, 'L’analyse IA doit être présentée comme la troisième étape');
+
+assert.match(html, /id="aiResultSummary"/, 'Le rapport doit afficher un résumé financier');
+assert.match(html, /id="aiResultProfit"/, 'Le bénéfice doit être visible dans le résumé IA');
+assert.match(html, /id="aiResultMargin"/, 'La marge doit être visible dans le résumé IA');
+assert.match(html, /id="aiResearchSourceLinks"/, 'Les sources web doivent être affichées séparément');
+assert.match(html, /purchasePrice:Number\(el\('scost'\)\?\.value\)\|\|null/, 'Le prix d’achat de l’étude doit être transmis au service IA');

@@ -539,7 +539,38 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
         </section>
       </article>
 </section>
-<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div><article class="card profile-card"><h3>Réglages vendeur</h3><p class="muted">Plateforme, commissions, charges et frais de livraison.</p><button class="btn" data-go="study" type="button">Gérer mon profil vendeur →</button></article><article class="card profile-card account-entry"><div class="account-entry-icon">↗</div><div><h3>Compte et synchronisation</h3><p class="muted">Connexion, sauvegarde cloud et récupération de tes données.</p><button class="btn secondary" data-go="account" type="button">Ouvrir mon espace compte →</button></div></article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
+<section id="profile" class="panel hidden"><div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">ESPACE PERSONNEL</span><h2>Mon profil vendeur</h2><p>Retrouve tes réglages et tes outils.</p></div></div>    <details class="card" style="margin-top:12px">
+      <summary style="font-weight:800;cursor:pointer">👤 Configurer mon profil vendeur</summary>
+      <div style="padding-top:10px">
+      <h3>Mes paramètres de vente</h3>
+      <p class="muted">Ces réglages seront appliqués automatiquement à tes prochaines études.</p>
+      <div class="grid">
+        <label class="field"><span>Canal principal de vente</span><select id="profilePlatform"><option value="Leboncoin">Leboncoin</option><option value="Vinted">Vinted</option><option value="eBay">eBay</option><option value="Shopify">Site internet / Shopify</option><option value="Autre">Autre</option></select></label>
+        <label class="field"><span>Commission / frais (%)</span><input id="profileFee" type="number" min="0" max="100" step=".1" value="0"></label>
+        <label class="field"><span>Charges (%)</span><input id="profileCharges" type="number" min="0" max="100" step=".1" value="0"></label>
+        <label class="field"><span>Livraison payée par moi (€)</span><input id="profileOutbound" type="number" min="0" step=".01" value="0"></label>
+        <label class="field"><span>Emballage / autres frais (€)</span><input id="profileExtra" type="number" min="0" step=".01" value="0"></label>
+      </div>
+      <div class="channel-profile" style="margin:12px 0;padding:14px;border:1px solid #dce7e8;border-radius:12px;background:#f7faf9">
+        <strong>Mes réseaux de distribution</strong>
+        <p class="muted" style="font-size:12px;margin:5px 0 10px">Coche uniquement les canaux sur lesquels tu vends. Les recherches et suggestions seront adaptées à ces choix.</p>
+        <div class="channel-options">
+          <label><input type="checkbox" data-sales-channel="leboncoin"> Le Bon Coin</label>
+          <label><input type="checkbox" data-sales-channel="vinted"> Vinted</label>
+          <label><input type="checkbox" data-sales-channel="website"> Mon site internet</label>
+          <label><input type="checkbox" data-sales-channel="ebay"> eBay</label>
+          <label><input type="checkbox" data-sales-channel="shopify"> Shopify</label>
+          <label><input type="checkbox" data-sales-channel="facebook"> Facebook Marketplace</label>
+          <label><input type="checkbox" data-sales-channel="etsy"> Etsy</label>
+          <label><input type="checkbox" data-sales-channel="amazon"> Amazon</label>
+        </div>
+        <label class="field" style="margin-top:10px"><span>Adresse de mon site (facultatif)</span><input id="profileWebsite" type="url" placeholder="https://monsite.fr"></label>
+        <small class="notice">Aucun canal non sélectionné ne sera ajouté aux recherches de comparaison.</small>
+      </div>
+      <div class="actions"><button class="btn secondary" id="saveSellerProfile">Enregistrer mon profil</button></div>
+      <p id="profileStatus" class="notice">Ces réglages restent sur ton téléphone et sont repris automatiquement dans chaque nouvelle étude.</p>
+      </div>
+    </details><article class="card profile-card account-entry"><div class="account-entry-icon">↗</div><div><h3>Compte et synchronisation</h3><p class="muted">Connexion, sauvegarde cloud et récupération de tes données.</p><button class="btn secondary" data-go="account" type="button">Ouvrir mon espace compte →</button></div></article><article class="card profile-card"><h3>Mes données</h3><p class="muted">Sauvegarde ou restaure tes articles, ventes et études sur cet appareil.</p><div class="actions"><button class="btn secondary" id="backupExport">Sauvegarder mes données</button><button class="btn secondary" id="backupImportButton">Restaurer une sauvegarde</button><input id="backupImportFile" type="file" accept="application/json,.json" hidden></div></article><article class="card profile-card"><h3>Autres outils</h3><div class="profile-links"><button data-go="calc">Calculateur de marge</button><button data-go="ads">Créer une annonce</button><button data-go="radar">Radar du marché</button></div></article><p class="notice">Tes données restent aussi enregistrées sur cet appareil. La sauvegarde cloud est déclenchée manuellement : aucun remplacement silencieux n'est effectué.</p></section>
 <section id="plans" class="panel hidden">
   <div class="profile-top"><div class="profile-avatar">✦</div><div><span class="eyebrow">MargeMaline IA</span><h2>Choisis ton offre</h2><p>Commence gratuitement et débloque plus d'intelligence quand ton activité grandit.</p></div></div>
   <article class="card profile-card"><h3>Le bon outil pour chaque étape</h3><p class="muted">Le Freemium permet de démarrer sans payer. Premium met l'intelligence artificielle au centre : analyse détaillée, recherche de fournisseurs et comparaison internationale.</p><div class="result"><strong>Ton accès actuel : Freemium</strong><p class="notice">Aucun abonnement ni paiement n'est activé sur ce compte pour le moment.</p></div></article>
@@ -606,8 +637,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
   <article class="card study-intro">
     <div class="guided-progress" aria-label="Étapes de recherche"><span class="is-done"><b>1</b> Trouver</span><i></i><span class="is-current"><b>2</b> Rentabilité</span><i></i><span><b>3</b> Analyser</span></div>
     <h2>Vérifions si ce produit est rentable</h2>
-    <p class="muted">Commence par le produit. Tes frais vendeur sont repris automatiquement depuis ton profil ; les informations disponibles sur le produit sont récupérées quand un catalogue les connaît.</p>
-    <div class="result" id="autoProfileSummary">Chargement de ton profil vendeur…</div>
+    <p class="muted">Ajoute un produit et renseigne ses prix. Tes paramètres vendeur sont appliqués automatiquement.</p>
     <div class="card" style="margin-top:12px;border:1px solid #d8cafa;background:#faf8ff">
       <h3>⚡ Analyse express par lien</h3>
       <p class="muted">Colle le lien du produit. L’analyse reconnaît la plateforme et prépare l'étude avec tes réglages et tes statistiques de ventes.</p>
@@ -616,47 +646,16 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <p id="linkAnalysisStatus" class="notice">Le lien aide à reconnaître le produit et la plateforme. Les marketplaces bloquent souvent la lecture automatique de leurs pages : le prix d'achat sera confirmé si le lien ne le révèle pas.</p>
       <div id="personalStats" class="notice"></div>
     </div>
-    <details class="card" style="margin-top:12px">
-      <summary style="font-weight:800;cursor:pointer">👤 Réglages vendeur (à configurer une seule fois)</summary>
-      <div style="padding-top:10px">
-      <h3>Mon profil vendeur</h3>
-      <p class="muted">Configure tes frais une seule fois. Ils seront réutilisés automatiquement dans tes prochaines études.</p>
-      <div class="grid">
-        <label class="field"><span>Canal principal de vente</span><select id="profilePlatform"><option value="Leboncoin">Leboncoin</option><option value="Vinted">Vinted</option><option value="eBay">eBay</option><option value="Shopify">Site internet / Shopify</option><option value="Autre">Autre</option></select></label>
-        <label class="field"><span>Commission / frais (%)</span><input id="profileFee" type="number" min="0" max="100" step=".1" value="0"></label>
-        <label class="field"><span>Charges (%)</span><input id="profileCharges" type="number" min="0" max="100" step=".1" value="0"></label>
-        <label class="field"><span>Livraison payée par moi (€)</span><input id="profileOutbound" type="number" min="0" step=".01" value="0"></label>
-        <label class="field"><span>Emballage / autres frais (€)</span><input id="profileExtra" type="number" min="0" step=".01" value="0"></label>
-      </div>
-      <div class="channel-profile" style="margin:12px 0;padding:14px;border:1px solid #dce7e8;border-radius:12px;background:#f7faf9">
-        <strong>Mes réseaux de distribution</strong>
-        <p class="muted" style="font-size:12px;margin:5px 0 10px">Coche uniquement les canaux sur lesquels tu vends. Les recherches et suggestions seront adaptées à ces choix.</p>
-        <div class="channel-options">
-          <label><input type="checkbox" data-sales-channel="leboncoin"> Le Bon Coin</label>
-          <label><input type="checkbox" data-sales-channel="vinted"> Vinted</label>
-          <label><input type="checkbox" data-sales-channel="website"> Mon site internet</label>
-          <label><input type="checkbox" data-sales-channel="ebay"> eBay</label>
-          <label><input type="checkbox" data-sales-channel="shopify"> Shopify</label>
-          <label><input type="checkbox" data-sales-channel="facebook"> Facebook Marketplace</label>
-          <label><input type="checkbox" data-sales-channel="etsy"> Etsy</label>
-          <label><input type="checkbox" data-sales-channel="amazon"> Amazon</label>
-        </div>
-        <label class="field" style="margin-top:10px"><span>Adresse de mon site (facultatif)</span><input id="profileWebsite" type="url" placeholder="https://monsite.fr"></label>
-        <small class="notice">Aucun canal non sélectionné ne sera ajouté aux recherches de comparaison.</small>
-      </div>
-      <div class="actions"><button class="btn secondary" id="saveSellerProfile">Enregistrer mon profil</button></div>
-      <p id="profileStatus" class="notice">Ces réglages restent sur ton téléphone et sont repris automatiquement dans chaque nouvelle étude.</p>
-      </div>
-    </details>
+
     <label class="field"><span>Nom du produit</span><input id="sname" placeholder="Ex. Organisateur de cuisine"></label>
     <div class="grid">
       <label class="field"><span>Prix d'achat fournisseur (€)</span><input id="scost" type="number" min="0" step=".01" placeholder="À récupérer du lien ou de l’offre"></label>
       <label class="field"><span>Livraison fournisseur (€)</span><input id="sinbound" type="number" min="0" step=".01" placeholder="Selon le fournisseur"></label>
       <label class="field"><span>Prix de vente envisagé (€)</span><input id="ssell" type="number" min="0" step=".01" placeholder="Prix observé ou estimé"></label>
-      <label class="field"><span>Frais plateforme (%) · profil automatique</span><input id="sfee" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
-      <label class="field"><span>Livraison payée par toi (€) · profil</span><input id="soutbound" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
-      <label class="field"><span>Emballage et autres frais (€) · profil</span><input id="sextra" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
-      <label class="field"><span>Charges sur le prix de vente (%) · profil</span><input id="scharges" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
+      <label class="field" style="display:none"><span>Frais du profil</span><input id="sfee" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
+      <label class="field" style="display:none"><span>Frais du profil</span><input id="soutbound" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
+      <label class="field" style="display:none"><span>Frais du profil</span><input id="sextra" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
+      <label class="field" style="display:none"><span>Frais du profil</span><input id="scharges" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
       <label class="field"><span>Prix concurrent observé (€)</span><input id="scompetitor" type="number" min="0" step=".01" placeholder="Facultatif"></label>
     </div>
     <section class="price-guardrail" id="priceGuardrail" aria-live="polite">

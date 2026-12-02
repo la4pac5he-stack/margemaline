@@ -36,7 +36,8 @@ assert.match(html, /buyingSafety:\(\(\)=>\{try\{const value=JSON\.parse\(localSt
 assert.match(html, /data\.buyingSafety\|\|\[\]/, 'Les vérifications avant achat doivent être restaurées depuis un fichier');
 assert.match(html, /buyingSafety:readArray\('mm_buying_safety'\)/, 'Les vérifications avant achat doivent être synchronisées vers le cloud');
 assert.match(html, /const validCloudBackup=data=>/, 'La restauration cloud doit valider intégralement le format avant toute modification');
-assert.match(html, /if\(existing&&cloudTotal>0&&localTotal===0\)/, 'Une sauvegarde locale vide ne doit jamais écraser un cloud non vide');
+assert.match(html, /const cloudHasData=cloudTotal>0\|\|hasProfile\(existing\?\.data\)\|\|hasSafety\(existing\?\.data\)/, 'Les produits, études, offres, profil et contrôles cloud doivent tous être protégés contre un appareil vide');
+assert.match(html, /if\(existing&&cloudHasData&&!localHasData\)/, 'Une sauvegarde locale vide ne doit jamais écraser un cloud non vide');
 assert.match(html, /if\(readError\)\{status\('Envoi bloqué/, 'Un échec de lecture du cloud doit bloquer tout écrasement');
 assert.match(html, /const lowerCategories=\['products','studies','supplierOffers'\]/, 'Une baisse du nombre d’éléments doit déclencher un avertissement avant synchronisation');
 assert.match(html, /try\{exportBackup\(\);\}catch\(e\)\{status\('Sauvegarde locale impossible : envoi annulé/, 'Une copie locale doit être déclenchée avant un écrasement cloud');

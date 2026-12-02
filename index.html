@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Margemaline">
-<meta name="description" content="Margemaline — calcule tes marges et organise tes ventes gratuitement.">
+<meta name="description" content="Identifie les produits, étudie leur potentiel et calcule ta rentabilité.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>Margemaline — Ta marge, tes ventes</title>
+<title>Assistant intelligent de revente</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#697386;--line:#e7eaf1;--violet:#6941c6;--mint:#d9f7e9}
 *{box-sizing:border-box}
@@ -128,15 +128,30 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 .profile-links{display:grid;gap:8px}
 .profile-links button{border:0;border-radius:13px;padding:13px;text-align:left;background:#f4f1fb;color:#39236c;font:inherit;font-weight:700}
 @media(min-width:760px){.modern-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}.home-scan-cta{max-width:640px}}
+/* Identité visuelle premium — nom de marque volontairement en attente */
+header.brand-header{background:linear-gradient(125deg,#101322 0%,#19172f 58%,#34215f 100%);color:#fff;padding:19px 20px 21px;border-radius:0 0 25px 25px;position:relative;overflow:hidden}
+header.brand-header:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff12;border-radius:50%;right:-75px;top:-112px;box-shadow:0 0 0 22px #ffffff06,0 0 0 45px #ffffff04;pointer-events:none}
+.brand-header-inner{max-width:900px;margin:auto;display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.brand-symbol{width:45px;height:45px;flex:0 0 45px;border-radius:16px;background:linear-gradient(145deg,#b99aff,#7148d1);position:relative;display:grid;place-items:center;box-shadow:0 7px 18px #8e68e744}
+.brand-symbol span{width:17px;height:17px;border:3px solid white;border-radius:50%;position:relative}
+.brand-symbol span:after{content:"";position:absolute;width:9px;height:3px;background:#fff;right:-7px;bottom:-4px;transform:rotate(48deg);border-radius:3px}
+.brand-symbol i{position:absolute;width:5px;height:5px;border-radius:50%;background:#e8dcff;right:7px;top:7px}
+.brand-copy{flex:1;min-width:0}
+.brand-overline{font-size:11px;letter-spacing:1.55px;font-weight:850;color:#e0d4ff}
+.brand-copy p{font-size:13px;letter-spacing:.1px;color:#c7c1d9;margin:5px 0 0}
+.header-profile{width:39px;height:39px;border:1px solid #ffffff26;border-radius:14px;background:#ffffff10;color:#fff;font-size:19px}
 </style>
 </head>
 <body>
-<header>
-  <div class="top">
-    <h1>✦ margem<span style="color:#c4a7ff">maline</span></h1>
-    <span class="pill">100 % gratuit</span>
+<header class="brand-header">
+  <div class="brand-header-inner">
+    <div class="brand-symbol" aria-hidden="true"><span></span><i></i></div>
+    <div class="brand-copy">
+      <div class="brand-overline">L’INTELLIGENCE DE LA REVENTE</div>
+      <p>Trouve. Vérifie. Revends.</p>
+    </div>
+    <button class="header-profile" data-go="profile" aria-label="Mon profil" type="button">◉</button>
   </div>
-  <p>Comprends tes marges. Organise tes ventes. Fais grandir ton activité.</p>
 </header>
 
 <main class="wrap">

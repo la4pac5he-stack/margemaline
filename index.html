@@ -364,6 +364,23 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .price-guardrail>small{display:block;margin-top:12px;color:#c9e2dd;font-size:10px;line-height:1.5}
 @media(max-width:360px){.guardrail-value strong{font-size:17px}.price-guardrail{padding:15px}}
 
+
+.buying-safety{margin:16px 0;padding:18px;border:1px solid #dce9e6;border-radius:22px;background:#f7fbfa;color:#20373d}
+.safety-kicker{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#087f75}
+.buying-safety h3{font-size:20px;letter-spacing:-.4px;margin:9px 0 6px}
+.buying-safety>p{font-size:12px;line-height:1.55;color:#66797d;margin:0 0 13px}
+.safety-checks{display:grid;gap:8px}
+.safety-checks label{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e3ecea;border-radius:14px;background:#fff;cursor:pointer}
+.safety-checks input{width:19px;height:19px;flex:0 0 19px;margin:1px 0 0;accent-color:#087f75}
+.safety-checks strong,.safety-checks small{display:block}
+.safety-checks strong{font-size:13px;color:#20373d}
+.safety-checks small{font-size:11px;line-height:1.4;color:#78898c;margin-top:3px}
+.safety-score{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:13px;border-radius:14px;background:#e8f1ef}
+.safety-score strong{font-size:15px;color:#155a53}
+.safety-score span{font-size:11px;color:#526b6b;line-height:1.45}
+.safety-score.is-ready{background:#e2f5eb}.safety-score.is-ready strong{color:#17643c}
+.safety-disclaimer{display:block;margin-top:11px;color:#7a898c;font-size:10px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -632,6 +649,20 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
         <div class="guardrail-empty">Renseigne ton prix de vente et tes frais pour obtenir ton prix maximum d'achat.</div>
       </div>
       <small>Estimation basée sur les frais saisis. Les taxes, retours, douanes et coûts non renseignés ne sont pas inclus.</small>
+    </section>
+    <section class="buying-safety" id="buyingSafety">
+      <div class="safety-kicker">🛡️ LE DERNIER CONTRÔLE AVANT PAIEMENT</div>
+      <h3>As-tu vérifié ces 5 points ?</h3>
+      <p>Un produit rentable sur le papier peut devenir une mauvaise affaire si le fournisseur ou les frais cachés posent problème. Coche uniquement ce que tu as réellement vérifié.</p>
+      <div class="safety-checks">
+        <label><input type="checkbox" data-safety-check="seller"> <span><strong>Identité du vendeur</strong><small>Entreprise, adresse et historique contrôlés</small></span></label>
+        <label><input type="checkbox" data-safety-check="sample"> <span><strong>Qualité du produit</strong><small>Échantillon, photos réelles ou contrôle qualité</small></span></label>
+        <label><input type="checkbox" data-safety-check="landed"> <span><strong>Coût total rendu</strong><small>Transport, douane, TVA et conversion inclus</small></span></label>
+        <label><input type="checkbox" data-safety-check="payment"> <span><strong>Paiement protégé</strong><small>Protection acheteur et conditions de paiement lues</small></span></label>
+        <label><input type="checkbox" data-safety-check="returns"> <span><strong>Retours et défauts</strong><small>Délais, remboursements et produits défectueux clarifiés</small></span></label>
+      </div>
+      <div class="safety-score" id="safetyScore" aria-live="polite"><strong>0 / 5 vérifications</strong><span>Il reste des points à contrôler avant de payer.</span></div>
+      <small class="safety-disclaimer">Ce contrôle repose sur tes déclarations. MargeMaline ne certifie pas l'identité du fournisseur et ne garantit pas une transaction.</small>
     </section>
     <div class="card" style="margin-top:12px">
       <h3>🌏 Recherche intelligente multi-marchés</h3>
@@ -1880,6 +1911,27 @@ cloud.auth.onAuthStateChange((event,next)=>{
 });
 </script>
 <script src="i18n.js" defer>
+
+/* Liste de vérification avant paiement : aucun contrôle fournisseur automatique n'est prétendu */
+(()=>{
+ const checks=[...document.querySelectorAll('[data-safety-check]')];
+ const score=document.getElementById('safetyScore');
+ if(!score)return;
+ const update=()=>{
+  const count=checks.filter(c=>c.checked).length;
+  const missing=checks.filter(c=>!c.checked).map(c=>c.parentElement.querySelector('strong')?.textContent||'un point');
+  score.classList.toggle('is-ready',count===checks.length);
+  score.innerHTML='<strong>'+count+' / 5 vérifications effectuées</strong><span>'+(count===checks.length?'Tu as passé les cinq contrôles déclaratifs. Vérifie encore le devis et les conditions réelles avant de payer.':'À vérifier : '+missing.join(', ')+'. Ne paie pas tant que les points importants ne sont pas clarifiés.')+'</span>';
+  try{localStorage.setItem('mm_buying_safety',JSON.stringify(checks.map(c=>({id:c.dataset.safetyCheck,checked:c.checked}))))}catch(e){}
+ };
+ try{
+  const saved=JSON.parse(localStorage.getItem('mm_buying_safety')||'[]');
+  checks.forEach(c=>{const item=saved.find(x=>x.id===c.dataset.safetyCheck);if(item)c.checked=!!item.checked});
+ }catch(e){}
+ checks.forEach(c=>c.addEventListener('change',update));
+ update();
+})();
+
 /* Prix plafond : calcul inversé à partir du bénéfice net souhaité */
 (()=>{
  const ids=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','targetNetProfit'];

@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
           title: String(item.title ?? "").slice(0, 240),
           snippet: String(item.content ?? "").slice(0, 600),
           uri: String(item.url ?? ""),
-          displayLink: String(item.url ?? "").replace(/^https?:\\/\\//, "").split("/")[0],
+          displayLink: (() => { try { return new URL(String(item.url ?? "")).hostname; } catch { return ""; } })(),
         })),
       };
     } catch {

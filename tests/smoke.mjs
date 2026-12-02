@@ -55,7 +55,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v65/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v66/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -153,3 +153,10 @@ assert.ok(backendGuide.includes('Ne jamais écraser silencieusement les données
 assert.ok(backendGuide.includes('clé secret/service-role contourne RLS et reste côté serveur uniquement'), 'Le guide doit interdire toute clé privilégiée côté navigateur');
 
 assert.ok(site.includes('<script src="../i18n.js" defer></script>'), 'Le site vitrine doit charger le sélecteur multilingue');
+
+assert.match(html, /<section id="account" class="panel hidden dedicated-screen">/, 'La connexion doit disposer de son propre écran');
+assert.match(html, /<section id="research" class="panel hidden dedicated-screen">/, 'La recherche IA approfondie doit disposer de son propre écran');
+assert.match(html, /data-go="account"/, 'Le profil doit proposer un accès à l’écran Compte');
+assert.match(html, /data-go="research"/, 'Le scanner doit proposer un accès distinct à l’étude IA');
+assert.equal((html.match(/id="cloudAccountCard"/g)||[]).length, 1, 'Le panneau Compte doit exister une seule fois');
+assert.equal((html.match(/id="aiResearchCard"/g)||[]).length, 1, 'Le panneau Recherche IA doit exister une seule fois');

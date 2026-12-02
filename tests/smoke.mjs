@@ -55,7 +55,7 @@ assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le ra
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v74/, 'Le cache doit être versionné après la refonte de l’interface mobile');
+assert.match(sw, /margemaline-v75/, 'Le cache doit être versionné après la refonte de l’interface mobile');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -208,6 +208,7 @@ assert.match(sw, /margemaline-v74/, 'Le cache doit être versionné après le d�
 
 assert.match(html, /id="channelFeeSettings"/, 'Le profil doit afficher les commissions propres à chaque canal');
 assert.match(html, /data-channel-fee/, 'Chaque canal sélectionné doit disposer de son taux de commission');
+assert.match(html, /host\.querySelectorAll\('\[data-channel-fee\]'\)\.forEach\(input=>\{fees\[input\.dataset\.channelFee\]=input\.value;\}\)/, 'Changer les réseaux ne doit pas effacer les commissions non encore enregistrées');
 assert.match(html, /profile\.channelFees/, 'Les commissions par canal doivent être conservées dans le profil');
 assert.match(html, /id="channelProfitComparison"/, 'L’étude doit comparer le bénéfice selon chaque canal actif');
 assert.match(html, /channelFee\+charges/, 'La comparaison doit appliquer les frais propres au canal et les charges communes');

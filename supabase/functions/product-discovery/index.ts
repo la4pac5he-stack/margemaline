@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
     { country: m.country, code: m.code, currency: m.currency, type: "supplier", label: "Fournisseurs et gros", query: `${term} fournisseur grossiste wholesale supplier price ${m.country}` },
   ]);
   const currencySymbols: Record<string, string> = { EUR: "€", USD: "$", CNY: "¥" };
-  const pricePattern = /(?:€|EUR|US\\$|\\$|USD|¥|元|CNY|£|GBP)\\s?\\d[\\d.,\\s]{0,12}|\\d[\\d.,\\s]{0,12}\\s?(?:€|EUR|US\\$|\\$|USD|¥|元|CNY|£|GBP)/gi;
+  const pricePattern = /(?:€|EUR|US\$|\$|USD|¥|元|CNY|£|GBP)\s?\d[\d.,\s]{0,12}|\d[\d.,\s]{0,12}\s?(?:€|EUR|US\$|\$|USD|¥|元|CNY|£|GBP)/gi;
   const groups = await Promise.all(queries.map(async q => {
     try {
       const response = await fetch("https://api.tavily.com/search", {
@@ -100,5 +100,5 @@ Deno.serve(async (req: Request) => {
       if (response.ok) { const data = await response.json(); aiNote = String(data.choices?.[0]?.message?.content ?? "").slice(0, 500); }
     } catch { /* Search results remain useful without the optional AI summary. */ }
   }
-  return json({ ok: true, query: term, results, aiNote, count: results.length, message: results.length ? "Résultats trouvés sur le Web. Vérifie le modèle exact et le prix sur le site source." : "Aucune page pertinente retournée par le moteur web. Essaie une référence plus précise." });
+  return json({ ok: true, query: term, results, aiNote, count: results.length, countryResults, priceSummary, priceOffers, searchedCountries: markets.map(m => m.country), searchedPlatforms: [...new Set(results.map(r => r.platform))], message: results.length ? "Comparaison multi-pays effectuée. Les prix extraits doivent être confirmés sur chaque page vendeur." : "Aucune page pertinente retournée par le moteur web. Essaie une référence plus précise." });
 });

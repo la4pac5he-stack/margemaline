@@ -1981,7 +1981,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm';
-const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV');
+const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const el=id=>document.getElementById(id);
 const status=message=>{if(el('cloudStatus'))el('cloudStatus').textContent=message;};
 const parseLocalValue=(key,fallback,validator,label)=>{
@@ -2325,10 +2325,8 @@ el('cloudDownload').addEventListener('click',async()=>{
  }catch(error){status(error.message||'Restauration locale impossible. Les données précédentes ont été protégées.');return;}
  status('Données cloud récupérées, écriture vérifiée et écrans actualisés.');
 });
-// Exiger une nouvelle authentification à chaque ouverture de l'application.
- // Seule la session locale de ce navigateur est fermée ; les données métier locales et cloud ne sont pas supprimées.
- await cloud.auth.signOut({scope:'local'});
- await showSession(null);
+// La session Supabase est conservée localement et restaurée automatiquement à l'ouverture.
+// La déconnexion ne se produit que via le bouton explicite « Me déconnecter ».
 if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery')el('cloudRecovery').classList.remove('hidden');
 cloud.auth.onAuthStateChange((event,next)=>{
  setTimeout(()=>{

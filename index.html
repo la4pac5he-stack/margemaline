@@ -1609,7 +1609,7 @@ async function searchProductByName(){
     if(error)throw error;
     if(!data?.ok)throw new Error(data?.error||'La recherche Web n’a pas répondu.');
     const matches=(Array.isArray(data.results)?data.results:[]).map(r=>({
-      source:r.domain||'Web',
+      source:r.source||'Recherche Web',
       name:r.title||term,
       brand:r.domain||'Source Web',
       image:'',
@@ -1624,6 +1624,14 @@ async function searchProductByName(){
     }
     $('scannerStatus').textContent=matches.length+' pages trouvées sur le Web pour « '+term+' ». '+(data.aiNote||data.message||'Vérifie les références et les prix sur les pages sources.');
     renderScannerMatches(matches);
+    if(data.aiNote){
+      const summary=document.createElement('article');
+      summary.className='card';
+      summary.style.marginTop='14px';
+      summary.innerHTML='<h3>✦ Analyse achat-revente</h3><div style="white-space:pre-wrap;line-height:1.55"></div><p class="muted" style="margin-top:10px">Les prix ne sont affichés comme vérifiés que lorsqu’ils figurent dans les sources. Ouvre les pages pour confirmer le modèle, le stock, la livraison et les conditions vendeur.</p>';
+      summary.querySelector('div').textContent=data.aiNote;
+      $('scannerMatches').prepend(summary);
+    }
   }catch(error){
     $('scannerStatus').textContent='La recherche Web a échoué : '+(error.message||'erreur inconnue')+'. Vérifie ta connexion et la configuration du moteur.';
     $('scannerMatches').innerHTML='<div class="scanner-no-match"><strong>Recherche Web indisponible</strong><p>Tu peux quand même étudier ton produit manuellement.</p><button type="button" class="btn" data-scanner-manual>Continuer avec « '+escapeHtml(term)+' » →</button></div>';

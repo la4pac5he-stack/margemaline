@@ -103,7 +103,7 @@ const supplierInputs = {
   offerShip1:'10', offerExtra1:'5', offerName2:'', offerPrice2:'', offerShip2:'',
   offerExtra2:'', offerName3:'', offerPrice3:'', offerShip3:'', offerExtra3:''
 };
-const savedOffer = new vm.Script(supplierOfferFunction + '\ngetCurrentSupplierOffers()').runInNewContext({
+const savedOffer = new vm.Script(supplierOfferFunction + String.fromCharCode(10) + 'getCurrentSupplierOffers()').runInNewContext({
   $: id => ({value:supplierInputs[id] ?? ''})
 })[0];
 assert.equal(savedOffer.duty, 11, 'Les droits de douane doivent être calculés sur achat + livraison');

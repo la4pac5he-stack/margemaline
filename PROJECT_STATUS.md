@@ -1,6 +1,6 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 3 décembre 2026
+Dernière mise à jour : 3 décembre 2026 — contrôle Auth
 Version du code : **V82** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
@@ -12,17 +12,19 @@ Dépôt : https://github.com/la4pac5he-stack/margemaline
 - Les écrans de création de compte, connexion, réinitialisation de mot de passe, sauvegarde cloud, récupération cloud et historique des sauvegardes sont présents.
 - Les Edge Functions `product-research`, `create-checkout-session` et `stripe-webhook` sont actives dans Supabase. Leur présence ne prouve pas à elle seule que tous les parcours IA et paiement sont testés de bout en bout.
 - Les sauvegardes locales et cloud sont protégées contre les remplacements silencieux ; l'historique cloud conserve au plus 20 versions par compte.
-- Les workflows GitHub Actions smoke checks et qualité ont réussi sur le commit `b8f936b5e1a8208e9b94b3b2520f4ea1be6bf04b`. Une modification documentaire postérieure doit encore passer ses propres workflows.
-- L'audit Supabase ne remonte plus d'alerte sur le search_path du déclencheur d'historique. Un avertissement reste ouvert : la protection des mots de passe compromis est désactivée.
+- Les workflows GitHub Actions smoke checks et qualité ont réussi sur le commit `1c79c9813a15cc6752fc560847f0b23aab61f64b`.
+- L'audit Supabase ne remonte plus d'alerte sur le search_path du déclencheur d'historique. Un avertissement reste ouvert : la protection HaveIBeenPwned contre les mots de passe compromis est indisponible sur le forfait actuel (Pro requis). Ne pas tenter de l'activer sans changement de forfait.
+- Contrôle visuel Auth du 3 décembre : le tableau de bord a confirmé « Successfully updated settings » ; l'inscription e-mail est activée et le commutateur « Confirm email » apparaît activé sur la capture fournie. Le minimum de mot de passe a été réglé à 8 caractères selon la manipulation demandée. La confirmation réelle d'un nouvel utilisateur par e-mail reste à tester.
 - Le test réel sur téléphone Android, le parcours complet d'inscription/synchronisation sur deux appareils et les paiements Stripe en mode test restent à effectuer.
 
 ## Priorités de validation
-1. Activer la protection contre les mots de passe compromis dans Supabase Auth (Authentication > URL Configuration / Providers > Email selon l'interface actuelle, section Password Security).
-2. Tester inscription, confirmation e-mail, connexion et réinitialisation avec un compte de test.
+1. Effectuer un test réel de création de compte : recevoir le courriel de confirmation, ouvrir le lien et vérifier que la session fonctionne sur l'application publiée.
+2. Tester connexion et réinitialisation du mot de passe avec un compte de test.
 3. Tester un envoi cloud, une nouvelle version d'historique et une récupération sur un second appareil.
 4. Tester les fonctions IA et le paiement Stripe en mode test avant toute activation commerciale.
 5. Vérifier la dernière publication GitHub Pages et réaliser un test Android réel.
 6. Maintenir les sauvegardes locales et la compatibilité des anciens fichiers JSON.
+7. Conserver un minimum de 8 caractères ; la protection HaveIBeenPwned reste une limitation du forfait et n'est pas activable actuellement.
 
 ## Règles impératives
 - Toujours relire les fichiers et leurs SHA avant modification.

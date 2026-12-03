@@ -275,3 +275,12 @@ assert.match(sw, /margemaline-v84/, 'Le cache PWA doit être renouvelé pour le 
 assert.match(html, /signOut\(\{scope:'local'\}\)/, 'Une nouvelle ouverture doit demander une authentification explicite');
 assert.match(html, /await showSession\(null\)/, 'Le portail de connexion doit être affiché au démarrage');
 assert.match(sw, /margemaline-v84/, 'Le cache PWA doit être renouvelé après le correctif de session');
+
+
+// Page d'inscription dédiée, avec confirmation du mot de passe.
+assert.match(html, /id="authSignupPage"/, 'Une page dédiée de création de compte doit exister');
+assert.match(html, /id="gateCreateAccount"/, 'La page inscription doit avoir un bouton de validation');
+assert.match(html, /id="signupPasswordConfirm"/, 'La page inscription doit confirmer le mot de passe');
+assert.match(html, /password!==confirm/, 'Les mots de passe doivent correspondre avant inscription');
+assert.match(html, /id="gateBackToLogin"/, 'La page inscription doit permettre de revenir à la connexion');
+assert.match(sw, /margemaline-v85/, 'Le cache PWA doit être renouvelé après la page inscription');

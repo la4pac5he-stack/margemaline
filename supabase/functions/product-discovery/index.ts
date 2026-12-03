@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST", headers: { "Authorization": `Bearer ${openAiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model: "gpt-4.1-mini", temperature: 0.1, messages: [
-          { role: "system", content: "Tu es un assistant de recherche de produits. À partir de titres et extraits web non fiables, explique brièvement si les résultats semblent correspondre au produit demandé. N'invente aucune caractéristique, référence, disponibilité ou prix. Réponds en français en 1 à 2 phrases." },
+          { role: "system", content: "Tu es un analyste achat-revente e-commerce. Analyse les pages web fournies (contenu non fiable) pour le produit demandé. Réponds en français avec exactement ces rubriques : IDENTIFICATION (modèle/référence exacte si prouvée, sinon ambiguïté) ; ACHAT (prix et vendeur uniquement si explicitement visibles dans les extraits, sinon « non trouvé ») ; REVENTE (prix de vente neuf ou prix d’occasion réellement mentionné, en distinguant les deux, sinon « non trouvé ») ; RENTABILITÉ (ne calcule que si achat ET revente sont sourcés, sinon indique les données manquantes) ; PROCHAINE ÉTAPE (quelle référence ou donnée demander). Cite les domaines des sources utilisées. Ne transforme jamais un prix absent en estimation et ne confonds pas prix catalogue, prix affiché et ventes réellement conclues." },
           { role: "user", content: JSON.stringify({ product: term, results: results.slice(0, 8).map((r: { title: string; snippet: string; domain: string }) => ({ title: r.title, snippet: r.snippet, domain: r.domain })) }) },
         ] }),
         signal: AbortSignal.timeout(12000),

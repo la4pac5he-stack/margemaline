@@ -26,15 +26,21 @@ Deno.serve(async (req: Request) => {
   const term = String(body.query ?? "").trim().slice(0, 160);
   if (term.length < 2) return json({ ok: false, error: "Saisis au moins deux caractères." }, 400);
   if (!key) return json({ ok: false, error: "Le moteur web n'est pas configuré : ajoute TAVILY_API_KEY dans les secrets Supabase." }, 503);
-  // Recherche orientée achat-revente : fournisseurs, prix boutique et prix de revente.
-  // Une recherche générique de marque seule produit trop de pages éditoriales non exploitables.
-  const queries = [
-    { query: `${term} set reference official product buy price retail France`, label: "Prix de vente neuf" },
-    { query: `${term} wholesale supplier distributor bulk purchase price`, label: "Fournisseurs et achat en gros" },
-    { query: `${term} price comparison buy cheapest shop Europe`, label: "Comparaison des prix d’achat" },
-    { query: `${term} sold prices resale second hand completed listings`, label: "Prix de revente constatés" },
-    { query: `${term} France Germany Spain USA China supplier retail price`, label: "Comparaison internationale" },
+  // Comparaison multi-pays et multi-plateformes. Les moteurs indexent le Web :
+  // les résultats sont des offres trouvées, pas un inventaire exhaustif garanti.
+  const markets = [
+    { country: "France", code: "FR", currency: "EUR", sites: "amazon.fr OR cdiscount.com OR fnac.com OR rakuten.com OR leboncoin.fr OR manomano.fr" },
+    { country: "Chine", code: "CN", currency: "CNY", sites: "alibaba.com OR aliexpress.com OR 1688.com OR made-in-china.com" },
+    { country: "États-Unis", code: "US", currency: "USD", sites: "amazon.com OR ebay.com OR walmart.com OR etsy.com" },
+    { country: "Allemagne", code: "DE", currency: "EUR", sites: "amazon.de OR ebay.de OR idealo.de OR kaufland.de" },
+    { country: "Espagne", code: "ES", currency: "EUR", sites: "amazon.es OR ebay.es OR pccomponentes.com OR idealo.es" },
   ];
+  const queries = markets.flatMap(m => [
+    { country: m.country, code: m.code, currency: m.currency, type: "marketplace", label: "Prix boutiques et marketplaces", query: `${term} prix acheter oferta price ${m.sites}` },
+    { country: m.country, code: m.code, currency: m.currency, type: "supplier", label: "Fournisseurs et gros", query: `${term} fournisseur grossiste wholesale supplier price ${m.country}` },
+  ]);
+  const currencySymbols: Record<string, string> = { EUR: "€", USD: "$", CNY: "¥" };
+  const pricePattern = /(?:€|EUR|US\\$|\\$|USD|¥|元|CNY|£|GBP)\\s?\\d[\\d.,\\s]{0,12}|\\d[\\d.,\\s]{0,12}\\s?(?:€|EUR|US\\$|\\$|USD|¥|元|CNY|£|GBP)/gi;
   const groups = await Promise.all(queries.map(async q => {
     try {
       const response = await fetch("https://api.tavily.com/search", {
@@ -42,20 +48,43 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ api_key: key, query: q.query, search_depth: "advanced", topic: "general", max_results: 5, include_answer: false, include_raw_content: false }),
         signal: AbortSignal.timeout(18000),
       });
-      if (!response.ok) return [];
+      if (!response.ok) return { country: q.country, code: q.code, currency: q.currency, type: q.type, items: [] };
       const data = await response.json();
-      return (data.results ?? []).map((r: Record<string, unknown>) => {
+      const items = (data.results ?? []).map((r: Record<string, unknown>) => {
         let domain = "";
         try { domain = new URL(String(r.url ?? "")).hostname.replace(/^www\\./, ""); } catch { /* ignore invalid URL */ }
-        return { title: String(r.title ?? "").slice(0, 200), snippet: String(r.content ?? "").slice(0, 650), uri: String(r.url ?? ""), domain, source: q.label };
+        const title = String(r.title ?? "").slice(0, 200);
+        const snippet = String(r.content ?? "").slice(0, 900);
+        const prices = [...new Set((title + " " + snippet).match(pricePattern) ?? [])].slice(0, 5);
+        const knownPlatforms: Record<string, string> = {
+          "amazon.fr":"Amazon France","cdiscount.com":"Cdiscount","fnac.com":"Fnac","rakuten.com":"Rakuten","leboncoin.fr":"Leboncoin","manomano.fr":"ManoMano",
+          "alibaba.com":"Alibaba","aliexpress.com":"AliExpress","1688.com":"1688","made-in-china.com":"Made-in-China",
+          "amazon.com":"Amazon US","ebay.com":"eBay","walmart.com":"Walmart","etsy.com":"Etsy",
+          "amazon.de":"Amazon Allemagne","ebay.de":"eBay Allemagne","idealo.de":"idealo Allemagne","kaufland.de":"Kaufland",
+          "amazon.es":"Amazon Espagne","pccomponentes.com":"PcComponentes","idealo.es":"idealo Espagne"
+        };
+        const platform = knownPlatforms[domain] ?? domain;
+        return { title, snippet, uri: String(r.url ?? ""), domain, platform, country: q.country, countryCode: q.code, currency: q.currency, type: q.type, source: q.label, prices };
       }).filter((r: { title: string; uri: string }) => r.title && (r.uri.startsWith("https://") || r.uri.startsWith("http://")));
-    } catch { return []; }
+      return { country: q.country, code: q.code, currency: q.currency, type: q.type, items };
+    } catch { return { country: q.country, code: q.code, currency: q.currency, type: q.type, items: [] }; }
   }));
   const seen = new Set<string>();
-  const results = groups.flat().filter((r: { uri: string }) => {
+  const results = groups.flatMap(group => group.items).filter((r: { uri: string }) => {
     if (seen.has(r.uri)) return false;
     seen.add(r.uri); return true;
-  }).slice(0, 12);
+  }).slice(0, 30);
+  const priceOffers = results.flatMap((r: { title: string; snippet: string; uri: string; domain: string; platform: string; country: string; currency: string; prices: string[]; type: string }) =>
+    r.prices.map(price => ({ price, country: r.country, currency: r.currency, platform: r.platform, domain: r.domain, title: r.title, uri: r.uri, type: r.type }))
+  );
+  const countryResults = markets.map(m => {
+    const offers = priceOffers.filter(p => p.country === m.country);
+    return { country: m.country, currency: m.currency, resultCount: results.filter(r => r.country === m.country).length, priceOffers: offers };
+  });
+  const priceSummary = markets.map(m => {
+    const offers = priceOffers.filter(p => p.country === m.country);
+    return { country: m.country, currency: m.currency, observedPrices: offers.length, note: offers.length ? "Prix repérés dans les extraits web ; à vérifier sur la page vendeur." : "Aucun prix exploitable détecté dans les extraits." };
+  });
   let aiNote = "";
   const openAiKey = Deno.env.get("OPENAI_API_KEY");
   if (openAiKey && results.length) {

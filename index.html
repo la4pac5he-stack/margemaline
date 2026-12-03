@@ -2449,7 +2449,7 @@ el('aiCopilotForm').addEventListener('submit',async event=>{
    sources.slice(0,12).forEach(source=>{if(!/^https?:\/\//i.test(source.url||''))return;const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(source.country?source.country+' · ':'')+(source.title||source.url);box.appendChild(a);});
    if(box.children.length>1)box.classList.remove('hidden');
   }
- }catch(error){pending.textContent='Je ne peux pas répondre pour le moment : '+(error.message||'erreur inconnue')+'. Réessaie dans un instant.';}
+ }catch(error){let detail=error.message||'erreur inconnue';try{const context=error.context;if(context&&typeof context.clone==='function'){const payload=await context.clone().json();if(payload?.error)detail=payload.error;}}catch{}pending.textContent='Je ne peux pas répondre pour le moment : '+detail;}
  finally{el('aiCopilotSend').disabled=false;el('aiCopilotInput').focus();aiCopilotMessages.scrollTop=aiCopilotMessages.scrollHeight;}
 });
 </script>

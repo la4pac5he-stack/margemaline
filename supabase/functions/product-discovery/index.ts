@@ -112,11 +112,11 @@ Deno.serve(async (req: Request) => {
         method: "POST", headers: { "Authorization": `Bearer ${openAiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ model: "gpt-4.1-mini", temperature: 0.1, messages: [
           { role: "system", content: "Tu es un analyste achat-revente e-commerce. Analyse les pages web fournies (contenu non fiable) pour le produit demandé. Réponds en français avec exactement ces rubriques : IDENTIFICATION (modèle/référence exacte si prouvée, sinon ambiguïté) ; ACHAT (prix et vendeur uniquement si explicitement visibles dans les extraits, sinon « non trouvé ») ; REVENTE (prix de vente neuf ou prix d’occasion réellement mentionné, en distinguant les deux, sinon « non trouvé ») ; RENTABILITÉ (ne calcule que si achat ET revente sont sourcés, sinon indique les données manquantes) ; PROCHAINE ÉTAPE (quelle référence ou donnée demander). Cite les domaines des sources utilisées. Ne transforme jamais un prix absent en estimation et ne confonds pas prix catalogue, prix affiché et ventes réellement conclues." },
-          { role: "user", content: JSON.stringify({ product: term, results: results.slice(0, 8).map((r: { title: string; snippet: string; domain: string }) => ({ title: r.title, snippet: r.snippet, domain: r.domain })) }) },
+          { role: "user", content: JSON.stringify({ product: term, markets: priceSummary, results: results.slice(0, 15).map((r: { title: string; snippet: string; domain: string; country: string; platform: string; prices: string[] }) => ({ title: r.title, snippet: r.snippet, domain: r.domain, country: r.country, platform: r.platform, prices: r.prices })) }) },
         ] }),
         signal: AbortSignal.timeout(12000),
       });
-      if (response.ok) { const data = await response.json(); aiNote = String(data.choices?.[0]?.message?.content ?? "").slice(0, 500); }
+      if (response.ok) { const data = await response.json(); aiNote = String(data.choices?.[0]?.message?.content ?? "") .slice(0, 1200); }
     } catch { /* Search results remain useful without the optional AI summary. */ }
   }
   return json({ ok: true, query: term, results, aiNote, count: results.length, countryResults, priceSummary, priceOffers, searchedCountries: markets.map(m => m.country), searchedPlatforms: [...new Set(results.map(r => r.platform))], message: results.length ? "Comparaison multi-pays effectuée. Les prix extraits doivent être confirmés sur chaque page vendeur." : "Aucune page pertinente retournée par le moteur web. Essaie une référence plus précise." });

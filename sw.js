@@ -1,4 +1,4 @@
-const CACHE = 'margemaline-v83';
+const CACHE = 'margemaline-v84';
 const CACHE_PREFIX = 'margemaline-';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './i18n.js'];
 

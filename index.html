@@ -439,6 +439,26 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .modern-tabs .scan-tab .scan-tab-icon{font-size:20px!important}
 @media(min-width:650px){.home-ai-cta{max-width:640px;padding:18px}.home-ai-copy strong{font-size:17px}}
 
+/* Copilote IA accessible depuis chaque écran */
+.ai-copilot-launch{position:fixed;z-index:45;right:16px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:12px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#087f75,#075d58);color:#fff;font-size:14px;font-weight:850;box-shadow:0 10px 28px #075d5845}
+.ai-copilot-launch span:first-child{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ffffff24;font-size:18px}
+.ai-copilot-panel{position:fixed;z-index:60;inset:auto 10px calc(88px + env(safe-area-inset-bottom));height:min(70dvh,620px);max-height:calc(100dvh - 130px);display:flex;flex-direction:column;background:#fff;border:1px solid #dce8e5;border-radius:24px;box-shadow:0 18px 60px #102f3840;overflow:hidden}
+.ai-copilot-panel.hidden{display:none}
+.ai-copilot-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;background:linear-gradient(120deg,#102f38,#087f75);color:#fff}
+.ai-copilot-head strong{display:block;font-size:16px}.ai-copilot-head small{display:block;color:#d5eee9;font-size:11px;margin-top:3px}
+.ai-copilot-close{border:0;background:#ffffff20;color:#fff;border-radius:50%;width:36px;height:36px;font-size:22px}
+.ai-copilot-messages{flex:1;overflow:auto;padding:14px;background:#f5f8f7;display:flex;flex-direction:column;gap:10px}
+.ai-copilot-message{max-width:92%;padding:12px 14px;border-radius:17px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-copilot-message.assistant{align-self:flex-start;background:#fff;color:#20373d;border:1px solid #e1eae8;border-bottom-left-radius:5px}
+.ai-copilot-message.user{align-self:flex-end;background:#087f75;color:#fff;border-bottom-right-radius:5px}
+.ai-copilot-message a{color:#087f75}.ai-copilot-sources{padding:0 14px 9px;background:#f5f8f7;font-size:12px}.ai-copilot-sources a{display:block;color:#087f75;margin:5px 0;overflow-wrap:anywhere}
+.ai-copilot-prompts{display:flex;gap:7px;overflow:auto;padding:9px 12px;background:#fff;border-top:1px solid #e7efed}
+.ai-copilot-prompts button{white-space:nowrap;border:1px solid #d7e8e4;border-radius:999px;padding:8px 11px;background:#f6fbf9;color:#17675e;font-size:12px;font-weight:750}
+.ai-copilot-compose{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e7efed}
+.ai-copilot-compose input{flex:1;min-width:0;border:1px solid #dce7e5;border-radius:14px;padding:12px;font-size:16px}
+.ai-copilot-compose button{border:0;border-radius:14px;padding:0 16px;background:#087f75;color:#fff;font-weight:850}
+@media(min-width:760px){.ai-copilot-panel{right:22px;bottom:95px;width:420px;inset:auto 22px 95px auto;height:min(70vh,620px)}}
+
 </style>
 </head>
 <body>
@@ -2000,6 +2020,14 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 }
 </script>
 
+<button class="ai-copilot-launch" id="aiCopilotOpen" type="button" aria-label="Ouvrir le copilote IA"><span>✦</span><span>Mon copilote IA</span></button>
+<section class="ai-copilot-panel hidden" id="aiCopilotPanel" aria-label="Copilote MargeMaline IA">
+ <div class="ai-copilot-head"><div><strong>✦ MargeMaline IA</strong><small>Ton assistant vendeur, disponible partout</small></div><button class="ai-copilot-close" id="aiCopilotClose" type="button" aria-label="Fermer">×</button></div>
+ <div class="ai-copilot-messages" id="aiCopilotMessages" aria-live="polite"><div class="ai-copilot-message assistant">Salut ! Je suis ton copilote MargeMaline. Je peux t’aider à choisir un produit, comparer les prix, calculer ta marge, trouver des fournisseurs et comprendre ton activité. Que veux-tu faire ?</div></div>
+ <div class="ai-copilot-sources hidden" id="aiCopilotSources"></div>
+ <div class="ai-copilot-prompts"><button type="button" data-ai-prompt="Aide-moi à trouver un produit rentable.">Trouver un produit</button><button type="button" data-ai-prompt="Compare les prix du marché pour mon produit.">Comparer les prix</button><button type="button" data-ai-prompt="Analyse mes marges et dis-moi quoi améliorer.">Améliorer mes marges</button></div>
+ <form class="ai-copilot-compose" id="aiCopilotForm"><input id="aiCopilotInput" autocomplete="off" placeholder="Pose ta question à l’IA…" maxlength="1200" aria-label="Message au copilote IA"><button type="submit" id="aiCopilotSend">Envoyer</button></form>
+</section>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm';
 const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -2354,6 +2382,56 @@ cloud.auth.onAuthStateChange((event,next)=>{
   if(event==='PASSWORD_RECOVERY')el('cloudRecovery').classList.remove('hidden');
   showSession(next);
  },0);
+});
+
+const aiCopilotMessages=el('aiCopilotMessages');
+const aiCopilotHistory=[];
+const addCopilotMessage=(role,content)=>{
+ const node=document.createElement('div');node.className='ai-copilot-message '+role;node.textContent=content;aiCopilotMessages.appendChild(node);aiCopilotMessages.scrollTop=aiCopilotMessages.scrollHeight;return node;
+};
+const copilotContext=()=>{
+ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));}catch{return fallback;}};
+ const profile=read('mm_seller_profile',{});
+ const products=read('mm_products',[]);
+ const studies=read('mm_studies',[]);
+ const supplierOffers=read('mm_supplier_offers',[]);
+ return {
+  product:el('sname')?.value||el('productNameSearch')?.value||'',
+  profile,
+  business:{
+   products:Array.isArray(products)?products.slice(0,40):[],
+   studies:Array.isArray(studies)?studies.slice(0,30):[],
+   supplierOffers:Array.isArray(supplierOffers)?supplierOffers.slice(0,30):[],
+   totals:{productCount:Array.isArray(products)?products.length:0,studyCount:Array.isArray(studies)?studies.length:0},
+   currentStudy:{name:el('sname')?.value||'',purchasePrice:Number(el('scost')?.value)||0,salePrice:Number(el('ssell')?.value)||0,platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,shipping:Number(el('sinbound')?.value)||0}
+  }
+ };
+};
+el('aiCopilotOpen').addEventListener('click',()=>{el('aiCopilotPanel').classList.remove('hidden');el('aiCopilotInput').focus();});
+el('aiCopilotClose').addEventListener('click',()=>el('aiCopilotPanel').classList.add('hidden'));
+document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>{el('aiCopilotInput').value=button.dataset.aiPrompt;el('aiCopilotForm').requestSubmit();}));
+el('aiCopilotForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const message=el('aiCopilotInput').value.trim();if(!message)return;
+ el('aiCopilotInput').value='';addCopilotMessage('user',message);
+ const pending=addCopilotMessage('assistant','Je regarde tes informations et prépare une réponse…');
+ el('aiCopilotSend').disabled=true;el('aiCopilotSources').classList.add('hidden');el('aiCopilotSources').replaceChildren();
+ try{
+  const {data,error}=await cloud.functions.invoke('seller-copilot',{body:{message,context:copilotContext(),history:aiCopilotHistory}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||'Le copilote ne peut pas répondre.');
+  pending.textContent=data.answer||'Je n’ai pas de réponse exploitable pour le moment.';
+  aiCopilotHistory.push({role:'user',content:message},{role:'assistant',content:data.answer||''});
+  if(aiCopilotHistory.length>12)aiCopilotHistory.splice(0,aiCopilotHistory.length-12);
+  if(data.notice){const note=document.createElement('div');note.className='ai-copilot-message assistant';note.textContent=data.notice;aiCopilotMessages.appendChild(note);}
+  const sources=Array.isArray(data.sources)?data.sources:[];
+  if(sources.length){
+   const box=el('aiCopilotSources');const title=document.createElement('strong');title.textContent='Sources web consultées';box.appendChild(title);
+   sources.slice(0,12).forEach(source=>{if(!/^https?:\/\//i.test(source.url||''))return;const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(source.country?source.country+' · ':'')+(source.title||source.url);box.appendChild(a);});
+   if(box.children.length>1)box.classList.remove('hidden');
+  }
+ }catch(error){pending.textContent='Je ne peux pas répondre pour le moment : '+(error.message||'erreur inconnue')+'. Réessaie dans un instant.';}
+ finally{el('aiCopilotSend').disabled=false;el('aiCopilotInput').focus();aiCopilotMessages.scrollTop=aiCopilotMessages.scrollHeight;}
 });
 </script>
 <script src="i18n.js" defer></script>

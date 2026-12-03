@@ -2041,7 +2041,7 @@ const authStorage={
  setItem(key,value){const store=localStorage.getItem('mm_remember_session')==='false'?sessionStorage:localStorage;store.setItem(key,value);},
  removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
 };
-const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxJV',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrZWhuZHh5aHJ1dGt5Z29tdWNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjIwODMsImV4cCI6MjExMTczODA4M30.fLu0qzE3gECg-DYBjhnY1rcIQFeLP4B-Mw02hlO26k',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 if(rememberSessionInput)rememberSessionInput.addEventListener('change',()=>{
  const target=rememberSessionInput.checked?localStorage:sessionStorage;
  const source=rememberSessionInput.checked?sessionStorage:localStorage;

@@ -107,9 +107,9 @@ const savedOffer = new vm.Script(supplierOfferFunction + String.fromCharCode(10)
   $: id => ({value:supplierInputs[id] ?? ''})
 })[0];
 assert.equal(savedOffer.duty, 11, 'Les droits de douane doivent être calculés sur achat + livraison');
-assert.equal(savedOffer.vat, 24.2, 'La TVA non récupérable doit être calculée après les droits de douane');
+assert.ok(Math.abs(savedOffer.vat-24.2)<1e-9, 'La TVA non récupérable doit être calculée après les droits de douane');
 assert.equal(savedOffer.total, 150.2, 'Le coût rendu enregistré doit inclure achat, livraison, douane, TVA et autres frais');
-assert.equal(savedOffer.profit, 24.8, 'Le bénéfice enregistré doit déduire tous les coûts rendus et frais de vente');
+assert.ok(Math.abs(savedOffer.profit-24.8)<1e-9, 'Le bénéfice enregistré doit déduire tous les coûts rendus et frais de vente');
 
 const comparisonFunction = html.slice(html.indexOf('function compareSupplierOffers(){'), html.indexOf('function studyCalc(){'));
 assert.ok(comparisonFunction.includes('const duty=importBase*dutyRate;'), 'La comparaison visible doit intégrer les droits de douane');

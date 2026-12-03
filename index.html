@@ -2196,7 +2196,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
    link.textContent=String(source.title||source.uri);linksHost.appendChild(link);
   });
   sourcesBox.classList.toggle('hidden',!linksHost.children.length);
-  statusBox.textContent='Analyse terminée. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.';
+  statusBox.textContent=data.aiStatus==='completed'?'Recherche et analyse IA terminées. Vérifie les prix, frais et conditions directement auprès des fournisseurs avant tout achat.':data.aiStatus==='not_configured'?'Recherche web terminée, mais la couche IA attend la clé OPENAI_API_KEY dans les secrets Supabase.': 'Recherche web terminée, mais l’analyse IA est temporairement indisponible. Les résultats restent consultables.';
  }catch(error){
   statusBox.textContent='Analyse impossible : '+(error.message||'erreur inconnue')+'. Vérifie la connexion et la configuration du moteur de recherche web.';
  }finally{button.disabled=false;}

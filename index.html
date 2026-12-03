@@ -384,9 +384,53 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .channel-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
 .channel-options label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #dce3e8;border-radius:8px;background:#fff;font-size:13px;font-weight:650}
 .channel-options input{width:18px;height:18px;flex:0 0 18px;accent-color:#087c72}
+
+/* Portail d'authentification obligatoire avant l'accès à l'espace vendeur */
+#authGate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow-y:auto;padding:24px 18px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 85% 12%,#286c70 0,transparent 32%),linear-gradient(145deg,#102d37 0%,#153b46 52%,#102b35 100%);}
+#authGate.hidden{display:none!important}
+.auth-gate-inner{width:min(100%,440px);margin:auto;color:#f8fafc}
+.auth-brand{display:flex;align-items:center;gap:13px;margin:0 auto 28px;max-width:390px}
+.auth-brand-mark{width:54px;height:54px;flex:0 0 54px;border-radius:18px;background:#087f76;display:grid;place-items:center;font-size:30px;font-weight:800;box-shadow:0 8px 24px #071d2440}
+.auth-brand-title{font-size:23px;font-weight:850;letter-spacing:-.7px;line-height:1.1}
+.auth-brand-sub{font-size:10px;letter-spacing:1.7px;color:#b8d0d2;margin-top:5px}
+.auth-card{background:#fff;color:#172033;border:1px solid #ffffff50;border-radius:25px;padding:24px;box-shadow:0 24px 70px #071d244d}
+.auth-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.7px;color:#087f76}
+.auth-card h1{font-size:27px;line-height:1.12;letter-spacing:-.8px;margin:9px 0}
+.auth-intro{font-size:13px;line-height:1.55;color:#687582;margin:0 0 18px}
+.auth-card .field{margin:13px 0}
+.auth-card .field span{font-size:12px;color:#475569}
+.auth-card input{min-height:48px;border-radius:13px;border-color:#dbe3e7}
+.auth-primary{width:100%;min-height:49px;margin-top:10px;background:#087f76;border-radius:14px;font-weight:800}
+.auth-secondary{width:100%;min-height:46px;margin-top:9px;background:#e6f4f1;color:#08766e;border-radius:14px;font-weight:750}
+.auth-help{display:flex;justify-content:center;margin-top:13px}
+.auth-link{border:0;background:none;color:#087f76;font:inherit;font-size:13px;font-weight:750;text-decoration:underline;padding:8px;cursor:pointer}
+#authGateStatus{min-height:20px;margin:12px 0 0;font-size:12px;line-height:1.5;color:#53616e;text-align:center}
+.auth-privacy{text-align:center;color:#c5d5d8;font-size:11px;line-height:1.5;margin:16px auto 0;max-width:330px}
+@media(max-width:380px){.auth-card{padding:19px}.auth-brand{margin-bottom:20px}.auth-card h1{font-size:24px}}
 </style>
 </head>
 <body>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+  <div class="auth-gate-inner">
+    <div class="auth-brand">
+      <div class="auth-brand-mark" aria-hidden="true">⌕</div>
+      <div><div class="auth-brand-title">MargeMaline</div><div class="auth-brand-sub">PILOTAGE PROFESSIONNEL DE LA REVENTE</div></div>
+    </div>
+    <section class="auth-card">
+      <span class="auth-eyebrow">TON ESPACE PROFESSIONNEL</span>
+      <h1 id="authGateTitle">Bienvenue sur MargeMaline</h1>
+      <p class="auth-intro">Connecte-toi pour accéder à ton espace, retrouver tes outils et piloter tes ventes en toute sécurité.</p>
+      <label class="field"><span>Adresse e-mail</span><input id="gateEmail" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.com"></label>
+      <label class="field"><span>Mot de passe</span><input id="gatePassword" type="password" autocomplete="current-password" placeholder="8 caractères minimum"></label>
+      <button class="btn auth-primary" id="gateLogin" type="button">Me connecter</button>
+      <button class="btn auth-secondary" id="gateSignup" type="button">Créer mon compte</button>
+      <div class="auth-help"><button class="auth-link" id="gateReset" type="button">Mot de passe oublié ?</button></div>
+      <p id="authGateStatus" role="status" aria-live="polite">Connecte-toi ou crée ton compte pour continuer.</p>
+    </section>
+    <p class="auth-privacy">Tes données restent privées. La synchronisation cloud est contrôlée depuis ton compte.</p>
+  </div>
+</div>
+
 <header class="brand-header">
   <div class="brand-header-inner">
     <div class="brand-symbol" aria-hidden="true"><span></span><i></i></div>
@@ -1897,6 +1941,13 @@ const localData=()=>({
 });
 const showSession=async session=>{
  const signed=!!session?.user;
+ const verified=!!session?.user?.email_confirmed_at;
+ const canEnter=signed&&verified;
+ el('authGate').classList.toggle('hidden',canEnter);
+ if(!canEnter){
+  const gateStatus=el('authGateStatus');
+  if(signed&&!verified&&gateStatus)gateStatus.textContent='Confirme ton adresse e-mail depuis le message reçu avant d’accéder à ton espace.';
+ }
  el('cloudCredentials').classList.toggle('hidden',signed);
  el('cloudSignup').classList.toggle('hidden',signed);
  el('cloudLogin').classList.toggle('hidden',signed);
@@ -1910,6 +1961,36 @@ const showSession=async session=>{
   else status(data?'Compte connecté · dernière sauvegarde cloud : '+new Date(data.updated_at).toLocaleString('fr-FR'):'Compte connecté · aucune sauvegarde cloud pour le moment.');
  }else status('Connecte-toi pour retrouver tes données sur tes autres appareils.');
 };
+const gateStatus=message=>{el('authGateStatus').textContent=message;};
+const gateCredentials=()=>({email:el('gateEmail').value.trim(),password:el('gatePassword').value});
+el('gateLogin').addEventListener('click',async()=>{
+ const {email,password}=gateCredentials();
+ if(!email||!password){gateStatus('Saisis ton adresse e-mail et ton mot de passe.');return;}
+ gateStatus('Connexion en cours…');
+ const {data,error}=await cloud.auth.signInWithPassword({email,password});
+ if(error){gateStatus('Connexion impossible : '+error.message);return;}
+ el('gatePassword').value='';
+ if(!data.user?.email_confirmed_at){await cloud.auth.signOut();gateStatus('Ton adresse e-mail doit être confirmée. Ouvre le lien reçu par e-mail puis réessaie.');return;}
+ await showSession(data.session);
+});
+el('gateSignup').addEventListener('click',async()=>{
+ const {email,password}=gateCredentials();
+ if(!email||password.length<8){gateStatus('Saisis un e-mail valide et un mot de passe de 8 caractères minimum.');return;}
+ gateStatus('Création de ton compte…');
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ if(error){gateStatus('Création impossible : '+error.message);return;}
+ el('gatePassword').value='';
+ if(data.session?.user?.email_confirmed_at){await showSession(data.session);}
+ else gateStatus('Compte créé. Consulte ta boîte e-mail et confirme ton adresse avant de te connecter. Pense à vérifier les courriers indésirables.');
+});
+el('gateReset').addEventListener('click',async()=>{
+ const {email}=gateCredentials();
+ if(!email){gateStatus('Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.');el('gateEmail').focus();return;}
+ gateStatus('Envoi du lien de réinitialisation…');
+ const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:'https://la4pac5he-stack.github.io/margemaline/'});
+ gateStatus(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient d’être envoyé. Vérifie aussi les courriers indésirables.');
+});
+el('gatePassword').addEventListener('keydown',event=>{if(event.key==='Enter')el('gateLogin').click();});
 el('cloudSignup').addEventListener('click',async()=>{
  const email=el('cloudEmail').value.trim(),password=el('cloudPassword').value;
  if(!email||password.length<8){status('Saisis ton e-mail et un mot de passe de 8 caractères minimum.');return;}

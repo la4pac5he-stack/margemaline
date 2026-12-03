@@ -312,8 +312,14 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .scanner-heading{margin:4px 2px 16px}
 .scanner-heading h2{font-size:27px;line-height:1.12;letter-spacing:-.8px}
 .scanner-heading p{color:#718087;line-height:1.5}
-#scannerStatus{font-size:13px;line-height:1.5}
+#scannerStatus{font-size:16px;line-height:1.6;font-weight:650;color:#fff;background:#ffffff16;border:1px solid #ffffff35;border-radius:16px;padding:15px;margin-top:16px}
 #scannerMatches:empty{display:none}
+.scanner-no-match{padding:17px;border-radius:18px;background:#fff;color:#20373d;border:2px solid #e1b45c;margin-top:12px}
+.scanner-no-match strong{display:block;font-size:18px;line-height:1.3}
+.scanner-no-match p{font-size:15px;line-height:1.55;color:#52666b;margin:8px 0 14px}
+.scanner-no-match .btn{width:100%;min-height:54px;font-size:16px;background:#087f75}
+.scanner-match-copy strong{font-size:16px}
+.scanner-match-copy small{font-size:13px}
 @media(max-width:420px){.guided-progress{gap:4px}.guided-progress span{font-size:10px;gap:4px}.guided-progress b{width:21px;height:21px}.scanner-next-step{align-items:flex-start;flex-direction:column}.scanner-next-step .btn{width:100%}}
 
 
@@ -589,7 +595,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       </div>
       <div id="scannerStatus" class="notice" aria-live="polite">Tu peux scanner un code ou chercher par nom. Les résultats proviennent de catalogues collaboratifs : vérifie toujours le modèle et la variante.</div>
       <div id="scannerMatches" class="notice"></div>
-      <div class="scanner-next-step"><div><span class="step-number">2</span><div><strong>Produit identifié ?</strong><small>Vérifie son nom et prépare sa rentabilité.</small></div></div><button class="btn" data-go="study" type="button">Continuer <span>→</span></button></div>
+      <div class="scanner-next-step"><div><span class="step-number">2</span><div><strong>Passer à la rentabilité</strong><small>Après avoir choisi un résultat ou saisi ton produit.</small></div></div><button class="btn" id="scannerContinue" type="button">Continuer <span>→</span></button></div>
     </div>
 <article class="scanner-link-card"><div><strong>Tu as déjà un lien produit ?</strong><p>Pas besoin de scanner : colle le lien dans l'étape suivante.</p></div><button class="btn secondary" data-go="study" type="button">Continuer avec un lien →</button></article></section>
 <section id="account" class="panel hidden dedicated-screen">
@@ -1594,14 +1600,29 @@ async function searchProductByName(){
     if(!previous||score>previous.score)unique.set(key,{...m,score});
   });
   const matches=[...unique.values()].sort((a,b)=>b.score-a.score).slice(0,12).map(({score,...match})=>match);
-  if(!matches.length){$('scannerStatus').textContent='Aucun résultat suffisamment proche. Essaie la marque ou le modèle exact, scanne le code-barres ou ajoute le produit manuellement.';return;}
+  if(!matches.length){
+    $('scannerStatus').textContent='Aucune fiche catalogue trouvée pour « '+term+' ». Ce catalogue ne couvre pas tous les produits, notamment certains téléphones et appareils électroniques.';
+    $('scannerMatches').innerHTML='<div class="scanner-no-match"><strong>Tu peux quand même étudier ce produit</strong><p>Le nom que tu as saisi sera repris automatiquement dans ton étude de rentabilité. Tu pourras compléter les prix et lancer ensuite l’analyse IA.</p><button type="button" class="btn" data-scanner-manual>Continuer avec « '+escapeHtml(term)+' » →</button></div>';
+    return;
+  }
   $('scannerStatus').textContent=matches.length+' résultat(s) pertinents. Vérifie le modèle et la variante avant de choisir.';
   renderScannerMatches(matches);
 }
 $('scannerMatches').addEventListener('click',event=>{
+  const manual=event.target.closest('[data-scanner-manual]');
+  if(manual){continueWithManualProduct();return;}
   const button=event.target.closest('[data-scanner-match]');
   if(button)selectScannerMatch(Number(button.dataset.scannerMatch));
 });
+function continueWithManualProduct(){
+  const name=$('productNameSearch').value.trim();
+  if(!name){$('scannerStatus').textContent='Saisis d’abord le nom du produit.';return;}
+  $('sname').value=name;
+  $('adname').value=name;
+  applySellerProfileToStudy();
+  studyCalc();lotScenario();compareSupplierOffers();
+  document.querySelector('[data-go="study"]').click();
+}
 $('startProductScanner').addEventListener('click',startProductScanner);
 $('stopProductScanner').addEventListener('click',stopProductScanner);
 $('lookupProductBarcode').addEventListener('click',lookupProductBarcode);
@@ -1619,6 +1640,7 @@ document.querySelectorAll('[data-search-mode]').forEach(button=>button.addEventL
   else $('productBarcode').focus();
 }));
 $('searchProductName').addEventListener('click',searchProductByName);
+$('scannerContinue').addEventListener('click',()=>{if(!$('sname').value.trim()){$('scannerStatus').textContent='Choisis un résultat ou utilise le bouton « Continuer avec ce produit » après une recherche sans résultat.';return;}document.querySelector('[data-go="study"]').click();});
 $('productNameSearch').addEventListener('keydown',event=>{if(event.key==='Enter')searchProductByName();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopProductScanner();});
 function analyzeProductLink(){

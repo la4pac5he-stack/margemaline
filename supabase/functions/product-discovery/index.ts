@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
         let domain = "";
         try { domain = new URL(String(r.url ?? "")).hostname.replace(/^www\\./, ""); } catch { /* ignore invalid URL */ }
         return { title: String(r.title ?? "").slice(0, 200), snippet: String(r.content ?? "").slice(0, 650), uri: String(r.url ?? ""), domain, source: q.label };
-      }).filter((r: { title: string; uri: string }) => r.title && /^https?:\\/\\//i.test(r.uri));
+      }).filter((r: { title: string; uri: string }) => r.title && (r.uri.startsWith("https://") || r.uri.startsWith("http://")));
     } catch { return []; }
   }));
   const seen = new Set<string>();

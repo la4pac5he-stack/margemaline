@@ -284,3 +284,16 @@ assert.match(html, /id="signupPasswordConfirm"/, 'La page inscription doit confi
 assert.match(html, /password!==confirm/, 'Les mots de passe doivent correspondre avant inscription');
 assert.match(html, /id="gateBackToLogin"/, 'La page inscription doit permettre de revenir à la connexion');
 assert.match(sw, /margemaline-v85/, 'Le cache PWA doit être renouvelé après la page inscription');
+
+
+// Profil vendeur et objectifs recueillis dès l'inscription.
+assert.match(html, /id="signupDisplayName"/, 'L’inscription demande un nom ou nom commercial');
+assert.match(html, /id="signupExperience"/, 'L’inscription recueille l’expérience vendeur');
+assert.match(html, /id="signupStatus"/, 'L’inscription recueille le statut vendeur');
+assert.match(html, /data-signup-channel=/, 'L’inscription permet de choisir les canaux de vente');
+assert.match(html, /id="signupMainGoal"/, 'L’inscription recueille l’objectif principal');
+assert.match(html, /id="signupProfitGoal"/, 'L’inscription recueille le bénéfice mensuel visé');
+assert.match(html, /id="signupBudget"/, 'L’inscription recueille le budget de départ');
+assert.match(html, /onboarding_profile:onboarding/, 'Le profil initial est enregistré dans les métadonnées du compte');
+assert.match(html, /mm_onboarding_profile/, 'Le profil initial est conservé localement');
+assert.match(sw, /margemaline-v86/, 'Le cache PWA doit être renouvelé après le formulaire enrichi');

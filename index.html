@@ -2222,8 +2222,10 @@ el('cloudDownload').addEventListener('click',async()=>{
  }catch(error){status(error.message||'Restauration locale impossible. Les données précédentes ont été protégées.');return;}
  status('Données cloud récupérées, écriture vérifiée et écrans actualisés.');
 });
-const {data:{session}}=await cloud.auth.getSession();
-await showSession(session);
+// Exiger une nouvelle authentification à chaque ouverture de l'application.
+ // Seule la session locale de ce navigateur est fermée ; les données métier locales et cloud ne sont pas supprimées.
+ await cloud.auth.signOut({scope:'local'});
+ await showSession(null);
 if(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery')el('cloudRecovery').classList.remove('hidden');
 cloud.auth.onAuthStateChange((event,next)=>{
  setTimeout(()=>{

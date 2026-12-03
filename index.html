@@ -427,6 +427,17 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <div class="auth-help"><button class="auth-link" id="gateReset" type="button">Mot de passe oublié ?</button></div>
       <p id="authGateStatus" role="status" aria-live="polite">Connecte-toi ou crée ton compte pour continuer.</p>
     </section>
+    <section class="auth-card hidden" id="authSignupPage" aria-labelledby="authSignupTitle">
+      <span class="auth-eyebrow">REJOINDRE MARGEMALINE</span>
+      <h1 id="authSignupTitle">Créer ton compte</h1>
+      <p class="auth-intro">Crée ton espace professionnel pour retrouver tes produits, tes calculs et tes ventes.</p>
+      <label class="field"><span>Adresse e-mail</span><input id="signupEmail" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.com"></label>
+      <label class="field"><span>Mot de passe</span><input id="signupPassword" type="password" autocomplete="new-password" placeholder="8 caractères minimum"></label>
+      <label class="field"><span>Confirmer le mot de passe</span><input id="signupPasswordConfirm" type="password" autocomplete="new-password" placeholder="Répète ton mot de passe"></label>
+      <button class="btn auth-primary" id="gateCreateAccount" type="button">Créer mon compte</button>
+      <button class="btn auth-secondary" id="gateBackToLogin" type="button">Retour à la connexion</button>
+      <p id="authSignupStatus" role="status" aria-live="polite">Tous les champs sont nécessaires.</p>
+    </section>
     <p class="auth-privacy">Tes données restent privées. La synchronisation cloud est contrôlée depuis ton compte.</p>
   </div>
 </div>
@@ -1973,15 +1984,35 @@ el('gateLogin').addEventListener('click',async()=>{
  if(!data.user?.email_confirmed_at){await cloud.auth.signOut();gateStatus('Ton adresse e-mail doit être confirmée. Ouvre le lien reçu par e-mail puis réessaie.');return;}
  await showSession(data.session);
 });
-el('gateSignup').addEventListener('click',async()=>{
- const {email,password}=gateCredentials();
- if(!email||password.length<8){gateStatus('Saisis un e-mail valide et un mot de passe de 8 caractères minimum.');return;}
- gateStatus('Création de ton compte…');
+el('gateSignup').addEventListener('click',()=>{
+ el('authGate').querySelector('.auth-card:not(#authSignupPage)').classList.add('hidden');
+ el('authSignupPage').classList.remove('hidden');
+ el('signupEmail').value=el('gateEmail').value.trim();
+ el('signupPassword').value=el('gatePassword').value;
+ el('signupPasswordConfirm').value='';
+ el('authSignupStatus').textContent='Tous les champs sont nécessaires.';
+ el('signupEmail').focus();
+});
+el('gateBackToLogin').addEventListener('click',()=>{
+ el('authSignupPage').classList.add('hidden');
+ el('authGate').querySelector('.auth-card:not(#authSignupPage)').classList.remove('hidden');
+ gateStatus('Connecte-toi ou crée ton compte pour continuer.');
+});
+el('gateCreateAccount').addEventListener('click',async()=>{
+ const email=el('signupEmail').value.trim();
+ const password=el('signupPassword').value;
+ const confirm=el('signupPasswordConfirm').value;
+ const msg=el('authSignupStatus');
+ if(!email||!el('signupEmail').checkValidity()){msg.textContent='Saisis une adresse e-mail valide.';return;}
+ if(password.length<8){msg.textContent='Le mot de passe doit contenir au moins 8 caractères.';return;}
+ if(password!==confirm){msg.textContent='Les deux mots de passe ne correspondent pas.';return;}
+ msg.textContent='Création de ton compte…';
  const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
- if(error){gateStatus('Création impossible : '+error.message);return;}
- el('gatePassword').value='';
+ if(error){msg.textContent='Création impossible : '+error.message;return;}
+ el('signupPassword').value='';
+ el('signupPasswordConfirm').value='';
  if(data.session?.user?.email_confirmed_at){await showSession(data.session);}
- else gateStatus('Compte créé. Consulte ta boîte e-mail et confirme ton adresse avant de te connecter. Pense à vérifier les courriers indésirables.');
+ else msg.textContent='Compte créé. Consulte ta boîte e-mail et confirme ton adresse avant de te connecter. Pense à vérifier les courriers indésirables.';
 });
 el('gateReset').addEventListener('click',async()=>{
  const {email}=gateCredentials();

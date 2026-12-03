@@ -266,6 +266,6 @@ assert.match(html, /id="gateSignup"/, 'Le portail doit permettre la création de
 assert.match(html, /id="gateReset"/, 'Le portail doit permettre la réinitialisation du mot de passe');
 assert.match(html, /const canEnter=signed&&verified/, 'L’accès au tableau de bord doit exiger une session et une adresse e-mail confirmée');
 assert.match(html, /el\('authGate'\)\.classList\.toggle\('hidden',canEnter\)/, 'Le portail doit rester visible sans compte confirmé');
-assert.match(html, /gatePassword\.length<8/, 'La création depuis le portail doit imposer 8 caractères minimum');
+assert.match(html, /if\(!email\|\|password\.length<8\)/, 'La création depuis le portail doit imposer 8 caractères minimum');
 assert.match(html, /gateStatus\('Compte créé\. Consulte ta boîte e-mail et confirme ton adresse/, 'La création de compte doit demander la confirmation e-mail avant accès');
 assert.match(sw, /margemaline-v83/, 'Le cache PWA doit être renouvelé pour le portail de connexion');

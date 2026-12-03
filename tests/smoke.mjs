@@ -269,3 +269,9 @@ assert.match(html, /el\('authGate'\)\.classList\.toggle\('hidden',canEnter\)/, '
 assert.match(html, /if\(!email\|\|password\.length<8\)/, 'La création depuis le portail doit imposer 8 caractères minimum');
 assert.match(html, /gateStatus\('Compte créé\. Consulte ta boîte e-mail et confirme ton adresse/, 'La création de compte doit demander la confirmation e-mail avant accès');
 assert.match(sw, /margemaline-v83/, 'Le cache PWA doit être renouvelé pour le portail de connexion');
+
+
+// À chaque ouverture, la session persistée localement est fermée afin d'afficher le portail de connexion sans flash.
+assert.match(html, /signOut\(\{scope:'local'\}\)/, 'Une nouvelle ouverture doit demander une authentification explicite');
+assert.match(html, /await showSession\(null\)/, 'Le portail de connexion doit être affiché au démarrage');
+assert.match(sw, /margemaline-v84/, 'Le cache PWA doit être renouvelé après le correctif de session');

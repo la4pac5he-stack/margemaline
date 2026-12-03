@@ -272,9 +272,11 @@ assert.match(html, /msg\.textContent='Compte créé avec ton profil\. Consulte t
 assert.match(sw, /margemaline-v89/, 'Le cache PWA doit être renouvelé pour le portail de connexion');
 
 
-// À chaque ouverture, la session persistée localement est fermée afin d'afficher le portail de connexion sans flash.
-assert.match(html, /signOut\(\{scope:'local'\}\)/, 'Une nouvelle ouverture doit demander une authentification explicite');
-assert.match(html, /await showSession\(null\)/, 'Le portail de connexion doit être affiché au démarrage');
+// La session doit survivre à la fermeture de l'application et ne se fermer que sur action explicite.
+assert.match(html, /persistSession:true/, 'La session Supabase doit être persistée localement');
+assert.match(html, /autoRefreshToken:true/, 'Le renouvellement de session doit être activé');
+assert.doesNotMatch(html, /signOut\(\{scope:'local'\}\)/, 'L’application ne doit pas déconnecter automatiquement à chaque ouverture');
+assert.match(html, /el\('cloudLogout'\)\.addEventListener\('click'/, 'La déconnexion doit rester disponible via le bouton explicite');
 assert.match(sw, /margemaline-v89/, 'Le cache PWA doit être renouvelé après le correctif de session');
 
 

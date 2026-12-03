@@ -386,6 +386,12 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .channel-options input{width:18px;height:18px;flex:0 0 18px;accent-color:#087c72}
 
 /* Portail d'authentification obligatoire avant l'accès à l'espace vendeur */
+
+.auth-step-title{margin:21px 0 9px;padding-top:13px;border-top:1px solid #e8edef;color:#08766e;font-size:11px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase}
+.auth-channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.auth-channel-grid label{display:flex;align-items:center;gap:8px;padding:11px;border:1px solid #dce5e8;border-radius:12px;background:#f8fafb;font-size:12px;font-weight:650}
+.auth-channel-grid input{accent-color:#087f76;width:17px;height:17px}
+#authSignupPage{max-height:calc(100dvh - 48px);overflow-y:auto}
 #authGate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow-y:auto;padding:24px 18px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 85% 12%,#286c70 0,transparent 32%),linear-gradient(145deg,#102d37 0%,#153b46 52%,#102b35 100%);}
 #authGate.hidden{display:none!important}
 .auth-gate-inner{width:min(100%,440px);margin:auto;color:#f8fafc}
@@ -430,11 +436,38 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
     <section class="auth-card hidden" id="authSignupPage" aria-labelledby="authSignupTitle">
       <span class="auth-eyebrow">REJOINDRE MARGEMALINE</span>
       <h1 id="authSignupTitle">Créer ton compte</h1>
-      <p class="auth-intro">Crée ton espace professionnel pour retrouver tes produits, tes calculs et tes ventes.</p>
+      <p class="auth-intro">Quelques informations pour adapter les calculs, les comparaisons et les conseils de l'IA à ton activité.</p>
+      <div class="auth-step-title">1. Ton compte</div>
+      <label class="field"><span>Ton prénom ou nom commercial</span><input id="signupDisplayName" autocomplete="name" placeholder="Ex. Alex ou Ma Boutique"></label>
       <label class="field"><span>Adresse e-mail</span><input id="signupEmail" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.com"></label>
       <label class="field"><span>Mot de passe</span><input id="signupPassword" type="password" autocomplete="new-password" placeholder="8 caractères minimum"></label>
       <label class="field"><span>Confirmer le mot de passe</span><input id="signupPasswordConfirm" type="password" autocomplete="new-password" placeholder="Répète ton mot de passe"></label>
-      <button class="btn auth-primary" id="gateCreateAccount" type="button">Créer mon compte</button>
+      <div class="auth-step-title">2. Ton activité</div>
+      <label class="field"><span>Où exerces-tu principalement ?</span><select id="signupCountry"><option value="France">France</option><option value="Belgique">Belgique</option><option value="Suisse">Suisse</option><option value="Canada">Canada</option><option value="Autre">Autre pays</option></select></label>
+      <label class="field"><span>Où en es-tu dans la revente ?</span><select id="signupExperience"><option value="beginner">Je débute, je prépare mon activité</option><option value="occasional">Je vends occasionnellement</option><option value="regular">Je vends régulièrement</option><option value="professional">J'ai déjà une activité professionnelle</option></select></label>
+      <label class="field"><span>Ton statut</span><select id="signupStatus"><option value="individual">Particulier</option><option value="micro">Micro-entrepreneur</option><option value="company">Société</option><option value="project">En cours de création</option></select></label>
+      <div class="auth-step-title">3. Tes canaux de vente</div>
+      <p class="auth-intro">Sélectionne les plateformes que tu utilises ou souhaites utiliser.</p>
+      <div class="auth-channel-grid">
+        <label><input type="checkbox" data-signup-channel="leboncoin"> Leboncoin</label>
+        <label><input type="checkbox" data-signup-channel="vinted"> Vinted</label>
+        <label><input type="checkbox" data-signup-channel="ebay"> eBay</label>
+        <label><input type="checkbox" data-signup-channel="website"> Mon site internet</label>
+        <label><input type="checkbox" data-signup-channel="shopify"> Shopify</label>
+        <label><input type="checkbox" data-signup-channel="facebook"> Facebook Marketplace</label>
+        <label><input type="checkbox" data-signup-channel="etsy"> Etsy</label>
+        <label><input type="checkbox" data-signup-channel="amazon"> Amazon</label>
+      </div>
+      <div class="auth-step-title">4. Tes objectifs</div>
+      <label class="field"><span>Ton objectif principal</span><select id="signupMainGoal"><option value="extra_income">Gagner un complément de revenu</option><option value="living">Vivre de la revente</option><option value="grow">Développer une activité existante</option><option value="store">Lancer une boutique en ligne</option><option value="test">Tester des produits et des marchés</option></select></label>
+      <div class="grid">
+        <label class="field"><span>Bénéfice mensuel visé (€)</span><input id="signupProfitGoal" type="number" min="0" max="10000000" step="50" placeholder="Ex. 1000"></label>
+        <label class="field"><span>Budget de départ (€)</span><input id="signupBudget" type="number" min="0" max="10000000" step="50" placeholder="Ex. 300"></label>
+      </div>
+      <label class="field"><span>Combien de temps peux-tu consacrer par semaine ?</span><select id="signupTime"><option value="under5">Moins de 5 heures</option><option value="5to10">5 à 10 heures</option><option value="10to20">10 à 20 heures</option><option value="over20">Plus de 20 heures</option></select></label>
+      <label class="field"><span>Quels types de produits t'intéressent ? (facultatif)</span><input id="signupCategories" placeholder="Ex. électronique, maison, mode…"></label>
+      <p class="notice">Ces réponses servent à personnaliser ton expérience. Tu pourras les modifier dans ton profil. Elles ne garantissent aucun revenu.</p>
+      <button class="btn auth-primary" id="gateCreateAccount" type="button">Créer mon compte et mon profil</button>
       <button class="btn auth-secondary" id="gateBackToLogin" type="button">Retour à la connexion</button>
       <p id="authSignupStatus" role="status" aria-live="polite">Tous les champs sont nécessaires.</p>
     </section>
@@ -2003,16 +2036,36 @@ el('gateCreateAccount').addEventListener('click',async()=>{
  const password=el('signupPassword').value;
  const confirm=el('signupPasswordConfirm').value;
  const msg=el('authSignupStatus');
+ const displayName=el('signupDisplayName').value.trim();
+ const channels=[...document.querySelectorAll('[data-signup-channel]:checked')].map(input=>input.dataset.signupChannel);
+ const profitGoal=Number(el('signupProfitGoal').value)||0;
+ const budget=Number(el('signupBudget').value)||0;
+ if(!displayName){msg.textContent='Indique ton prénom ou le nom de ta boutique.';el('signupDisplayName').focus();return;}
  if(!email||!el('signupEmail').checkValidity()){msg.textContent='Saisis une adresse e-mail valide.';return;}
  if(password.length<8){msg.textContent='Le mot de passe doit contenir au moins 8 caractères.';return;}
  if(password!==confirm){msg.textContent='Les deux mots de passe ne correspondent pas.';return;}
- msg.textContent='Création de ton compte…';
- const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ if(profitGoal<0||budget<0){msg.textContent='Les objectifs et budgets doivent être positifs.';return;}
+ const onboarding={
+  displayName,country:el('signupCountry').value,experience:el('signupExperience').value,
+  sellerStatus:el('signupStatus').value,channels,mainGoal:el('signupMainGoal').value,
+  monthlyProfitGoal:profitGoal,startupBudget:budget,weeklyTime:el('signupTime').value,
+  productCategories:el('signupCategories').value.trim(),createdAt:new Date().toISOString()
+ };
+ msg.textContent='Création de ton compte et de ton profil…';
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/',data:{full_name:displayName,onboarding_profile:onboarding}}});
  if(error){msg.textContent='Création impossible : '+error.message;return;}
+ try{
+  const labels={leboncoin:'Leboncoin',vinted:'Vinted',ebay:'eBay',website:'Mon site internet',shopify:'Shopify',facebook:'Facebook Marketplace',etsy:'Etsy',amazon:'Amazon'};
+  const profile={platform:channels.length?labels[channels[0]]:'Autre',channels,fee:0,channelFees:{},charges:0,outbound:0,extra:0,website:''};
+  localStorage.setItem('mm_seller_profile',JSON.stringify(profile));
+  localStorage.setItem('mm_onboarding_profile',JSON.stringify(onboarding));
+  if(typeof loadSellerProfile==='function')loadSellerProfile();
+  if(typeof applySellerProfileToStudy==='function')applySellerProfileToStudy();
+ }catch(storageError){msg.textContent='Compte créé, mais le profil local n’a pas pu être enregistré. Connecte-toi puis complète-le dans Profil.';return;}
  el('signupPassword').value='';
  el('signupPasswordConfirm').value='';
  if(data.session?.user?.email_confirmed_at){await showSession(data.session);}
- else msg.textContent='Compte créé. Consulte ta boîte e-mail et confirme ton adresse avant de te connecter. Pense à vérifier les courriers indésirables.';
+ else msg.textContent='Compte créé avec ton profil. Consulte ta boîte e-mail et confirme ton adresse avant de te connecter. Vérifie aussi les courriers indésirables.';
 });
 el('gateReset').addEventListener('click',async()=>{
  const {email}=gateCredentials();

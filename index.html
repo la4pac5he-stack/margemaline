@@ -413,6 +413,19 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 #authGateStatus{min-height:20px;margin:12px 0 0;font-size:12px;line-height:1.5;color:#53616e;text-align:center}
 .auth-privacy{text-align:center;color:#c5d5d8;font-size:11px;line-height:1.5;margin:16px auto 0;max-width:330px}
 @media(max-width:380px){.auth-card{padding:19px}.auth-brand{margin-bottom:20px}.auth-card h1{font-size:24px}}
+
+/* Mise en avant de l'intelligence artificielle */
+.home-ai-cta{width:100%;display:flex;align-items:flex-start;gap:14px;text-align:left;margin:0 0 14px;padding:17px;border:1px solid #a9d6d0;border-left:5px solid #087c72;border-radius:18px;background:linear-gradient(115deg,#eaf6f4,#fff 72%);color:#173346;cursor:pointer;box-shadow:0 8px 22px rgba(8,124,114,.09)}
+.home-ai-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:#087c72;color:#fff;font-size:27px;box-shadow:0 5px 13px #087c7230}
+.home-ai-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.home-ai-label{font-size:9px;font-weight:850;letter-spacing:1.35px;color:#087c72}
+.home-ai-copy strong{font-size:16px;line-height:1.25;color:#173346}
+.home-ai-copy small{font-size:12px;line-height:1.45;color:#5d7180}
+.home-ai-action{display:inline-flex;align-items:center;gap:7px;margin-top:5px;font-size:12px;font-weight:850;color:#087c72}
+.home-ai-action b{font-size:17px}
+.modern-tabs .scan-tab .scan-tab-icon{font-size:20px!important}
+@media(min-width:650px){.home-ai-cta{max-width:640px;padding:18px}.home-ai-copy strong{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -491,7 +504,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 <nav class="tabs modern-tabs" aria-label="Navigation principale">
   <button class="active" data-tab="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
   <button data-tab="products"><span class="nav-icon">▣</span><span>Articles</span></button>
-  <button class="scan-tab" data-tab="scanner" aria-label="Ouvrir le scanner"><span class="scan-tab-icon">⌕</span><span>Scanner</span></button>
+  <button class="scan-tab" data-tab="scanner" aria-label="Ouvrir le scanner et l’analyse IA"><span class="scan-tab-icon">✦</span><span>Scan + IA</span></button>
   <button data-tab="study"><span class="nav-icon">◈</span><span>Études</span></button>
   <button data-tab="plans"><span class="nav-icon">✦</span><span>Offres</span></button>
   <button data-tab="profile"><span class="nav-icon">◉</span><span>Profil</span></button>
@@ -511,6 +524,10 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
     <span class="home-scan-orbit"><span>⌕</span></span>
     <span class="home-scan-copy"><strong>Scanner un produit</strong><small>Identifie, recherche et estime sa rentabilité</small></span>
     <span class="home-scan-arrow">→</span>
+  </button>
+  <button class="home-ai-cta" data-go="scanner" type="button" aria-label="Découvrir l’analyse IA">
+    <span class="home-ai-icon" aria-hidden="true">✦</span>
+    <span class="home-ai-copy"><span class="home-ai-label">MARGEMALINE INTELLIGENCE</span><strong>Fais travailler l’IA pour toi</strong><small>Compare 5 marchés, recherche des fournisseurs et estime ta rentabilité selon ton profil.</small><span class="home-ai-action">Découvrir l’analyse IA <b>→</b></span></span>
   </button>
   <div class="quick-actions">
     <button class="quick-action" data-go="calc"><span>％</span><strong>Calculer</strong><small>Ma marge</small></button>

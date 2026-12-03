@@ -73,7 +73,7 @@ assert.match(html, /Math\.max\(0,Number\(item\.cost\)\|\|0\)\*Math\.max\(0,Numbe
 assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le raccourci stock doit afficher en premier les articles les plus bas');
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
-assert.match(sw, /margemaline-v89/, 'Le cache doit être versionné après la couche IA');
+assert.match(sw, /margemaline-v90/, 'Le cache doit être versionné après la couche IA');
 assert.match(sw, /CACHE_PREFIX/);
 assert.match(sw, /margemaline-v89/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
@@ -300,3 +300,7 @@ assert.match(html, /id="signupBudget"/, 'L’inscription recueille le budget de 
 assert.match(html, /onboarding_profile:onboarding/, 'Le profil initial est enregistré dans les métadonnées du compte');
 assert.match(html, /mm_onboarding_profile/, 'Le profil initial est conservé localement');
 assert.match(sw, /margemaline-v89/, 'Le cache PWA doit être renouvelé après le formulaire enrichi');
+
+assert.match(html, /data-scanner-manual/, 'Un produit absent du catalogue doit pouvoir être étudié manuellement');
+assert.match(html, /scanner-no-match/, 'Le message sans résultat doit être visible et explicite');
+assert.match(html, /Continuer avec ce produit/, 'Le parcours manuel doit permettre de continuer sans fiche catalogue');

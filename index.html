@@ -799,6 +799,8 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
     <div class="grid">
       <label class="field"><span>Prix d'achat fournisseur (€)</span><input id="scost" type="number" min="0" step=".01" placeholder="À récupérer du lien ou de l’offre"></label>
       <label class="field"><span>Livraison fournisseur (€)</span><input id="sinbound" type="number" min="0" step=".01" placeholder="Selon le fournisseur"></label>
+      <label class="field"><span>Droits d'importation (%)</span><input id="simportDuty" type="number" min="0" max="100" step=".1" value="0" placeholder="Selon le code douanier"></label>
+      <label class="field"><span>TVA non récupérable (%)</span><input id="simportVat" type="number" min="0" max="100" step=".1" value="0" placeholder="Selon ton régime de TVA"></label>
       <label class="field"><span>Prix de vente envisagé (€)</span><input id="ssell" type="number" min="0" step=".01" placeholder="Prix observé ou estimé"></label>
       <label class="field" style="display:none"><span>Frais du profil</span><input id="sfee" type="number" min="0" max="100" step=".1" placeholder="Profil automatique"></label>
       <label class="field" style="display:none"><span>Frais du profil</span><input id="soutbound" type="number" min="0" step=".01" placeholder="Profil automatique"></label>
@@ -1402,7 +1404,7 @@ $('copyAd').addEventListener('click',async()=>{
   catch(error){$('adtext').select();const copied=document.execCommand('copy');alert(copied?'Annonce copiée !':'Copie impossible sur ce navigateur.');}
 });
 
-const studyInputIds=['scost','sinbound','ssell','sfee','soutbound','sextra','scharges','scompetitor','smarketSold','smarketListings','ssourceChecked'];
+const studyInputIds=['scost','sinbound','simportDuty','simportVat','ssell','sfee','soutbound','sextra','scharges','scompetitor','smarketSold','smarketListings','ssourceChecked'];
 const SELLER_PROFILE_KEY='mm_seller_profile';
 function getSellerProfile(){
   try{return JSON.parse(localStorage.getItem(SELLER_PROFILE_KEY)||'{}')||{};}catch(error){return {};}
@@ -1837,7 +1839,12 @@ function studyCalc(){
   const extra=Math.max(0,Number($('sextra').value)||0);
   const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
   const competitor=Math.max(0,Number($('scompetitor').value)||0);
-  const landed=cost+inbound;
+  const dutyRate=Math.min(100,Math.max(0,Number($('simportDuty')?.value)||0))/100;
+  const vatRate=Math.min(100,Math.max(0,Number($('simportVat')?.value)||0))/100;
+  const importBase=cost+inbound;
+  const duty=importBase*dutyRate;
+  const nonRecoverableVat=(importBase+duty)*vatRate;
+  const landed=importBase+duty+nonRecoverableVat;
   const totalCost=landed+outbound+extra;
   const rate=Math.max(0,1-(fee+charges)/100);
   const profit=sell*rate-totalCost;
@@ -1851,7 +1858,7 @@ function studyCalc(){
     comparison.innerHTML=activeChannels.length?'<div class="channel-profit-list">'+activeChannels.map(key=>{const channelFee=Math.min(100,Math.max(0,Number(channelFees[key]??profile.fee??0)));const channelRate=Math.max(0,1-(channelFee+charges)/100);const channelProfit=sell*channelRate-totalCost;return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5ecec"><span>'+escapeHtml(SALES_CHANNEL_LABELS[key]||key)+' <small class="muted">('+channelFee.toFixed(1).replace('.',',')+' %)</small></span><strong>'+euro(channelProfit)+'</strong></div>';}).join('')+'</div>':'Configure tes réseaux dans l’onglet Profil.';
   }
   $('studyProfit').textContent=euro(profit);
-  $('studyDetails').textContent='Marge estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' %'+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
+  $('studyDetails').textContent='Marge estimée : '+margin.toFixed(1).replace('.',',')+' % · Retour sur coût : '+roi.toFixed(1).replace('.',',')+' % · Douane : '+euro(duty)+' · TVA non récupérable : '+euro(nonRecoverableVat)+(competitor?' · Écart vs concurrent : '+euro(sell-competitor):'');
   $('studyVerdict').innerHTML=profit<=0?'<span class="pill" style="background:#fee4e2;color:#b42318">À éviter</span>':margin<15?'<span class="pill">Marge trop faible</span>':margin<25?'<span class="pill">À vérifier</span>':'<span class="pill">Bon potentiel sur le papier</span>';
   $('studyRecommendation').textContent=rate<=0
     ?'Attention : les frais de plateforme et charges absorbent 100 % ou plus du prix de vente. Corrige les taux avant de prendre une décision.'
@@ -2301,7 +2308,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   product:{name:productName,barcode,condition:'À confirmer',purchasePrice:Number(el('scost')?.value)||null,resalePrice:Number(el('ssell')?.value)||null},
   sellerProfile:{...(sellerProfile||{}),channels:Array.isArray(sellerProfile?.channels)?sellerProfile.channels:[],primaryChannel:sellerProfile?.platform||'Autre'},
   onboardingProfile:onboardingProfile&&typeof onboardingProfile==='object'?onboardingProfile:{},
-  sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
+  sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0,importDutyPercent:Number(el('simportDuty')?.value)||0,nonRecoverableVatPercent:Number(el('simportVat')?.value)||0,inboundShipping:Number(el('sinbound')?.value)||0},
   targetCountries:['France','China','United States','Germany','Spain']
  };
  button.disabled=true;resultBox.textContent='';statusBox.textContent='Recherche web et analyse des offres en cours… Cela peut prendre une minute.';
@@ -2311,7 +2318,7 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
   if(!data?.ok)throw new Error(data?.error||'Le service IA n’a pas pu répondre.');
   const report=String(data.report||'Aucun rapport retourné.');
   resultBox.textContent=report;
-  const cost=Math.max(0,Number(el('scost')?.value)||0)+Math.max(0,Number(el('sinbound')?.value)||0)+Math.max(0,Number(el('soutbound')?.value)||0)+Math.max(0,Number(el('sextra')?.value)||0);
+  const purchase=Math.max(0,Number(el('scost')?.value)||0),inbound=Math.max(0,Number(el('sinbound')?.value)||0),importBase=purchase+inbound,duty=importBase*Math.min(100,Math.max(0,Number(el('simportDuty')?.value)||0))/100,vat=(importBase+duty)*Math.min(100,Math.max(0,Number(el('simportVat')?.value)||0))/100; const cost=importBase+duty+vat+Math.max(0,Number(el('soutbound')?.value)||0)+Math.max(0,Number(el('sextra')?.value)||0);
   const sell=Math.max(0,Number(el('ssell')?.value)||0);
   const fee=Math.min(100,Math.max(0,Number(el('sfee')?.value)||0));
   const charges=Math.min(100,Math.max(0,Number(el('scharges')?.value)||0));

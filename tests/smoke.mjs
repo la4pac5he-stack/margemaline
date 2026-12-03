@@ -73,9 +73,9 @@ assert.match(html, /Math\.max\(0,Number\(item\.cost\)\|\|0\)\*Math\.max\(0,Numbe
 assert.match(html, /productSortMode='stock';\s*productFilterMode='all';/, 'Le raccourci stock doit afficher en premier les articles les plus bas');
 assert.match(html, /\.slice\(0,5\)/, 'L’historique rapide doit rester limité aux cinq dernières ventes');
 assert.match(html, /Frais '\+euro\(sale\.fees\|\|0\)/, 'Les frais réels doivent apparaître dans les dernières ventes');
-assert.match(sw, /margemaline-v87/, 'Le cache doit être versionné après la couche IA');
+assert.match(sw, /margemaline-v88/, 'Le cache doit être versionné après la couche IA');
 assert.match(sw, /CACHE_PREFIX/);
-assert.match(sw, /margemaline-v87/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
+assert.match(sw, /margemaline-v88/, 'Le cache doit être versionné après l’ajout de l’historique cloud');
 assert.ok(sw.includes("'./i18n.js'"), 'Le script de traduction doit être préchargé hors connexion');
 assert.ok(html.includes('<script src="i18n.js" defer></script>'), 'Le script multilingue doit être chargé dans l’application');
 assert.match(sw, /key\.startsWith\(CACHE_PREFIX\)/, 'Le nettoyage ne doit viser que les caches MargeMaline');
@@ -220,13 +220,13 @@ assert.match(html, /primaryChannel:sellerProfile\?\.platform/, 'Le canal princip
 assert.match(html, /id="profileWebsite"/, 'Le site personnel doit pouvoir être renseigné pour filtrer les recherches');
 assert.match(html, /\['profileWebsite','website'\]/, 'L’adresse du site personnel doit être sauvegardée et restaurée');
 assert.match(html, /Profil enregistré : /, 'La confirmation doit récapituler les réseaux actifs');
-assert.match(sw, /margemaline-v87/, 'Le cache doit être versionné pour le profil multi-canaux');
+assert.match(sw, /margemaline-v88/, 'Le cache doit être versionné pour le profil multi-canaux');
 
 assert.ok(html.slice(html.indexOf('<section id="profile"'), html.indexOf('<section id="plans"')).includes('Configurer mon profil vendeur'), 'Les réglages vendeur doivent être dans l’onglet Profil');
 assert.doesNotMatch(html.slice(html.indexOf('<section id="study"'), html.indexOf('<section id="profile"')), /Réglages vendeur|Mes réseaux de distribution|profileFee/, 'L’étude ne doit plus contenir les réglages du profil vendeur');
 assert.doesNotMatch(html, /<[^>]+id="autoProfileSummary"/, 'Le résumé encombrant des frais ne doit plus apparaître dans l’étude');
 assert.ok(html.includes('<label class="field" style="display:none"><span>Frais du profil</span><input id="sfee"'), 'Les frais du profil doivent rester présents mais masqués dans l’étude');
-assert.match(sw, /margemaline-v87/, 'Le cache doit être versionné après le déplacement du profil vendeur');
+assert.match(sw, /margemaline-v88/, 'Le cache doit être versionné après le déplacement du profil vendeur');
 
 assert.match(html, /const navigationTab=tab==='account'\?'profile':tab==='research'\?'scanner':tab/, 'Les écrans secondaires doivent conserver leur onglet parent actif');
 assert.match(html, /id="channelFeeSettings"/, 'Le profil doit afficher les commissions propres à chaque canal');
@@ -269,13 +269,13 @@ assert.match(html, /const canEnter=signed&&verified/, 'L’accès au tableau de 
 assert.match(html, /el\('authGate'\)\.classList\.toggle\('hidden',canEnter\)/, 'Le portail doit rester visible sans compte confirmé');
 assert.match(html, /if\(!email\|\|password\.length<8\)/, 'La création depuis le portail doit imposer 8 caractères minimum');
 assert.match(html, /msg\.textContent='Compte créé avec ton profil\. Consulte ta boîte e-mail et confirme ton adresse/, 'La création de compte doit demander la confirmation e-mail avant accès');
-assert.match(sw, /margemaline-v87/, 'Le cache PWA doit être renouvelé pour le portail de connexion');
+assert.match(sw, /margemaline-v88/, 'Le cache PWA doit être renouvelé pour le portail de connexion');
 
 
 // À chaque ouverture, la session persistée localement est fermée afin d'afficher le portail de connexion sans flash.
 assert.match(html, /signOut\(\{scope:'local'\}\)/, 'Une nouvelle ouverture doit demander une authentification explicite');
 assert.match(html, /await showSession\(null\)/, 'Le portail de connexion doit être affiché au démarrage');
-assert.match(sw, /margemaline-v87/, 'Le cache PWA doit être renouvelé après le correctif de session');
+assert.match(sw, /margemaline-v88/, 'Le cache PWA doit être renouvelé après le correctif de session');
 
 
 // Page d'inscription dédiée, avec confirmation du mot de passe.
@@ -284,7 +284,7 @@ assert.match(html, /id="gateCreateAccount"/, 'La page inscription doit avoir un 
 assert.match(html, /id="signupPasswordConfirm"/, 'La page inscription doit confirmer le mot de passe');
 assert.match(html, /password!==confirm/, 'Les mots de passe doivent correspondre avant inscription');
 assert.match(html, /id="gateBackToLogin"/, 'La page inscription doit permettre de revenir à la connexion');
-assert.match(sw, /margemaline-v87/, 'Le cache PWA doit être renouvelé après la page inscription');
+assert.match(sw, /margemaline-v88/, 'Le cache PWA doit être renouvelé après la page inscription');
 
 
 // Profil vendeur et objectifs recueillis dès l'inscription.
@@ -297,4 +297,4 @@ assert.match(html, /id="signupProfitGoal"/, 'L’inscription recueille le béné
 assert.match(html, /id="signupBudget"/, 'L’inscription recueille le budget de départ');
 assert.match(html, /onboarding_profile:onboarding/, 'Le profil initial est enregistré dans les métadonnées du compte');
 assert.match(html, /mm_onboarding_profile/, 'Le profil initial est conservé localement');
-assert.match(sw, /margemaline-v87/, 'Le cache PWA doit être renouvelé après le formulaire enrichi');
+assert.match(sw, /margemaline-v88/, 'Le cache PWA doit être renouvelé après le formulaire enrichi');

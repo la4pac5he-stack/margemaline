@@ -257,3 +257,15 @@ assert.match(cloudBackupMigration, /security definer/i, 'Le déclencheur d’his
 assert.match(cloudHardeningMigration, /set search_path = ''/i, 'Le déclencheur SECURITY DEFINER doit utiliser un search_path vide');
 assert.match(cloudHardeningMigration, /auth\.uid\(\)/, 'Le contrôle du propriétaire doit rester explicite après durcissement');
 assert.match(cloudHardeningMigration, /public\.user_workspace_backups/, 'Les tables utilisées par le déclencheur doivent être qualifiées');
+
+
+// Portail d'authentification obligatoire avant accès au tableau de bord.
+assert.match(html, /id="authGate"/, 'Un écran de connexion doit être affiché avant l’application');
+assert.match(html, /id="gateLogin"/, 'Le portail doit permettre la connexion');
+assert.match(html, /id="gateSignup"/, 'Le portail doit permettre la création de compte');
+assert.match(html, /id="gateReset"/, 'Le portail doit permettre la réinitialisation du mot de passe');
+assert.match(html, /const canEnter=signed&&verified/, 'L’accès au tableau de bord doit exiger une session et une adresse e-mail confirmée');
+assert.match(html, /el\('authGate'\)\.classList\.toggle\('hidden',canEnter\)/, 'Le portail doit rester visible sans compte confirmé');
+assert.match(html, /gatePassword\.length<8/, 'La création depuis le portail doit imposer 8 caractères minimum');
+assert.match(html, /gateStatus\('Compte créé\. Consulte ta boîte e-mail et confirme ton adresse/, 'La création de compte doit demander la confirmation e-mail avant accès');
+assert.match(sw, /margemaline-v83/, 'Le cache PWA doit être renouvelé pour le portail de connexion');

@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
   const pricePattern = /(?:€|EUR|US\$|\$|USD|¥|元|CNY|£|GBP)\s?\d[\d.,\s]{0,12}|\d[\d.,\s]{0,12}\s?(?:€|EUR|US\$|\$|USD|¥|元|CNY|£|GBP)/gi;
   const parsePriceValue = (raw: string): number | null => {
     let value = raw.replace(/[^0-9.,]/g, "");
-    if (!value || !/\\d/.test(value)) return null;
+    if (!value || !/\d/.test(value)) return null;
     const comma = value.lastIndexOf(","), dot = value.lastIndexOf(".");
     if (comma >= 0 && dot >= 0) {
       const decimal = Math.max(comma, dot);
@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
       const data = await response.json();
       const items = (data.results ?? []).map((r: Record<string, unknown>) => {
         let domain = "";
-        try { domain = new URL(String(r.url ?? "")).hostname.replace(/^www\\./, ""); } catch { /* ignore invalid URL */ }
+        try { domain = new URL(String(r.url ?? "")).hostname.replace(/^www\./, ""); } catch { /* ignore invalid URL */ }
         const title = String(r.title ?? "").slice(0, 200);
         const snippet = String(r.content ?? "").slice(0, 900);
         const prices = [...new Set((title + " " + snippet).match(pricePattern) ?? [])].slice(0, 5);

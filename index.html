@@ -314,6 +314,13 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .scanner-heading p{color:#718087;line-height:1.5}
 #scannerStatus{font-size:16px;line-height:1.6;font-weight:650;color:#fff;background:#ffffff16;border:1px solid #ffffff35;border-radius:16px;padding:15px;margin-top:16px}
 #scannerMatches:empty{display:none}
+.scanner-web-result{margin:10px 0;padding:10px;border:1px solid #dce9e6;border-radius:16px;background:#fff}
+.scanner-web-result .scanner-match{width:100%;border:0;background:#fff;text-align:left;color:#20373d}
+.scanner-web-result .scanner-match-copy small{display:block;white-space:normal;line-height:1.45;margin-top:5px}
+.scanner-result-link{display:inline-block;margin:7px 0 2px 54px;color:#087f75;font-size:14px;font-weight:750;text-decoration:underline}
+.scanner-searching{padding:18px;border-radius:16px;background:#fff;color:#20373d;font-size:17px;font-weight:800}
+.scanner-searching span{display:block;margin-top:7px;font-size:14px;line-height:1.5;font-weight:500;color:#52666b}
+#scannerStatus{font-size:16px;line-height:1.6;font-weight:650;color:#fff;background:#ffffff16;border:1px solid #ffffff35;border-radius:16px;padding:15px;margin-top:16px}
 .scanner-no-match{padding:17px;border-radius:18px;background:#fff;color:#20373d;border:2px solid #e1b45c;margin-top:12px}
 .scanner-no-match strong{display:block;font-size:18px;line-height:1.3}
 .scanner-no-match p{font-size:15px;line-height:1.55;color:#52666b;margin:8px 0 14px}
@@ -1509,7 +1516,7 @@ const scannerSources=[
 const scannerFields='product_name,product_name_fr,brands,image_front_url,image_url,categories,quantity';
 function renderScannerMatches(matches){
   scannerMatchesData=matches;
-  $('scannerMatches').innerHTML=matches.map((m,i)=>'<button type="button" class="scanner-match" data-scanner-match="'+i+'">'+(m.image?'<img src="'+escapeHtml(m.image)+'" alt="" loading="lazy">':'<span class="scanner-match-placeholder">▣</span>')+'<span class="scanner-match-copy"><strong>'+escapeHtml(m.name)+'</strong><small>'+escapeHtml(m.brand||'Marque non renseignée')+' · '+escapeHtml(m.source)+'</small>'+(m.quantity?'<small>'+escapeHtml(m.quantity)+'</small>':'')+'</span><span class="scanner-match-arrow">Choisir →</span></button>').join('');
+  $('scannerMatches').innerHTML=matches.map((m,i)=>'<article class="scanner-web-result"><button type="button" class="scanner-match" data-scanner-match="'+i+'"><span class="scanner-match-placeholder">✦</span><span class="scanner-match-copy"><strong>'+escapeHtml(m.name)+'</strong><small>'+escapeHtml(m.brand||'Source web')+' · '+escapeHtml(m.source||'Recherche Web')+'</small>'+(m.quantity?'<small>'+escapeHtml(m.quantity)+'</small>':'')+'</span><span class="scanner-match-arrow">Utiliser →</span></button>'+(m.uri?'<a class="scanner-result-link" href="'+escapeHtml(m.uri)+'" target="_blank" rel="noopener noreferrer">Voir la page source ↗</a>':'')+'</article>').join('');
 }
 function selectScannerMatch(index){
   const chosen=scannerMatchesData[index];if(!chosen)return;
@@ -1570,43 +1577,35 @@ function scoreScannerMatch(match,queryTokens,query){
 }
 async function searchProductByName(){
   const term=$('productNameSearch').value.trim();
-  const queryTokens=scannerQueryTokens(term);
-  if(queryTokens.length===0){$('scannerStatus').textContent='Saisis un nom de produit, une marque ou un modèle.';$('productNameSearch').focus();return;}
-  $('scannerStatus').textContent='Recherche des produits correspondant à « '+term+' »…';
-  $('scannerMatches').textContent='';
-  const q=term.toLocaleLowerCase();
-  const sources=[scannerSources[1]];
-  if(/aliment|boisson|fromage|lait|eau|cafe|café|chocolat|pate|pâtes|huile|biscuit|food|drink/.test(q))sources.push(scannerSources[0]);
-  if(/creme|crème|maquillage|parfum|shampoo|shampoing|beaute|beauté|cosmetique|cosmétique|nivea|make.?up/.test(q))sources.push(scannerSources[2]);
-  if(/chien|chat|croquette|animal|pet|dog|cat/.test(q))sources.push(scannerSources[3]);
-  const results=await Promise.all(sources.map(async source=>{
-    try{
-      const url=source.url+'/api/v2/search?search_terms='+encodeURIComponent(term)+'&fields='+scannerFields+'&page_size=30&json=1';
-      const response=await fetch(url,{signal:AbortSignal.timeout(9000)});
-      if(!response.ok)throw new Error('HTTP '+response.status);
-      const data=await response.json();
-      return (data.products||[]).map(p=>{
-        const name=p.product_name_fr||p.product_name||'';
-        return name.trim()?{source:source.name,name,brand:p.brands||'',image:p.image_front_url||p.image_url||'',category:p.categories||'',quantity:p.quantity||''}:null;
-      }).filter(Boolean);
-    }catch(error){return [];}
-  }));
-  const unique=new Map();
-  results.flat().forEach(m=>{
-    const key=(m.brand+' '+m.name).toLocaleLowerCase().replace(/\s+/g,' ').trim();
-    const score=scoreScannerMatch(m,queryTokens,term);
-    if(score<5)return;
-    const previous=unique.get(key);
-    if(!previous||score>previous.score)unique.set(key,{...m,score});
-  });
-  const matches=[...unique.values()].sort((a,b)=>b.score-a.score).slice(0,12).map(({score,...match})=>match);
-  if(!matches.length){
-    $('scannerStatus').textContent='Aucune fiche catalogue trouvée pour « '+term+' ». Ce catalogue ne couvre pas tous les produits, notamment certains téléphones et appareils électroniques.';
-    $('scannerMatches').innerHTML='<div class="scanner-no-match"><strong>Tu peux quand même étudier ce produit</strong><p>Le nom que tu as saisi sera repris automatiquement dans ton étude de rentabilité. Tu pourras compléter les prix et lancer ensuite l’analyse IA.</p><button type="button" class="btn" data-scanner-manual>Continuer avec « '+escapeHtml(term)+' » →</button></div>';
-    return;
-  }
-  $('scannerStatus').textContent=matches.length+' résultat(s) pertinents. Vérifie le modèle et la variante avant de choisir.';
-  renderScannerMatches(matches);
+  if(term.length<2){$('scannerStatus').textContent='Saisis au moins deux caractères pour lancer la recherche.'; $('productNameSearch').focus();return;}
+  const button=$('searchProductName');
+  button.disabled=true;
+  $('scannerStatus').textContent='✦ L’IA recherche « '+term+' » sur le Web : produits, références et boutiques…';
+  $('scannerMatches').innerHTML='<div class="scanner-searching">Recherche Web en cours…<span>Nous interrogeons plusieurs pages pour retrouver ce produit.</span></div>';
+  try{
+    const {data,error}=await cloud.functions.invoke('product-discovery',{body:{query:term}});
+    if(error)throw error;
+    if(!data?.ok)throw new Error(data?.error||'La recherche Web n’a pas répondu.');
+    const matches=(Array.isArray(data.results)?data.results:[]).map(r=>({
+      source:r.domain||'Web',
+      name:r.title||term,
+      brand:r.domain||'Source Web',
+      image:'',
+      category:'',
+      quantity:r.snippet||'',
+      uri:r.uri||''
+    }));
+    if(!matches.length){
+      $('scannerStatus').textContent='Aucun résultat Web pour « '+term+' ». Essaie avec une marque ou une référence plus précise.';
+      $('scannerMatches').innerHTML='<div class="scanner-no-match"><strong>Le moteur Web n’a retourné aucune page.</strong><p>Tu peux tout de même lancer une étude avec ce nom, sans inventer de fiche produit.</p><button type="button" class="btn" data-scanner-manual>Continuer avec « '+escapeHtml(term)+' » →</button></div>';
+      return;
+    }
+    $('scannerStatus').textContent=matches.length+' pages trouvées sur le Web pour « '+term+' ». '+(data.aiNote||data.message||'Vérifie les références et les prix sur les pages sources.');
+    renderScannerMatches(matches);
+  }catch(error){
+    $('scannerStatus').textContent='La recherche Web a échoué : '+(error.message||'erreur inconnue')+'. Vérifie ta connexion et la configuration du moteur.';
+    $('scannerMatches').innerHTML='<div class="scanner-no-match"><strong>Recherche Web indisponible</strong><p>Tu peux quand même étudier ton produit manuellement.</p><button type="button" class="btn" data-scanner-manual>Continuer avec « '+escapeHtml(term)+' » →</button></div>';
+  }finally{button.disabled=false;}
 }
 $('scannerMatches').addEventListener('click',event=>{
   const manual=event.target.closest('[data-scanner-manual]');

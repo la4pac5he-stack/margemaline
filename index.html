@@ -868,7 +868,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <div class="actions"><button class="btn" id="saveSupplierOffers">💾 Enregistrer cette comparaison</button></div>
       <h3 style="margin-top:14px">Mes comparaisons enregistrées</h3>
       <div id="savedSupplierOffers" class="muted">Aucune comparaison enregistrée.</div>
-      <p class="notice">Pense à inclure les éventuels frais de douane, TVA à l'importation, conversion et contrôle qualité dans « Autres frais ». Les délais et la fiabilité du vendeur restent à vérifier.</p>
+      <p class="notice">Les droits de douane et la TVA non récupérable sont calculés séparément selon les taux saisis. Ajoute dans « Autres frais » la conversion, le contrôle qualité et les coûts non renseignés. Les délais et la fiabilité du vendeur restent à vérifier.</p>
     </div>
     <div class="card" style="margin-top:12px">
       <h3>🧭 Vérification du marché</h3>
@@ -1777,6 +1777,8 @@ $('searchEbaySold').addEventListener('click',()=>{if(ensureChannelSelected('ebay
 
 function getCurrentSupplierOffers(){
   const sell=Math.max(0,Number($('ssell').value)||0);
+  const dutyRate=Math.min(100,Math.max(0,Number($('simportDuty')?.value)||0))/100;
+  const vatRate=Math.min(100,Math.max(0,Number($('simportVat')?.value)||0))/100;
   const fee=Math.min(100,Math.max(0,Number($('sfee').value)||0));
   const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
   const outbound=Math.max(0,Number($('soutbound').value)||0);
@@ -1808,7 +1810,7 @@ function renderSavedSupplierOffers(){
 $('saveSupplierOffers').addEventListener('click',()=>{
   const offers=getCurrentSupplierOffers();
   if(!offers.length){alert('Renseigne au moins un prix fournisseur avant d’enregistrer.');return;}
-  const item={id:Date.now(),product:$('sname').value.trim()||'Produit sans nom',sell:Number($('ssell').value)||0,fee:Number($('sfee').value)||0,charges:Number($('scharges').value)||0,outbound:Number($('soutbound').value)||0,extraSale:Number($('sextra').value)||0,offers};
+  const item={id:Date.now(),product:$('sname').value.trim()||'Produit sans nom',sell:Number($('ssell').value)||0,fee:Number($('sfee').value)||0,charges:Number($('scharges').value)||0,importDutyPercent:Number($('simportDuty').value)||0,nonRecoverableVatPercent:Number($('simportVat').value)||0,outbound:Number($('soutbound').value)||0,extraSale:Number($('sextra').value)||0,offers};
   const updated=[...supplierOffers,item];
   if(writeList('mm_supplier_offers',updated)){supplierOffers=updated;renderSavedSupplierOffers();alert('Comparaison enregistrée. Elle sera conservée sur cet appareil et incluse dans tes sauvegardes.');}
 });
@@ -1828,13 +1830,17 @@ function compareSupplierOffers(){
     const shipping=Math.max(0,Number($('offerShip'+i).value)||0);
     const other=Math.max(0,Number($('offerExtra'+i).value)||0);
     const entered=['offerPrice'+i,'offerShip'+i,'offerExtra'+i].some(id=>$(id).value.trim()!=='');
-    return {name,price,shipping,other,total:price+shipping+other,profit:sell*rate-(price+shipping+other+outbound+extraSale),entered};
+    const importBase=price+shipping;
+    const duty=importBase*dutyRate;
+    const vat=(importBase+duty)*vatRate;
+    const landed=importBase+duty+vat;
+    return {name,price,shipping,other,duty,vat,total:landed+other,profit:sell*rate-(landed+other+outbound+extraSale),entered};
   }).filter(o=>o.entered);
   offers.sort((a,b)=>a.total-b.total);
   $('supplierComparison').innerHTML=offers.length?offers.map((o,i)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span><strong>'+(i===0?'🥇 ':'')+escapeHtml(o.name)+'</strong><br><small class="muted">Article '+euro(o.price)+' + livraison '+euro(o.shipping)+' + douane '+euro(o.duty)+' + TVA non récupérable '+euro(o.vat)+' + autres '+euro(o.other)+'</small></span><span style="text-align:right"><strong>'+euro(o.total)+'</strong><br><small class="muted">Bénéfice estimé '+euro(o.profit)+'</small></span></div>').join(''):'Renseigne au moins un fournisseur et son prix.';
 }
 [1,2,3].forEach(i=>['offerName','offerPrice','offerShip','offerExtra'].forEach(prefix=>$(prefix+i).addEventListener('input',compareSupplierOffers)));
-['ssell','sfee','scharges','soutbound','sextra'].forEach(id=>$(id).addEventListener('input',compareSupplierOffers));
+['ssell','sfee','scharges','simportDuty','simportVat','soutbound','sextra'].forEach(id=>$(id).addEventListener('input',compareSupplierOffers));
 
 function studyCalc(){
   const cost=Math.max(0,Number($('scost').value)||0);

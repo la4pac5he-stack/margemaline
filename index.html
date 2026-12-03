@@ -816,7 +816,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <div class="guardrail-result" id="guardrailResult">
         <div class="guardrail-empty">Renseigne ton prix de vente et tes frais pour obtenir ton prix maximum d'achat.</div>
       </div>
-      <small>Estimation basée sur les frais saisis. Les taxes, retours, douanes et coûts non renseignés ne sont pas inclus.</small>
+      <small>Estimation basée sur les frais saisis. Les taux de douane et de TVA non récupérable sont à renseigner selon le produit, son origine et ton régime fiscal. Les retours et coûts non renseignés restent exclus.</small>
     </section>
     <section class="buying-safety" id="buyingSafety">
       <div class="safety-kicker">🛡️ LE DERNIER CONTRÔLE AVANT PAIEMENT</div>
@@ -1788,7 +1788,11 @@ function getCurrentSupplierOffers(){
     const price=Math.max(0,Number($('offerPrice'+i).value)||0);
     const shipping=Math.max(0,Number($('offerShip'+i).value)||0);
     const other=Math.max(0,Number($('offerExtra'+i).value)||0);
-    return {name,price,shipping,other,total:price+shipping+other,profit:sell*rate-(price+shipping+other+outbound+extraSale),entered};
+    const importBase=price+shipping;
+    const duty=importBase*dutyRate;
+    const vat=(importBase+duty)*vatRate;
+    const landed=importBase+duty+vat;
+    return {name,price,shipping,other,duty,vat,total:landed+other,profit:sell*rate-(landed+other+outbound+extraSale),entered};
   }).filter(o=>o.entered);
 }
 function renderSavedSupplierOffers(){
@@ -1815,6 +1819,8 @@ function compareSupplierOffers(){
   const charges=Math.min(100,Math.max(0,Number($('scharges').value)||0));
   const outbound=Math.max(0,Number($('soutbound').value)||0);
   const extraSale=Math.max(0,Number($('sextra').value)||0);
+  const dutyRate=Math.min(100,Math.max(0,Number($('simportDuty')?.value)||0))/100;
+  const vatRate=Math.min(100,Math.max(0,Number($('simportVat')?.value)||0))/100;
   const rate=Math.max(0,1-(fee+charges)/100);
   const offers=[1,2,3].map(i=>{
     const name=$('offerName'+i).value.trim()||'Fournisseur '+i;
@@ -1825,7 +1831,7 @@ function compareSupplierOffers(){
     return {name,price,shipping,other,total:price+shipping+other,profit:sell*rate-(price+shipping+other+outbound+extraSale),entered};
   }).filter(o=>o.entered);
   offers.sort((a,b)=>a.total-b.total);
-  $('supplierComparison').innerHTML=offers.length?offers.map((o,i)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span><strong>'+(i===0?'🥇 ':'')+escapeHtml(o.name)+'</strong><br><small class="muted">Article '+euro(o.price)+' + livraison '+euro(o.shipping)+' + autres '+euro(o.other)+'</small></span><span style="text-align:right"><strong>'+euro(o.total)+'</strong><br><small class="muted">Bénéfice estimé '+euro(o.profit)+'</small></span></div>').join(''):'Renseigne au moins un fournisseur et son prix.';
+  $('supplierComparison').innerHTML=offers.length?offers.map((o,i)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)"><span><strong>'+(i===0?'🥇 ':'')+escapeHtml(o.name)+'</strong><br><small class="muted">Article '+euro(o.price)+' + livraison '+euro(o.shipping)+' + douane '+euro(o.duty)+' + TVA non récupérable '+euro(o.vat)+' + autres '+euro(o.other)+'</small></span><span style="text-align:right"><strong>'+euro(o.total)+'</strong><br><small class="muted">Bénéfice estimé '+euro(o.profit)+'</small></span></div>').join(''):'Renseigne au moins un fournisseur et son prix.';
 }
 [1,2,3].forEach(i=>['offerName','offerPrice','offerShip','offerExtra'].forEach(prefix=>$(prefix+i).addEventListener('input',compareSupplierOffers)));
 ['ssell','sfee','scharges','soutbound','sextra'].forEach(id=>$(id).addEventListener('input',compareSupplierOffers));
@@ -1873,7 +1879,7 @@ function studyCalc(){
           :'Conseil : le calcul est encourageant, mais teste avec 1 ou 2 articles avant d’investir davantage.';
   const breakEven=rate>0?totalCost/rate:Infinity;
   const target20=rate>0.20?totalCost/(rate-0.20):Infinity;
-  const maxBuyCost20=rate>0.20?sell*(rate-0.20)-outbound-extra:-Infinity;
+  const importMultiplier=1+dutyRate+(1+dutyRate)*vatRate; const maxBuyCost20=rate>0.20?(sell*(rate-0.20)-outbound-extra)/importMultiplier-inbound:-Infinity;
   const competitorProfit=competitor>0?competitor*rate-totalCost:null;
   $('profitAtCompetitor').textContent=competitorProfit===null?'—':euro(competitorProfit);
   $('breakEvenPrice').textContent=Number.isFinite(breakEven)?euro(breakEven):'Impossible avec ces frais';

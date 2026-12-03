@@ -324,5 +324,5 @@ assert.match(html, /id="rememberSession"/, 'Le formulaire de connexion doit prop
 assert.match(html, /mm_remember_session/, 'Le choix de session doit être mémorisé sur cet appareil');
 assert.match(html, /sessionStorage:localStorage/, 'Le choix Rester connecté doit contrôler la persistance locale ou temporaire');
 
-assert.match(html, /eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9/, 'La connexion utilise la clé anon JWT active du projet Supabase');
-assert.doesNotMatch(html, /sb_publishable_/, 'Le client web ne doit plus utiliser la clé publishable');
+assert.match(html, /createClient\('https:\/\/ikehndxyhrutkygomucb\.supabase\.co','sb_publishable_/, 'La connexion utilise une clé publishable active du projet Supabase');
+assert.doesNotMatch(html, /eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9/, 'La clé JWT historique rejetée ne doit plus être publiée');

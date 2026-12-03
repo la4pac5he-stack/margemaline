@@ -1630,7 +1630,7 @@ async function searchProductByName(){
       const summary=document.createElement('article');
       summary.className='card';
       summary.style.marginTop='14px';
-      summary.innerHTML='<h3>Comparaison internationale des prix</h3><div class="price-country-grid"></div><p class="muted" style="margin-top:10px">Prix détectés dans les extraits des pages indexées, pas des cotations garanties. Vérifie le prix final, le stock, la livraison et les taxes sur le vendeur.</p>';
+      summary.innerHTML='<h3>Comparaison internationale des prix</h3><div class="price-country-grid"></div><p class="muted" style="margin-top:10px">Prix repérés dans des extraits web, pas des cotations garanties. Les références et variantes ne sont pas encore toutes vérifiées : aucun classement moins cher/plus cher n'est affiché tant que le même produit exact n'est pas confirmé. Vérifie aussi l'état, la quantité, le stock, la livraison et les taxes.</p>';
       const grid=summary.querySelector('.price-country-grid');
       grid.style.display='grid';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(135px,1fr))';grid.style.gap='8px';
       data.priceSummary.forEach(item=>{
@@ -1646,8 +1646,8 @@ async function searchProductByName(){
           item.ranges.forEach(entry=>{
             const line=document.createElement('div');
             line.textContent=entry.numericPrices
-              ? entry.currency+' · moins cher : '+fmt(entry.lowestObserved,entry.currency)+' · plus cher : '+fmt(entry.highestObserved,entry.currency)
-              : entry.currency+' · fourchette non déterminée';
+              ? entry.currency+' · '+entry.numericPrices+' prix repéré(s) · extrêmes non comparés (référence exacte à confirmer)'
+              : entry.currency+' · prix repérés sans montant exploitable';
             range.append(line);
           });
         }else range.textContent='Aucun prix avec devise explicite exploitable';

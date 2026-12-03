@@ -26,24 +26,29 @@ Deno.serve(async (req: Request) => {
   const term = String(body.query ?? "").trim().slice(0, 160);
   if (term.length < 2) return json({ ok: false, error: "Saisis au moins deux caractères." }, 400);
   if (!key) return json({ ok: false, error: "Le moteur web n'est pas configuré : ajoute TAVILY_API_KEY dans les secrets Supabase." }, 503);
+  // Recherche orientée achat-revente : fournisseurs, prix boutique et prix de revente.
+  // Une recherche générique de marque seule produit trop de pages éditoriales non exploitables.
   const queries = [
-    { query: `\"${term}\" produit modèle officiel prix`, label: "Résultats produit" },
-    { query: `${term} acheter prix France`, label: "Boutiques et prix" },
+    { query: `${term} set reference official product buy price retail France`, label: "Prix de vente neuf" },
+    { query: `${term} wholesale supplier distributor bulk purchase price`, label: "Fournisseurs et achat en gros" },
+    { query: `${term} price comparison buy cheapest shop Europe`, label: "Comparaison des prix d’achat" },
+    { query: `${term} sold prices resale second hand completed listings`, label: "Prix de revente constatés" },
+    { query: `${term} France Germany Spain USA China supplier retail price`, label: "Comparaison internationale" },
   ];
   const groups = await Promise.all(queries.map(async q => {
     try {
       const response = await fetch("https://api.tavily.com/search", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ api_key: key, query: q.query, search_depth: "advanced", topic: "general", max_results: 8, include_answer: false, include_raw_content: false }),
+        body: JSON.stringify({ api_key: key, query: q.query, search_depth: "advanced", topic: "general", max_results: 5, include_answer: false, include_raw_content: false }),
         signal: AbortSignal.timeout(18000),
       });
       if (!response.ok) return [];
       const data = await response.json();
       return (data.results ?? []).map((r: Record<string, unknown>) => {
         let domain = "";
-        try { domain = new URL(String(r.url ?? "")).hostname.replace(/^www\./, ""); } catch { /* ignore invalid URL */ }
-        return { title: String(r.title ?? "").slice(0, 200), snippet: String(r.content ?? "").slice(0, 420), uri: String(r.url ?? ""), domain, source: q.label };
-      }).filter((r: { title: string; uri: string }) => r.title && /^https?:\/\//i.test(r.uri));
+        try { domain = new URL(String(r.url ?? "")).hostname.replace(/^www\\./, ""); } catch { /* ignore invalid URL */ }
+        return { title: String(r.title ?? "").slice(0, 200), snippet: String(r.content ?? "").slice(0, 650), uri: String(r.url ?? ""), domain, source: q.label };
+      }).filter((r: { title: string; uri: string }) => r.title && /^https?:\\/\\//i.test(r.uri));
     } catch { return []; }
   }));
   const seen = new Set<string>();

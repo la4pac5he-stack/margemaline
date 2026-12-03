@@ -13,9 +13,12 @@ assert.match(site, /89 €/, 'Le site vitrine doit afficher le tarif annuel pré
 assert.match(html, /<title>MargeMaline — Ta marge, tes ventes<\/title>/, 'Le titre public doit utiliser le nom MargeMaline');
 assert.equal(manifest.short_name, 'MargeMaline', 'Le nom court de la PWA doit être MargeMaline');
 assert.match(html, /apple-mobile-web-app-title" content="MargeMaline/, 'Le nom installé doit être MargeMaline');
-assert.match(html, /createClient\\('https:\\/\\/ikehndxyhrutkygomucb\\.supabase\\.co','sb_publishable_[A-Za-z0-9_-]+/, 'Le client doit utiliser une clé publishable du projet Supabase attendu');
-assert.match(html, /\\.signInWithPassword\\(/, 'La connexion doit toujours passer par la vérification du mot de passe Supabase');
-assert.doesNotMatch(html, /createClient\\([^)]*(?:service_role|sb_secret_)/, 'Aucune clé secrète Supabase ne doit être publiée dans le client');
+const supabaseClient = html.match(/const cloud=createClient\('([^']+)','([^']+)'/);
+assert.ok(supabaseClient, 'Le client Supabase doit être configuré');
+assert.equal(supabaseClient[1], 'https://ikehndxyhrutkygomucb.supabase.co', 'Le client doit pointer vers le projet Supabase attendu');
+assert.match(supabaseClient[2], /^sb_publishable_[A-Za-z0-9_-]+$/, 'Le client doit utiliser une clé publishable active');
+assert.match(html, /\.signInWithPassword\(/, 'La connexion doit toujours passer par la vérification du mot de passe Supabase');
+assert.doesNotMatch(html, /createClient\([^)]*(?:service_role|sb_secret_)/, 'Aucune clé secrète Supabase ne doit être publiée dans le client');
 
 
 const scripts = html.split('<script>').slice(1).map(block => block.split('</script>')[0]);

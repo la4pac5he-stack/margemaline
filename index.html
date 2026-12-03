@@ -1605,7 +1605,7 @@ async function searchProductByName(){
   $('scannerStatus').textContent='✦ L’IA recherche « '+term+' » sur le Web : produits, références et boutiques…';
   $('scannerMatches').innerHTML='<div class="scanner-searching">Recherche Web en cours…<span>Nous interrogeons plusieurs pages pour retrouver ce produit.</span></div>';
   try{
-    const {data,error}=await cloud.functions.invoke('product-discovery',{body:{query:term}});
+    const {data,error}=await window.cloud.functions.invoke('product-discovery',{body:{query:term}});
     if(error)throw error;
     if(!data?.ok)throw new Error(data?.error||'La recherche Web n’a pas répondu.');
     const matches=(Array.isArray(data.results)?data.results:[]).map(r=>({
@@ -2042,6 +2042,7 @@ const authStorage={
  removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
 };
 const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.cloud=cloud; // Accès partagé aux fonctions de recherche définies dans l’autre module.
 if(rememberSessionInput)rememberSessionInput.addEventListener('change',()=>{
  const target=rememberSessionInput.checked?localStorage:sessionStorage;
  const source=rememberSessionInput.checked?sessionStorage:localStorage;

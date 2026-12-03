@@ -1,34 +1,37 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 2 décembre 2026
-Version publiée : **V57**
+Dernière mise à jour : 3 décembre 2026
+Version du code : **V82** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 Dépôt : https://github.com/la4pac5he-stack/margemaline
 
-## Publication vérifiée
-- Commit applicatif : `692c00860d3e3f403f102dd5688793e590bc34ad`.
-- Vérifications automatiques : réussies (workflow GitHub Actions).
-- Déploiement GitHub Pages : réussi pour le même commit.
-- Service worker : `margemaline-v57`.
-- Aucun test réel sur téléphone Android n'a été effectué.
+## État vérifié du projet
+- Le dépôt contient une application PWA avec calcul de marge, études produits, articles, stocks, ventes, comparaisons fournisseurs et profil vendeur.
+- Le code de l'application configure Supabase Auth et la synchronisation cloud avec une clé publishable. Le projet Supabase `ikehndxyhrutkygomucb` est actif en région `eu-west-3`.
+- Les écrans de création de compte, connexion, réinitialisation de mot de passe, sauvegarde cloud, récupération cloud et historique des sauvegardes sont présents.
+- Les Edge Functions `product-research`, `create-checkout-session` et `stripe-webhook` sont actives dans Supabase. Leur présence ne prouve pas à elle seule que tous les parcours IA et paiement sont testés de bout en bout.
+- Les sauvegardes locales et cloud sont protégées contre les remplacements silencieux ; l'historique cloud conserve au plus 20 versions par compte.
+- Les workflows GitHub Actions smoke checks et qualité ont réussi sur le commit `b8f936b5e1a8208e9b94b3b2520f4ea1be6bf04b`. Une modification documentaire postérieure doit encore passer ses propres workflows.
+- L'audit Supabase ne remonte plus d'alerte sur le search_path du déclencheur d'historique. Un avertissement reste ouvert : la protection des mots de passe compromis est désactivée.
+- Le test réel sur téléphone Android, le parcours complet d'inscription/synchronisation sur deux appareils et les paiements Stripe en mode test restent à effectuer.
 
-## État fonctionnel actuel
-- Application mobile/PWA d'étude de rentabilité, gestion des articles, stocks, ventes et fournisseurs.
-- Scanner code-barres et recherche par nom dans quatre catalogues ouverts ; caméra dépendante du navigateur/appareil.
-- Profil vendeur local prérempli dans les études.
-- Les prix fournisseur et prix de marché ne sont pas automatiquement garantis ; ne jamais inventer de prix.
-- Reconnaissance visuelle IA, authentification et synchronisation cloud : non implémentées ; elles nécessitent un backend sécurisé.
-- Les données utilisateur restent stockées localement dans le navigateur. La sauvegarde JSON est nécessaire pour les conserver lors d'un changement d'appareil ou de navigateur.
+## Priorités de validation
+1. Activer la protection contre les mots de passe compromis dans Supabase Auth (Authentication > URL Configuration / Providers > Email selon l'interface actuelle, section Password Security).
+2. Tester inscription, confirmation e-mail, connexion et réinitialisation avec un compte de test.
+3. Tester un envoi cloud, une nouvelle version d'historique et une récupération sur un second appareil.
+4. Tester les fonctions IA et le paiement Stripe en mode test avant toute activation commerciale.
+5. Vérifier la dernière publication GitHub Pages et réaliser un test Android réel.
+6. Maintenir les sauvegardes locales et la compatibilité des anciens fichiers JSON.
 
-## Règles impératives pour la suite
-1. Toujours relire les fichiers GitHub et leurs SHA avant modification.
-2. Préserver toutes les données locales et la compatibilité des anciennes sauvegardes.
-3. Ne jamais effacer les clés `mm_products`, `mm_studies`, `mm_supplier_offers` ou `mm_seller_profile`.
-4. Après chaque changement de `index.html`, incrémenter `sw.js` (prochaine version : V58).
-5. Publier sur `main`, puis vérifier le commit, le workflow qualité et le déploiement Pages.
-6. Distinguer tests statiques/CI et tests réels sur Android.
-7. Garder une interface française simple et ne jamais présenter une estimation comme un bénéfice garanti.
+## Règles impératives
+- Toujours relire les fichiers et leurs SHA avant modification.
+- Préserver toutes les données locales et la compatibilité des anciennes sauvegardes.
+- Ne jamais exposer de clé Supabase secrète/service-role dans le navigateur ou GitHub.
+- Ne jamais écraser silencieusement une copie locale ou cloud plus complète.
+- Après chaque modification de `index.html`, incrémenter le cache PWA dans `sw.js`.
+- Distinguer les tests statiques/CI des tests réels sur Android et des tests de bout en bout.
+- Ne jamais présenter les estimations de marge ou de bénéfice comme des garanties de revenus.
 
 ## Fonctionnalités présentes
 - Tableau de bord avec chiffre d'affaires, bénéfice estimé, ventes du mois, meilleur produit et alertes de stock.

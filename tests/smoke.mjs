@@ -103,7 +103,7 @@ const supplierInputs = {
   offerShip1:'10', offerExtra1:'5', offerName2:'', offerPrice2:'', offerShip2:'',
   offerExtra2:'', offerName3:'', offerPrice3:'', offerShip3:'', offerExtra3:''
 };
-const savedOffer = new vm.Script(supplierOfferFunction + '\\ngetCurrentSupplierOffers()').runInNewContext({
+const savedOffer = new vm.Script(supplierOfferFunction + '\ngetCurrentSupplierOffers()').runInNewContext({
   $: id => ({value:supplierInputs[id] ?? ''})
 })[0];
 assert.equal(savedOffer.duty, 11, 'Les droits de douane doivent être calculés sur achat + livraison');
@@ -112,9 +112,9 @@ assert.equal(savedOffer.total, 150.2, 'Le coût rendu enregistré doit inclure a
 assert.equal(savedOffer.profit, 24.8, 'Le bénéfice enregistré doit déduire tous les coûts rendus et frais de vente');
 
 const comparisonFunction = html.slice(html.indexOf('function compareSupplierOffers(){'), html.indexOf('function studyCalc(){'));
-assert.match(comparisonFunction, /const duty=importBase\\*dutyRate/, 'La comparaison visible doit intégrer les droits de douane');
-assert.match(comparisonFunction, /const vat=\\(importBase\\+duty\\)\\*vatRate/, 'La comparaison visible doit intégrer la TVA après douane');
-assert.match(comparisonFunction, /total:landed\\+other/, 'Le classement fournisseurs doit utiliser le coût rendu');
+assert.ok(comparisonFunction.includes('const duty=importBase*dutyRate;'), 'La comparaison visible doit intégrer les droits de douane');
+assert.ok(comparisonFunction.includes('const vat=(importBase+duty)*vatRate;'), 'La comparaison visible doit intégrer la TVA après douane');
+assert.ok(comparisonFunction.includes('total:landed+other'), 'Le classement fournisseurs doit utiliser le coût rendu');
 assert.match(comparisonFunction, /simportDuty.*simportVat/, 'Les taux d’importation doivent rafraîchir la comparaison');
 
 console.log('Contrôles MargeMaline : OK');

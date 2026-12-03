@@ -1609,12 +1609,12 @@ async function searchProductByName(){
     if(error)throw error;
     if(!data?.ok)throw new Error(data?.error||'La recherche Web n’a pas répondu.');
     const matches=(Array.isArray(data.results)?data.results:[]).map(r=>({
-      source:r.source||'Recherche Web',
+      source:(r.country||'International')+' · '+(r.platform||r.domain||'Web'),
       name:r.title||term,
-      brand:r.domain||'Source Web',
+      brand:r.platform||r.domain||'Source Web',
       image:'',
-      category:'',
-      quantity:r.snippet||'',
+      category:r.country||'',
+      quantity:(r.prices?.length?'Prix repéré(s) : '+r.prices.join(' · ')+' · ':'')+(r.snippet||''),
       uri:r.uri||''
     }));
     if(!matches.length){
@@ -1624,6 +1624,24 @@ async function searchProductByName(){
     }
     $('scannerStatus').textContent=matches.length+' pages trouvées sur le Web pour « '+term+' ». '+(data.aiNote||data.message||'Vérifie les références et les prix sur les pages sources.');
     renderScannerMatches(matches);
+    if(Array.isArray(data.priceSummary)&&data.priceSummary.length){
+      const summary=document.createElement('article');
+      summary.className='card';
+      summary.style.marginTop='14px';
+      summary.innerHTML='<h3>Comparaison internationale des prix</h3><div class="price-country-grid"></div><p class="muted" style="margin-top:10px">Prix détectés dans les extraits des pages indexées, pas des cotations garanties. Vérifie le prix final, le stock, la livraison et les taxes sur le vendeur.</p>';
+      const grid=summary.querySelector('.price-country-grid');
+      grid.style.display='grid';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(135px,1fr))';grid.style.gap='8px';
+      data.priceSummary.forEach(item=>{
+        const cell=document.createElement('div');
+        cell.style.cssText='padding:10px;border:1px solid var(--line,#dce5e3);border-radius:12px';
+        const country=document.createElement('strong');country.textContent=item.country;
+        const count=document.createElement('div');count.textContent=item.observedPrices+' prix repéré(s)';
+        count.style.cssText='font-size:13px;margin-top:5px';
+        const note=document.createElement('small');note.textContent=item.note;note.style.cssText='display:block;margin-top:5px;opacity:.75';
+        cell.append(country,count,note);grid.append(cell);
+      });
+      $('scannerMatches').prepend(summary);
+    }
     if(data.aiNote){
       const summary=document.createElement('article');
       summary.className='card';

@@ -2156,11 +2156,13 @@ el('launchAiProductResearch').addEventListener('click',async()=>{
  const productName=(el('sname')?.value||el('productNameSearch')?.value||'').trim();
  const barcode=(el('productBarcode')?.value||'').trim();
  if(!productName&&!barcode){statusBox.textContent='Scanne un code-barres ou sélectionne un produit avant de lancer la recherche.';return;}
- let sellerProfile=null;
+ let sellerProfile=null,onboardingProfile=null;
  try{sellerProfile=JSON.parse(localStorage.getItem('mm_seller_profile')||'null');}catch{}
+ try{onboardingProfile=JSON.parse(localStorage.getItem('mm_onboarding_profile')||'null');}catch{}
  const payload={
   product:{name:productName,barcode,condition:'À confirmer',purchasePrice:Number(el('scost')?.value)||null,resalePrice:Number(el('ssell')?.value)||null},
   sellerProfile:{...(sellerProfile||{}),channels:Array.isArray(sellerProfile?.channels)?sellerProfile.channels:[],primaryChannel:sellerProfile?.platform||'Autre'},
+  onboardingProfile:onboardingProfile&&typeof onboardingProfile==='object'?onboardingProfile:{},
   sellingCosts:{platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,outboundShipping:Number(el('soutbound')?.value)||0,extraCosts:Number(el('sextra')?.value)||0},
   targetCountries:['France','China','United States','Germany','Spain']
  };

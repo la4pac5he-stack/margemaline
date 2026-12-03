@@ -2101,6 +2101,14 @@ el('gateLogin').addEventListener('click',async()=>{
  if(!data.user?.email_confirmed_at){await cloud.auth.signOut();gateStatus('Ton adresse e-mail doit être confirmée. Ouvre le lien reçu par e-mail puis réessaie.');return;}
  await showSession(data.session);
 });
+el('gateResendConfirmation').addEventListener('click',async()=>{
+ const email=el('gateEmail').value.trim().toLowerCase();
+ if(!email){gateStatus('Saisis d’abord l’adresse e-mail du compte.');el('gateEmail').focus();return;}
+ gateStatus('Envoi du nouvel e-mail de confirmation…');
+ const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ if(error){gateStatus('Impossible de renvoyer le lien : '+error.message);return;}
+ gateStatus('Demande envoyée. Vérifie la boîte de réception et les courriers indésirables de '+email+'. Ouvre le dernier lien reçu, puis réessaie de te connecter.');
+});
 el('gateSignup').addEventListener('click',()=>{
  el('authGate').querySelector('.auth-card:not(#authSignupPage)').classList.add('hidden');
  el('authSignupPage').classList.remove('hidden');

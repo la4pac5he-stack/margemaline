@@ -2395,13 +2395,14 @@ const copilotContext=()=>{
  const products=read('mm_products',[]);
  const studies=read('mm_studies',[]);
  const supplierOffers=read('mm_supplier_offers',[]);
+ const compact=(items,keys,limit)=>Array.isArray(items)?items.slice(0,limit).map(item=>Object.fromEntries(keys.filter(key=>item?.[key]!==undefined&&item?.[key]!==null).map(key=>[key,item[key]]))):[];
  return {
   product:el('sname')?.value||el('productNameSearch')?.value||'',
   profile,
   business:{
-   products:Array.isArray(products)?products.slice(0,40):[],
-   studies:Array.isArray(studies)?studies.slice(0,30):[],
-   supplierOffers:Array.isArray(supplierOffers)?supplierOffers.slice(0,30):[],
+   products:compact(products,['name','title','purchasePrice','buyPrice','salePrice','sellPrice','stock','quantity','profit','margin','category'],30),
+   studies:compact(studies,['name','productName','purchasePrice','salePrice','profit','margin','roi','createdAt'],20),
+   supplierOffers:compact(supplierOffers,['productName','supplier','country','price','shipping','moq','url'],20),
    totals:{productCount:Array.isArray(products)?products.length:0,studyCount:Array.isArray(studies)?studies.length:0},
    currentStudy:{name:el('sname')?.value||'',purchasePrice:Number(el('scost')?.value)||0,salePrice:Number(el('ssell')?.value)||0,platformFeePercent:Number(el('sfee')?.value)||0,otherFeePercent:Number(el('scharges')?.value)||0,shipping:Number(el('sinbound')?.value)||0}
   }

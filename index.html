@@ -478,7 +478,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <label class="remember-session" for="rememberSession"><input id="rememberSession" type="checkbox" checked><span><strong>Rester connecté</strong><small>Ne plus avoir à me reconnecter sur cet appareil.</small></span></label>
       <button class="btn auth-primary" id="gateLogin" type="button">Me connecter</button>
       <button class="btn auth-secondary" id="gateSignup" type="button">Créer mon compte</button>
-      <div class="auth-help"><button class="auth-link" id="gateReset" type="button">Mot de passe oublié ?</button></div>
+      <div class="auth-help"><button class="auth-link" id="gateReset" type="button">Mot de passe oublié ?</button><span aria-hidden="true"> · </span><button class="auth-link" id="gateResendConfirmation" type="button">Renvoyer l’e-mail de confirmation</button></div>
       <p id="authGateStatus" role="status" aria-live="polite">Connecte-toi ou crée ton compte pour continuer.</p>
     </section>
     <section class="auth-card hidden" id="authSignupPage" aria-labelledby="authSignupTitle">
@@ -2150,6 +2150,13 @@ el('gateCreateAccount').addEventListener('click',async()=>{
  el('signupPasswordConfirm').value='';
  if(data.session?.user?.email_confirmed_at){await showSession(data.session);}
  else msg.textContent='Compte créé avec ton profil. Consulte ta boîte e-mail et confirme ton adresse avant de te connecter. Vérifie aussi les courriers indésirables.';
+});
+el('gateResendConfirmation').addEventListener('click',async()=>{
+ const {email}=gateCredentials();
+ if(!email){gateStatus('Saisis l’adresse e-mail exacte du compte à confirmer.');el('gateEmail').focus();return;}
+ gateStatus('Envoi du nouvel e-mail de confirmation…');
+ const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ gateStatus(error?'Renvoi impossible : '+error.message:'Demande envoyée. Ouvre le dernier e-mail reçu et clique sur le lien de confirmation. Vérifie aussi les courriers indésirables.');
 });
 el('gateReset').addEventListener('click',async()=>{
  const {email}=gateCredentials();

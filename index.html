@@ -459,6 +459,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 .ai-copilot-compose button{border:0;border-radius:14px;padding:0 16px;background:#087f75;color:#fff;font-weight:850}
 @media(min-width:760px){.ai-copilot-panel{right:22px;bottom:95px;width:420px;inset:auto 22px 95px auto;height:min(70vh,620px)}}
 
+ .remember-session{display:flex;align-items:center;gap:12px;margin:2px 0 16px;padding:13px 14px;border:1px solid #dce9e6;border-radius:14px;background:#f4faf8;cursor:pointer}.remember-session input{width:21px;height:21px;accent-color:#087f75;flex:0 0 auto}.remember-session span{display:flex;flex-direction:column;gap:3px}.remember-session strong{font-size:14px;color:#183a40}.remember-session small{font-size:12px;color:#64777a;line-height:1.4}
 </style>
 </head>
 <body>
@@ -474,6 +475,7 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
       <p class="auth-intro">Connecte-toi pour accéder à ton espace, retrouver tes outils et piloter tes ventes en toute sécurité.</p>
       <label class="field"><span>Adresse e-mail</span><input id="gateEmail" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.com"></label>
       <label class="field"><span>Mot de passe</span><input id="gatePassword" type="password" autocomplete="current-password" placeholder="8 caractères minimum"></label>
+      <label class="remember-session" for="rememberSession"><input id="rememberSession" type="checkbox" checked><span><strong>Rester connecté</strong><small>Ne plus avoir à me reconnecter sur cet appareil.</small></span></label>
       <button class="btn auth-primary" id="gateLogin" type="button">Me connecter</button>
       <button class="btn auth-secondary" id="gateSignup" type="button">Créer mon compte</button>
       <div class="auth-help"><button class="auth-link" id="gateReset" type="button">Mot de passe oublié ?</button></div>
@@ -2030,7 +2032,23 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 </section>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm';
-const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const rememberSessionInput=document.getElementById('rememberSession');
+const rememberPreference=localStorage.getItem('mm_remember_session');
+if(rememberSessionInput)rememberSessionInput.checked=rememberPreference!=='false';
+const supabaseAuthKey='sb-ikehndxyhrutkygomucb-auth-token';
+const authStorage={
+ getItem(key){const store=localStorage.getItem('mm_remember_session')==='false'?sessionStorage:localStorage;return store.getItem(key);},
+ setItem(key,value){const store=localStorage.getItem('mm_remember_session')==='false'?sessionStorage:localStorage;store.setItem(key,value);},
+ removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
+};
+const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxJV',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+if(rememberSessionInput)rememberSessionInput.addEventListener('change',()=>{
+ const target=rememberSessionInput.checked?localStorage:sessionStorage;
+ const source=rememberSessionInput.checked?sessionStorage:localStorage;
+ localStorage.setItem('mm_remember_session',rememberSessionInput.checked?'true':'false');
+ const saved=source.getItem(supabaseAuthKey);
+ if(saved){target.setItem(supabaseAuthKey,saved);source.removeItem(supabaseAuthKey);}
+});
 const el=id=>document.getElementById(id);
 const status=message=>{if(el('cloudStatus'))el('cloudStatus').textContent=message;};
 const parseLocalValue=(key,fallback,validator,label)=>{

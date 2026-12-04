@@ -120,7 +120,7 @@ assert.match(comparisonFunction, /simportDuty.*simportVat/, 'Les taux d’import
 
 const priceSummaryUi = html.slice(html.indexOf("if(Array.isArray(item.ranges)"), html.indexOf("const note=document.createElement('small')"));
 assert.match(priceSummaryUi, /extrêmes non comparés/, 'Les prix de variantes non confirmées ne doivent pas être classés comme minimum et maximum');
-assert.match(html, /aucun classement moins cher\\/plus cher n'est affiché tant que le même produit exact n'est pas confirmé/i, 'L’interface doit expliquer pourquoi les extrêmes ne sont pas comparés');
+assert.ok(html.includes("aucun classement moins cher/plus cher n'est affiché tant que le même produit exact n'est pas confirmé"), 'L’interface doit expliquer pourquoi les extrêmes ne sont pas comparés');
 
 console.log('Contrôles MargeMaline : OK');
 

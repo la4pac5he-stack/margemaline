@@ -1,6 +1,6 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 8 décembre 2026 — APK Android debug compilé et récupéré
+Dernière mise à jour : 8 décembre 2026 — parcours de retour Auth Android en cours d'intégration
 Version du code : **V108** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
@@ -382,3 +382,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les workflows qualité et smoke ont démarré sur le commit `0c811867349d1581dc5ed0c20cda9ef769395284`; le job qualité a terminé son étape de tests avec succès lors du dernier contrôle. Le résultat final des deux workflows doit être confirmé.
 - Le Capacitor Android 8 cible l'API 36 selon la documentation officielle. Le script vérifie néanmoins le fichier généré au moment du build, plutôt que de faire confiance à la seule version déclarée dans package.json.
 - **Blocage restant pour le AAB signé :** les quatre secrets de signature doivent être configurés dans GitHub avant de lancer manuellement « Build Android MargeMaline release AAB ». Ne jamais transmettre le keystore ni ses mots de passe dans le dépôt ou dans un message.
+
+
+## Retour Auth Android — 8 décembre 2026
+- Ajout du plugin officiel `@capacitor/app` v8 et du schéma de retour `com.margemaline.app://auth/callback`.
+- Les liens d'inscription, de confirmation, de renvoi de confirmation et de réinitialisation utilisent maintenant l'URL de retour native dans l'application Android et l'URL GitHub Pages dans le navigateur.
+- Le wrapper écoute les liens ouverts et restaure la session Supabase depuis le code PKCE ou les jetons de session, y compris les liens de récupération de mot de passe.
+- Le script `scripts/configure-android-deeplink.mjs` ajoute l'intent filter Android après génération du projet Capacitor ; les deux workflows Android l'exécutent.
+- Le test contractuel vérifie le schéma, l'hôte et le chemin du callback.
+- **Action de configuration encore nécessaire dans Supabase Auth > URL Configuration :** ajouter `com.margemaline.app://auth/callback` à la liste Additional Redirect URLs. La configuration dashboard n'est pas modifiable via les outils disponibles dans cette session.
+- Le flux doit encore être testé sur un téléphone Android réel avec un e-mail de confirmation et un e-mail de réinitialisation. Ne pas considérer le test physique comme effectué.

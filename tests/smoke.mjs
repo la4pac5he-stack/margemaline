@@ -358,5 +358,5 @@ assert.match(html, /createClient\('https:\/\/ikehndxyhrutkygomucb\.supabase\.co'
 assert.doesNotMatch(html, /eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9/, 'La clé JWT historique rejetée ne doit plus être publiée');
 
 assert.match(html, /id="deleteAccountButton"/, 'La suppression du compte doit être accessible dans l’espace sécurisé');
-assert.match(html, /cloud\\.functions\\.invoke\\('delete-account'/, 'La suppression doit être exécutée côté serveur');
-assert.match(html, /signInWithPassword\\(\\{email:user\\.email,password\\}\\)/, 'La suppression doit demander une nouvelle vérification du mot de passe');
+assert.ok(html.includes("cloud.functions.invoke('delete-account'"), 'La suppression doit être exécutée côté serveur');
+assert.ok(html.includes('signInWithPassword({email:user.email,password})'), 'La suppression doit demander une nouvelle vérification du mot de passe');

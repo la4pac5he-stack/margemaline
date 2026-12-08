@@ -15,21 +15,21 @@ if (!Number.isSafeInteger(versionCode) || versionCode < 1) {
   throw new Error('ANDROID_VERSION_CODE doit être un entier positif.');
 }
 const versionName = process.env.ANDROID_VERSION_NAME || '1.0.0';
-if (!/^\\d+\\.\\d+\\.\\d+$/.test(versionName)) {
+if (!/^\d+\.\d+\.\d+$/.test(versionName)) {
   throw new Error('ANDROID_VERSION_NAME doit suivre le format X.Y.Z.');
 }
 
 const variables = await readFile(variablesPath, 'utf8');
-const targetMatch = variables.match(/targetSdkVersion\\s*=\\s*(\\d+)/);
+const targetMatch = variables.match(/targetSdkVersion\s*=\s*(\d+)/);
 if (!targetMatch || Number(targetMatch[1]) < 36) {
   throw new Error('Google Play exige actuellement targetSdkVersion >= 36. Vérifie Capacitor et android/variables.gradle.');
 }
 
 let gradle = await readFile(gradlePath, 'utf8');
-if (!/versionCode\\s+\\d+/.test(gradle)) throw new Error('versionCode introuvable dans android/app/build.gradle.');
-if (!/versionName\\s+["'][^"']+["']/.test(gradle)) throw new Error('versionName introuvable dans android/app/build.gradle.');
-gradle = gradle.replace(/versionCode\\s+\\d+/, `versionCode ${versionCode}`);
-gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, `versionName "${versionName}"`);
+if (!/versionCode\s+\d+/.test(gradle)) throw new Error('versionCode introuvable dans android/app/build.gradle.');
+if (!/versionName\s+["'][^"']+["']/.test(gradle)) throw new Error('versionName introuvable dans android/app/build.gradle.');
+gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
+gradle = gradle.replace(/versionName\s+["'][^"']+["']/, `versionName "${versionName}"`);
 
 if (!gradle.includes('signingConfigs.release')) {
   gradle += `

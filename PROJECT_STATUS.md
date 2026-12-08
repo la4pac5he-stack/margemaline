@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
 Dernière mise à jour : 8 décembre 2026 — audit scanner/IA et correctif Edge Function
-Version du code : **V107** (cache PWA)
+Version du code : **V108** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 Dépôt : https://github.com/la4pac5he-stack/margemaline

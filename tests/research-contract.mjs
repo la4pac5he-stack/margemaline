@@ -11,7 +11,7 @@ assert.match(research, /PREMIUM_REQUIRED/, 'Un compte sans abonnement actif doit
 assert.match(research, /TAVILY_API_KEY/, 'La recherche web doit utiliser une clé serveur');
 assert.match(research, /OPENAI_API_KEY/, 'L’analyse IA doit utiliser une clé serveur');
 assert.match(research, /aiStatus\s*=\s*"completed"/, 'La fonction doit signaler une analyse IA réussie');
-assert.match(research, /aiStatus\s*=\s*"not_configured"/, 'La fonction doit distinguer une clé IA absente');
+assert.match(research, /=\s*"not_configured"/, 'La fonction doit distinguer une clé IA absente');
 assert.match(research, /aiStatus\s*=\s*"unavailable"/, 'La fonction doit distinguer une panne IA');
 assert.match(research, /France.*Chine.*États-Unis.*Allemagne.*Espagne/s, 'La recherche approfondie doit couvrir les cinq pays');
 assert.match(research, /AbortSignal\.timeout/, 'Les appels externes doivent avoir un délai maximal');

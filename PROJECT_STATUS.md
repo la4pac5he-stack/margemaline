@@ -1,6 +1,6 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 8 décembre 2026 — QA automatisée
+Dernière mise à jour : 8 décembre 2026 — audit scanner/IA et correctif Edge Function
 Version du code : **V107** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
@@ -345,3 +345,16 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Les pages de confidentialité et de demande de suppression de compte sont présentes sous `site/` et reliées depuis l'application et le site vitrine.
 - Le test de récupération cloud après corruption locale (V83) reste une protection importante : conserver les garde-fous contre l'écrasement et ne jamais vider le stockage navigateur.
 - Prochaine priorité : tests interactifs réels sur Android et parcours Auth/cloud sur deux appareils ; ensuite tests Stripe en mode test, puis préparation de la publication Play Store.
+
+
+## Audit scanner, recherche internationale et IA — 8 décembre 2026
+- Comparaison directe des sources GitHub et des fonctions Edge réellement déployées : `product-discovery` et `seller-copilot` étaient identiques ; `product-research` était en dérive (source GitHub de 7 247 caractères contre 15 731 caractères dans la version active v13). La version active contenait déjà le contrôle Premium, la recherche Tavily sur cinq pays et l'analyse OpenAI structurée, mais GitHub ne la conservait pas.
+- Synchronisation de `supabase/functions/product-research/index.ts` avec la source active avant correction ; les autres fonctions n'ont pas été modifiées.
+- Correctif de normalisation : `safeText` remplace maintenant réellement les retours chariot, sauts de ligne et tabulations. Avant correction, l'expression régulière échappait trop les caractères.
+- Correctif de mise en forme : le rapport IA utilise désormais de vrais retours à la ligne au lieu des caractères littéraux `\\n`.
+- Déploiement Supabase de `product-research` : version 14, statut ACTIVE, `verify_jwt=true`. Relecture après déploiement : le code actif correspond exactement au fichier GitHub.
+- Ajout de `tests/research-contract.mjs` : contrôles de contrat sur JWT, contrôle Premium, secrets serveur, statuts IA, recherche des cinq pays, délais d'attente, pistes fournisseurs, protection contre les prix inventés, formatage du rapport et cohérence des appels frontend.
+- Le contrôle manuel des 23 assertions de contrat a réussi. Le workflow qualité inclut désormais ce nouveau test ; son exécution GitHub sur le dernier commit reste à confirmer.
+- Le scanner code-barres utilise quatre catalogues ouverts ; la recherche par nom utilise le moteur Tavily/IA et la comparaison internationale couvre France, Chine, États-Unis, Allemagne et Espagne. Les prix extraits restent des pistes à vérifier ; les extrêmes ne sont pas classés entre variantes non confirmées.
+- Limites restantes : aucun essai réel de caméra Android, aucun test complet authentifié sur un compte Premium de bout en bout, et aucune vérification des clés Tavily/OpenAI côté secrets n'a été effectuée pendant cet audit. Ne pas annoncer ces parcours comme validés.
+- Alerte sécurité Supabase toujours ouverte : la protection des mots de passe compromis (HaveIBeenPwned) est désactivée. Ne pas changer le forfait ou les réglages sans validation.

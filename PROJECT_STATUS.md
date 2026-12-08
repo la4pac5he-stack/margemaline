@@ -392,3 +392,13 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Le test contractuel vérifie le schéma, l'hôte et le chemin du callback.
 - **Action de configuration encore nécessaire dans Supabase Auth > URL Configuration :** ajouter `com.margemaline.app://auth/callback` à la liste Additional Redirect URLs. La configuration dashboard n'est pas modifiable via les outils disponibles dans cette session.
 - Le flux doit encore être testé sur un téléphone Android réel avec un e-mail de confirmation et un e-mail de réinitialisation. Ne pas considérer le test physique comme effectué.
+
+
+## Suppression de compte — première version déployée
+- Edge Function Supabase `delete-account` déployée en version 1 avec JWT obligatoire et vérification serveur de l'identité.
+- La fonction annule d'abord un abonnement Stripe actif/trialing/past_due/unpaid/incomplete (si nécessaire et si la clé Stripe serveur est configurée), puis supprime l'utilisateur Auth ; les trois tables liées sont supprimées par leurs clés étrangères ON DELETE CASCADE.
+- Si l'annulation Stripe, la vérification d'abonnement ou la suppression échoue, l'endpoint refuse de déclarer la suppression terminée et conserve le compte si possible.
+- Le compte utilisateur propose maintenant une suppression autonome avec nouvelle saisie du mot de passe. Les données locales du téléphone ne sont pas effacées automatiquement.
+- La page publique de suppression renvoie vers l'espace compte de l'application et conserve une solution de contact.
+- Limitation à vérifier : aucun fichier Storage n'existait au moment de l'audit ; si de futurs fichiers sont ajoutés, il faudra supprimer leurs objets avant Auth delete.
+- Test de bout en bout avec un vrai compte et un abonnement Stripe de test encore à effectuer. Ne pas utiliser un compte utilisateur réel pour les essais destructifs.

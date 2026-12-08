@@ -16,6 +16,8 @@ assert.match(research, /aiStatus\s*=\s*"unavailable"/, 'La fonction doit disting
 assert.match(research, /France.*Chine.*États-Unis.*Allemagne.*Espagne/s, 'La recherche approfondie doit couvrir les cinq pays');
 assert.match(research, /AbortSignal\.timeout/, 'Les appels externes doivent avoir un délai maximal');
 assert.match(research, /supplierShortlist/, 'La réponse IA doit structurer les pistes fournisseurs');
+assert.ok(research.includes(String.raw`replace(/[\r\n\t]/g`), 'Les caractères de contrôle doivent être normalisés correctement');
+assert.ok(research.includes(String.raw`].join("\n")`), 'Le rapport IA doit utiliser de vrais retours à la ligne');
 assert.match(research, /N'invente jamais de prix/, 'Le modèle doit être explicitement empêché d’inventer des prix');
 
 assert.match(discovery, /France.*Chine.*États-Unis.*Allemagne.*Espagne/s, 'La découverte doit couvrir les cinq pays');

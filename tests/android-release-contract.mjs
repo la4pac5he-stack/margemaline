@@ -50,7 +50,11 @@ try {
   assert.notEqual(invalidVersion.status, 0);
   assert.match(invalidVersion.stderr, /entier positif/);
 
-  console.log('Contrat release Android : signature CI, versionnement et API cible validés.');
+  const deepLinkScript = await readFile(new URL('../scripts/configure-android-deeplink.mjs', import.meta.url), 'utf8');
+  assert.match(deepLinkScript, /android:scheme="com\\.margemaline\\.app"/);
+  assert.match(deepLinkScript, /android:host="auth"/);
+  assert.match(deepLinkScript, /android:path="\\/callback"/);
+  console.log('Contrat release Android : signature, versionnement, API cible et deep link validés.');
 } finally {
   await rm(root, { recursive: true, force: true });
 }

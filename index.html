@@ -655,6 +655,13 @@ input,textarea,select{border-color:#dce7e5!important;border-radius:14px!importan
 <p class="notice">La synchronisation est volontaire : rien n'est écrasé automatiquement. Fais une sauvegarde locale avant de remplacer les données de cet appareil.</p>
 <button class="btn secondary" id="cloudHistoryRefresh" type="button">Voir l’historique des sauvegardes</button>
 <p class="notice">Tu peux demander la suppression de ton compte et des données cloud associées depuis la <a href="https://la4pac5he-stack.github.io/margemaline/site/delete-account.html" target="_blank" rel="noopener">page de suppression du compte</a>. Consulte aussi la <a href="https://la4pac5he-stack.github.io/margemaline/site/privacy.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
+<div class="account-delete-zone">
+  <h4>Supprimer mon compte</h4>
+  <p class="notice">Cette action annule d'abord un abonnement Stripe actif, puis supprime le compte et ses données cloud. Les données enregistrées localement sur cet appareil ne sont pas effacées.</p>
+  <label class="field"><span>Confirme ton mot de passe actuel</span><input id="deleteAccountPassword" type="password" autocomplete="current-password" placeholder="Mot de passe du compte"></label>
+  <button class="btn danger" id="deleteAccountButton" type="button">Supprimer définitivement mon compte</button>
+  <p class="muted" id="deleteAccountStatus" role="status" aria-live="polite"></p>
+</div>
 <div id="cloudHistoryPanel" class="hidden">
 <p class="notice">Jusqu’à 20 versions sont conservées automatiquement avant chaque remplacement du cloud. Restaurer une version crée d’abord une copie de la version actuelle.</p>
 <div id="cloudHistoryList"></div>
@@ -2302,6 +2309,29 @@ el('cloudLogout').addEventListener('click',async()=>{
  const {error}=await cloud.auth.signOut();
  status(error?'Déconnexion impossible : '+error.message:'Tu es déconnecté. Tes données locales restent sur cet appareil.');
  if(!error)await showSession(null);
+});
+el('deleteAccountButton').addEventListener('click',async()=>{
+ const password=el('deleteAccountPassword').value;
+ const {data:{user},error:userError}=await cloud.auth.getUser();
+ if(userError||!user?.email){el('deleteAccountStatus').textContent='Session invalide. Reconnecte-toi avant de supprimer ton compte.';return;}
+ if(!password){el('deleteAccountStatus').textContent='Saisis ton mot de passe pour confirmer ton identité.';return;}
+ const button=el('deleteAccountButton');
+ if(!confirm('Supprimer définitivement ton compte MargeMaline ? Cette action est irréversible. Les données cloud seront supprimées et ton abonnement actif sera annulé si nécessaire. Les données locales resteront sur cet appareil.'))return;
+ button.disabled=true;el('deleteAccountStatus').textContent='Vérification de ton identité…';
+ const {error:reauthError}=await cloud.auth.signInWithPassword({email:user.email,password});
+ if(reauthError){button.disabled=false;el('deleteAccountStatus').textContent='Mot de passe incorrect ou vérification impossible. Aucun compte n’a été supprimé.';return;}
+ el('deleteAccountStatus').textContent='Suppression sécurisée du compte et des données cloud…';
+ const {data,error}=await cloud.functions.invoke('delete-account',{body:{}});
+ if(error||!data?.ok){
+  button.disabled=false;
+  el('deleteAccountStatus').textContent=data?.error||error?.message||'Suppression impossible. Tes données locales sont conservées.';
+  return;
+ }
+ await cloud.auth.signOut({scope:'local'});
+ el('deleteAccountPassword').value='';
+ button.disabled=false;
+ await showSession(null);
+ el('deleteAccountStatus').textContent=data.message||'Compte supprimé. Tes données locales restent sur cet appareil.';
 });
 document.querySelectorAll('[data-checkout-plan]').forEach(button=>button.addEventListener('click',async()=>{
  const billingStatus=el('billingStatus');

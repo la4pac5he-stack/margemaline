@@ -1,0 +1,53 @@
+# Rapport de travail MargeMaline — 8 décembre 2026
+
+## Périmètre réellement vérifié
+
+Cette session a porté sur la reprise Android, le scanner de codes-barres, les contrôles automatiques, l'état Supabase et les prérequis Google Play. Ce rapport décrit les vérifications et modifications réellement effectuées ; il ne prétend pas représenter trois heures de travail autonome.
+
+## Modifications publiées sur `main`
+
+- Ajout d'un script de génération du manifeste Android qui déclare `android.permission.CAMERA` et la fonctionnalité caméra comme facultative.
+- Intégration de ce script dans les workflows de génération APK debug et AAB release.
+- Renforcement du scanner : si `BarcodeDetector` est absent ou incompatible, l'application bascule sur ZXing ; si le détecteur natif échoue à plusieurs reprises, elle bascule également sur ZXing.
+- Le bouton « Arrêter le scan » reste désactivé tant que la caméra n'a pas démarré.
+- Cache PWA porté à V112.
+- Tests automatiques ajoutés pour la permission caméra et les chemins de repli du scanner.
+- Documentation d'état du projet actualisée.
+
+## Résultats de validation
+
+- Le workflow Android debug #21 a réussi et a produit un APK de test (artefact GitHub Actions #16192717074, environ 3,9 Mo). Ce premier APK correspond au correctif de permission caméra, mais précède le dernier renforcement du scanner.
+- Les workflows de contrôle qualité et smoke checks sur le commit `915f96786b6ff07d032a3509d7d6cc38b0f8535e` ont réussi.
+- Le workflow Android #23, qui doit inclure le scanner renforcé et le cache V112, était encore en cours lors de la rédaction.
+- Le projet Supabase `ikehndxyhrutkygomucb` est `ACTIVE_HEALTHY`, région `eu-west-3`.
+- Les six Edge Functions sont actives : `stripe-webhook`, `create-checkout-session`, `delete-account`, `product-research`, `seller-copilot`, `product-discovery`.
+- Vérification SQL des policies et privilèges : les espaces de travail sont limités à leur propriétaire authentifié ; les abonnements sont gérés côté serveur et ne sont pas accessibles en écriture depuis le client ; l'historique des sauvegardes n'est lisible que par son propriétaire.
+- Les contrôles Supabase sécurité, performance et santé sont complets. Un avertissement demeure : la protection des mots de passe compromis (HaveIBeenPwned) est désactivée sur le forfait actuel.
+
+## Points de vigilance identifiés
+
+1. **Test caméra réel indispensable.** Le manifeste, le pipeline et le code ont été contrôlés, mais aucune caméra physique n'a été testée dans cette session. Il faut installer le nouvel APK et confirmer l'affichage du flux vidéo puis la lecture d'un EAN réel.
+2. **Dépendance réseau du lecteur de secours.** ZXing est chargé depuis `esm.sh` lorsque le détecteur natif n'est pas utilisable ; ce chemin de secours nécessite une connexion réseau. Un empaquetage local serait préférable avant une version hors ligne.
+3. **Copilote IA et coûts.** `seller-copilot` vérifie l'identité de l'utilisateur, mais l'implémentation inspectée ne comporte pas de contrôle d'abonnement ni de quota serveur. Confirmer le modèle gratuit/Premium voulu, puis ajouter une limite serveur pour éviter les appels IA non maîtrisés.
+4. **Clés IA et recherche web.** Les fonctions renvoient explicitement une erreur si `OPENAI_API_KEY` ou `TAVILY_API_KEY` manque. La présence et le bon fonctionnement des secrets n'ont pas été vérifiés en lisant leurs valeurs (elles ne doivent pas être exposées).
+5. **Google Play.** L'APK debug n'est pas un AAB release signé. Restent à valider : test réel Android, liens de confirmation/réinitialisation Auth, suppression de compte bout en bout, fiche Play et signature de production, puis test interne/fermé.
+6. **Photos produit.** Le code du dialogue d'agrandissement et son gestionnaire de clic sont présents ; l'ouverture n'a pas pu être testée physiquement dans l'APK. Ce point reste à reproduire sur le téléphone.
+
+## Prochaines étapes prioritaires
+
+1. Attendre la fin du workflow Android #23 et récupérer l'APK qui contient le scanner renforcé.
+2. Installer l'APK sans désinstaller l'application existante avant d'avoir exporté une sauvegarde locale. Si Android refuse la mise à jour pour une différence de signature, ne pas supprimer l'ancienne application sans sauvegarde vérifiée.
+3. Tester caméra autorisée, caméra refusée, caméra déjà utilisée, code EAN-13, arrêt du scan et retour à l'écran.
+4. Tester l'agrandissement d'une photo produit sur le même appareil.
+5. Ajouter des quotas et confirmer le positionnement gratuit/Premium du copilote IA.
+6. Tester inscription, confirmation e-mail, réinitialisation, sauvegarde cloud, restauration et suppression de compte.
+7. Construire et signer un AAB de production uniquement après validation de la clé de signature et des parcours de test.
+
+## Liens de suivi
+
+- Dépôt : https://github.com/la4pac5he-stack/margemaline
+- Site de l'application : https://la4pac5he-stack.github.io/margemaline/
+- Build APK initial réussi : https://github.com/la4pac5he-stack/margemaline/actions/runs/48116260088
+- Build Android avec scanner renforcé : https://github.com/la4pac5he-stack/margemaline/actions/runs/48123411392
+- Vérifications qualité : https://github.com/la4pac5he-stack/margemaline/actions/runs/48123432168
+- Smoke checks : https://github.com/la4pac5he-stack/margemaline/actions/runs/48123432163

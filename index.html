@@ -1492,39 +1492,72 @@ function recognizePlatform(url){
   }catch(error){}
   return 'site marchand';
 }
-let productScannerStream=null,productScannerFrame=0,productScannerDetector=null;
+let productScannerStream=null,productScannerFrame=0,productScannerDetector=null,productScannerControls=null;
 function stopProductScanner(){
   if(productScannerFrame)cancelAnimationFrame(productScannerFrame);
   productScannerFrame=0;
+  if(productScannerControls){try{productScannerControls.stop();}catch(error){}productScannerControls=null;}
   if(productScannerStream)productScannerStream.getTracks().forEach(track=>track.stop());
   productScannerStream=null;
   const video=$('productScannerVideo');video.pause();video.srcObject=null;video.classList.add('hidden');
   $('stopProductScanner').disabled=true;
 }
 async function startProductScanner(){
-  if(!navigator.mediaDevices?.getUserMedia){$('scannerStatus').textContent='La caméra n’est pas disponible ici. Saisis le code du produit manuellement.';return;}
-  if(!('BarcodeDetector' in window)){ $('scannerStatus').textContent='Ce navigateur ne prend pas encore en charge la lecture automatique. Saisis le code ci-dessous ou essaie Chrome à jour sur Android.';return;}
+  const video=$('productScannerVideo');
+  const status=$('scannerStatus');
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+    status.textContent='La caméra nécessite une connexion sécurisée (HTTPS) et une autorisation caméra. Ouvre MargeMaline dans Chrome ou l’application officielle.';
+    return;
+  }
+  stopProductScanner();
+  video.classList.remove('hidden');
+  $('stopProductScanner').disabled=false;
+  status.textContent='Demande d’accès à la caméra… Accepte l’autorisation si Android la demande.';
   try{
-    productScannerDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf']});
-    productScannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    const video=$('productScannerVideo');video.srcObject=productScannerStream;video.classList.remove('hidden');await video.play();
-    $('stopProductScanner').disabled=false;$('scannerStatus').textContent='Pointe la caméra vers le code du produit…';
-    const scan=async()=>{
-      if(!productScannerStream)return;
-      try{
-        const codes=await productScannerDetector.detect(video);
-        if(codes.length&&codes[0].rawValue){
-          $('productBarcode').value=codes[0].rawValue;stopProductScanner();
-          $('scannerStatus').textContent='Code détecté : '+codes[0].rawValue+'. Recherche des fiches produit…';
-          await lookupProductBarcode();return;
-        }
-      }catch(error){}
+    if('BarcodeDetector' in window){
+      productScannerDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf']});
+      productScannerStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+      video.srcObject=productScannerStream;
+      await video.play();
+      status.textContent='Caméra activée. Place le code-barres dans le cadre…';
+      const scan=async()=>{
+        if(!productScannerStream)return;
+        try{
+          const codes=await productScannerDetector.detect(video);
+          if(codes.length&&codes[0].rawValue){
+            const value=codes[0].rawValue;
+            $('productBarcode').value=value;stopProductScanner();
+            status.textContent='Code détecté : '+value+'. Recherche du produit…';
+            await lookupProductBarcode();return;
+          }
+        }catch(error){}
+        productScannerFrame=requestAnimationFrame(scan);
+      };
       productScannerFrame=requestAnimationFrame(scan);
-    };
-    productScannerFrame=requestAnimationFrame(scan);
+      return;
+    }
+    // Android WebView ne fournit pas toujours BarcodeDetector : ZXing prend le relais.
+    status.textContent='Initialisation du lecteur de codes-barres…';
+    const zxing=await import('https://esm.sh/@zxing/browser@0.1.5');
+    const reader=new zxing.BrowserMultiFormatReader();
+    productScannerControls=await reader.decodeFromVideoDevice(undefined,video,async(result,error,controls)=>{
+      if(result&&result.getText){
+        const value=result.getText();
+        if(!value)return;
+        $('productBarcode').value=value;
+        stopProductScanner();
+        status.textContent='Code détecté : '+value+'. Recherche du produit…';
+        await lookupProductBarcode();
+      }
+    });
+    status.textContent='Caméra activée. Place le code-barres dans le cadre…';
   }catch(error){
     stopProductScanner();
-    $('scannerStatus').textContent='Impossible d’ouvrir la caméra. Autorise son accès dans le navigateur ou saisis le code manuellement.';
+    const name=error?.name||'';
+    if(name==='NotAllowedError'||name==='PermissionDeniedError')status.textContent='Accès caméra refusé. Autorise la caméra pour MargeMaline dans les paramètres Android, puis réessaie.';
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError')status.textContent='Aucune caméra détectée sur cet appareil.';
+    else if(name==='NotReadableError'||name==='TrackStartError')status.textContent='La caméra est déjà utilisée par une autre application. Ferme-la puis réessaie.';
+    else status.textContent='La caméra ou le lecteur de codes-barres n’a pas pu démarrer. Vérifie les autorisations et ta connexion Internet, puis réessaie. Détail : '+(error?.message||name||'erreur inconnue');
   }
 }
 function applySellerProfileToStudy(){

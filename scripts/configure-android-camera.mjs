@@ -7,13 +7,13 @@ if (!manifest.includes('xmlns:android=')) {
   throw new Error('Namespace Android absent dans AndroidManifest.xml');
 }
 if (!manifest.includes('android.permission.CAMERA')) {
-  const permission = '    <uses-permission android:name="android.permission.CAMERA" />\\n';
+  const permission = '    <uses-permission android:name="android.permission.CAMERA" />\n';
   const appTag = manifest.indexOf('    <application');
   if (appTag < 0) throw new Error('Balise <application> introuvable dans AndroidManifest.xml');
   manifest = manifest.slice(0, appTag) + permission + manifest.slice(appTag);
 }
 if (!manifest.includes('android.hardware.camera')) {
-  const feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />\\n';
+  const feature = '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n';
   const appTag = manifest.indexOf('    <application');
   manifest = manifest.slice(0, appTag) + feature + manifest.slice(appTag);
 }

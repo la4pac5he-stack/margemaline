@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
   const onboarding = payload.onboardingProfile && typeof payload.onboardingProfile === "object"
     ? payload.onboardingProfile as Record<string, unknown>
     : {};
-  const safeText = (value: unknown, max = 120) => String(value ?? "").replace(/[\\r\\n\\t]/g, " ").trim().slice(0, max);
+  const safeText = (value: unknown, max = 120) => String(value ?? "").replace(/[\r\n\t]/g, " ").trim().slice(0, max);
   const categories = safeText(onboarding.productCategories, 100);
   const experience = safeText(onboarding.experience, 40);
   const goal = safeText(onboarding.mainGoal, 40);
@@ -298,7 +298,7 @@ Deno.serve(async (req: Request) => {
         "Données manquantes :",
         ...(aiAnalysis.missingData as string[]).map(x => `- ${x}`),
         "Cette analyse est une aide à la décision, pas une garantie de rentabilité.",
-      ].join("\\n")
+      ].join("\n")
     : "";
 
   const finalReport = report + aiReport;

@@ -402,3 +402,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - La page publique de suppression renvoie vers l'espace compte de l'application et conserve une solution de contact.
 - Limitation à vérifier : aucun fichier Storage n'existait au moment de l'audit ; si de futurs fichiers sont ajoutés, il faudra supprimer leurs objets avant Auth delete.
 - Test de bout en bout avec un vrai compte et un abonnement Stripe de test encore à effectuer. Ne pas utiliser un compte utilisateur réel pour les essais destructifs.
+
+
+## Vérification finale du lot Android/Auth — 8 décembre 2026
+- Le workflow Android debug a réussi sur le commit `96d60a28de9e3c07cceb0166fcec7f4d7049adc8`, après intégration du callback Android et de l'écran de suppression de compte.
+- L'APK de test est généré dans GitHub Actions (artifact `margemaline-android-debug`, run `48113875065`). Il s'agit d'un APK debug non signé Play Store.
+- Les workflows `MargeMaline smoke checks` et `Vérifications MargeMaline` ont tous deux réussi sur le commit `3e51773caccc6d86ffbab167d59677be9b7ceef5`.
+- La fonction Supabase `delete-account` est ACTIVE en version 1 avec `verify_jwt=true`.
+- Le déploiement GitHub Pages du dernier commit était encore en attente au dernier contrôle ; vérifier sa conclusion avant d'affirmer que la dernière version de la page publique est publiée.
+- Les essais sur appareil réel, les e-mails de confirmation/récupération et la suppression d'un compte de test restent à effectuer.

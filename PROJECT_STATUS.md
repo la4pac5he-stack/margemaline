@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 8 décembre 2026 — APK debug généré, autorisation caméra Android et repli scanner renforcés
-Version du code : **V112** (cache PWA)
+Dernière mise à jour : 8 décembre 2026 — quotas Copilote IA sécurisés et APK debug #24 généré
+Version du code : **V113** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 Dépôt : https://github.com/la4pac5he-stack/margemaline
@@ -433,3 +433,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Code de la fonction déployée comparé au fichier GitHub : identique.
 - CI après intégration : workflow qualité #407 et smoke checks #279 réussis. Build Android #24 encore en cours lors du contrôle.
 - Limite : aucune requête de bout en bout n'a été effectuée avec un vrai compte client dans cette session ; la disponibilité des secrets OpenAI/Tavily et le comportement de la variable serveur SUPABASE_SERVICE_ROLE_KEY doivent être confirmés en test authentifié. Ne pas considérer le parcours IA comme validé sur appareil avant ce test.
+
+
+## Mise à jour du 8 décembre 2026 — quotas Copilote et APK #24
+- Le service `seller-copilot` version 4 applique un quota journalier atomique côté serveur : 5 demandes/jour en gratuit, 100/jour en Premium actif ou en essai.
+- La recherche Web en direct du Copilote est réservée au Premium. L'interface affiche les demandes restantes. Migration Supabase `20261208175728_seller_copilot_daily_quota` appliquée ; RLS et privilèges vérifiés.
+- Les tests CI qualité #407 et smoke #279 ont réussi après l'ajout du test de contrat des quotas.
+- Le build Android debug #24 a réussi le 8 décembre 2026 ; artefact `margemaline-android-debug`, 3 872 858 octets, disponible jusqu'au 22 décembre 2026 : https://github.com/la4pac5he-stack/margemaline/actions/runs/48124542021
+- Ce build reste un APK de débogage. Le test caméra sur appareil réel, les tests de bout en bout avec compte authentifié, les paiements Stripe en mode test et le test interne Google Play restent à effectuer.
+- Le workflow AAB release existe mais exige les secrets de signature Android dans GitHub Actions. Ne pas le lancer avant confirmation que le keystore correspond à la clé de signature historique de l'application.

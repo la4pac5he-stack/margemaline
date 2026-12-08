@@ -1,6 +1,6 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 8 décembre 2026 — audit scanner/IA et correctif Edge Function
+Dernière mise à jour : 8 décembre 2026 — APK Android debug compilé et récupéré
 Version du code : **V108** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
@@ -21,10 +21,14 @@ Dépôt : https://github.com/la4pac5he-stack/margemaline
 1. Effectuer un test réel de création de compte : recevoir le courriel de confirmation, ouvrir le lien et vérifier que la session fonctionne sur l'application publiée.
 2. Tester connexion et réinitialisation du mot de passe avec un compte de test.
 3. Tester un envoi cloud, une nouvelle version d'historique et une récupération sur un second appareil.
-4. Tester les fonctions IA et le paiement Stripe en mode test avant toute activation commerciale.
-5. Vérifier la dernière publication GitHub Pages et réaliser un test Android réel.
-6. Maintenir les sauvegardes locales et la compatibilité des anciens fichiers JSON.
-7. Conserver un minimum de 8 caractères ; la protection HaveIBeenPwned reste une limitation du forfait et n'est pas activable actuellement.
+4. Tester l'APK sur un vrai téléphone Android : connexion, caméra/scan, navigation, clavier, mode hors ligne et liens de retour.
+5. Corriger et tester les retours e-mail de confirmation et de réinitialisation de mot de passe dans le wrapper Android.
+6. Mettre en place une suppression de compte réellement exécutée côté serveur, depuis l'application et depuis une page web publique.
+7. Tester les fonctions IA avec un compte Premium authentifié et vérifier la disponibilité réelle des secrets Tavily/OpenAI côté serveur.
+8. Tester le paiement Stripe en mode test avant toute activation commerciale.
+9. Préparer une version Android release signée et un AAB, puis effectuer le test interne Google Play.
+10. Maintenir les sauvegardes locales et la compatibilité des anciens fichiers JSON.
+11. Conserver un minimum de 8 caractères ; la protection HaveIBeenPwned reste une limitation du forfait et n'est pas activable actuellement.
 
 ## Règles impératives
 - Toujours relire les fichiers et leurs SHA avant modification.
@@ -62,7 +66,7 @@ La sauvegarde JSON exporte désormais les trois collections. La restauration acc
 1. Toujours récupérer la version actuelle des fichiers GitHub avant de les modifier.
 2. Préserver toutes les données et la compatibilité des anciennes sauvegardes.
 3. Faire des améliorations petites, simples et utiles ; l'utilisateur préfère une application facile à utiliser.
-4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (actuellement V107 ; prochaine version V108).
+4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (actuellement V108).
 5. Publier sur `main`, puis relire les fichiers depuis GitHub pour vérifier le commit et les points modifiés.
 6. Ne pas prétendre avoir testé l'application sur un vrai téléphone ou dans un navigateur si ce test n'a pas été effectué.
 7. Ne pas présenter les calculs comme des garanties de ventes ou de bénéfices. Les prix de marché ne sont pas encore récupérés automatiquement.
@@ -365,4 +369,7 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Lorsqu'une page de marketplace est sélectionnée, le nom de la marketplace n'est plus injecté comme marque du produit dans l'étude. Le vendeur conserve le titre trouvé sans préfixe trompeur « Amazon », « eBay », etc.
 - Cache PWA incrémenté de V107 à V108 dans `sw.js`.
 - Tests smoke et qualité réussis sur le commit `5968a2295186549c50a2bd61b305a7ddbf71e552`, y compris le nouveau contrat de recherche/IA et les contrôles de régression scanner.
-- La génération du bundle Android et du projet Capacitor a réussi dans le workflow de build ; la compilation finale de l'APK est encore en cours / non confirmée au moment de cette note.
+- La génération du bundle web, la synchronisation Capacitor, la compilation `assembleDebug` et le dépôt de l'artefact ont réussi dans le workflow GitHub Actions `48110684314` (commit `c0f8a243007dda638faa04c51eaa80e35c9a24a1`). L'APK `app-debug.apk` a été récupéré et vérifié dans l'archive `margemaline-android-debug.zip` (4 228 621 octets). Artefact GitHub valable jusqu'au 22 décembre 2026.
+- Ce succès prouve la compilation, pas le fonctionnement réel sur un téléphone. La caméra, les parcours Auth, les liens de retour, le mode hors ligne et la synchronisation doivent encore être testés sur appareil.
+- Le build produit un APK debug non destiné à la publication Google Play. Il manque encore une configuration de signature release, un AAB signé, la validation des exigences API/Play Console et les essais requis.
+- Les pages `site/privacy.html` et `site/delete-account.html` existent. La page de suppression actuelle déclenche seulement une demande par e-mail ; elle ne supprime pas automatiquement le compte ni les données cloud. Une suppression réelle côté serveur et un parcours accessible dans l'application restent à développer et tester.

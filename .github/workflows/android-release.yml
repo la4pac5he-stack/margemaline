@@ -40,6 +40,8 @@ jobs:
         run: npx cap add android
       - name: Configure Android auth deep link
         run: node scripts/configure-android-deeplink.mjs
+      - name: Declare Android camera permission
+        run: node scripts/configure-android-camera.mjs
       - name: Synchronize Capacitor
         run: npx cap sync android
       - name: Configure release signing securely

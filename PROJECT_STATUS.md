@@ -373,3 +373,12 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Ce succès prouve la compilation, pas le fonctionnement réel sur un téléphone. La caméra, les parcours Auth, les liens de retour, le mode hors ligne et la synchronisation doivent encore être testés sur appareil.
 - Le build produit un APK debug non destiné à la publication Google Play. Il manque encore une configuration de signature release, un AAB signé, la validation des exigences API/Play Console et les essais requis.
 - Les pages `site/privacy.html` et `site/delete-account.html` existent. La page de suppression actuelle déclenche seulement une demande par e-mail ; elle ne supprime pas automatiquement le compte ni les données cloud. Une suppression réelle côté serveur et un parcours accessible dans l'application restent à développer et tester.
+
+
+## Préparation de la release Android signée — 8 décembre 2026
+- Ajout de `scripts/configure-android-release.mjs` : vérifie la présence du keystore et de ses paramètres, refuse un SDK cible inférieur à 36, contrôle le format de version et configure la signature uniquement dans le dossier Android temporaire généré en CI.
+- Ajout de `.github/workflows/android-release.yml` : pipeline manuel pour générer un Android App Bundle signé (.aab). Le keystore et les mots de passe sont attendus via les secrets GitHub `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` et `ANDROID_KEY_PASSWORD`. Aucun secret ni keystore n'est enregistré dans Git.
+- Ajout de `tests/android-release-contract.mjs` et intégration dans le workflow qualité : teste le paramétrage de signature, le versionCode/versionName et le refus d'un SDK cible 35.
+- Les workflows qualité et smoke ont démarré sur le commit `0c811867349d1581dc5ed0c20cda9ef769395284`; le job qualité a terminé son étape de tests avec succès lors du dernier contrôle. Le résultat final des deux workflows doit être confirmé.
+- Le Capacitor Android 8 cible l'API 36 selon la documentation officielle. Le script vérifie néanmoins le fichier généré au moment du build, plutôt que de faire confiance à la seule version déclarée dans package.json.
+- **Blocage restant pour le AAB signé :** les quatre secrets de signature doivent être configurés dans GitHub avant de lancer manuellement « Build Android MargeMaline release AAB ». Ne jamais transmettre le keystore ni ses mots de passe dans le dépôt ou dans un message.

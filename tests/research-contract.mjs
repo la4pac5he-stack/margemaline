@@ -29,5 +29,7 @@ assert.match(html, /aiStatus==='completed'/, 'L’interface doit afficher le sta
 assert.match(html, /extrêmes non comparés/, 'L’interface ne doit pas classer des variantes non confirmées');
 assert.match(html, /cloud\.functions\.invoke\('product-discovery'/, 'Le scanner doit appeler le service de découverte');
 assert.match(html, /cloud\.functions\.invoke\('product-research'/, 'L’étude approfondie doit appeler le service Premium');
+assert.match(html, /Recherche sur le Web : produits, références, boutiques et fournisseurs/, 'Le scanner ne doit pas présenter une recherche Web comme une analyse IA garantie');
+assert.match(html, /brand:'',/, 'Le nom de la marketplace ne doit pas être ajouté comme marque du produit');
 
 console.log('Contrat recherche/IA : OK — sécurité, 5 pays, statuts IA et cohérence interface vérifiés.');

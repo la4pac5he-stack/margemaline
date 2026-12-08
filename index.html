@@ -2651,7 +2651,12 @@ el('aiCopilotForm').addEventListener('submit',async event=>{
   pending.textContent=data.answer||'Je n’ai pas de réponse exploitable pour le moment.';
   aiCopilotHistory.push({role:'user',content:message},{role:'assistant',content:data.answer||''});
   if(aiCopilotHistory.length>12)aiCopilotHistory.splice(0,aiCopilotHistory.length-12);
-  if(data.notice){const note=document.createElement('div');note.className='ai-copilot-message assistant';note.textContent=data.notice;aiCopilotMessages.appendChild(note);}
+  if(data.notice||data.usage){
+   const note=document.createElement('div');note.className='ai-copilot-message assistant';
+   const usage=data.usage?('Quota IA : '+data.usage.remaining+' message(s) restant(s) aujourd’hui sur '+data.usage.limit+'.'):'';
+   note.textContent=[data.notice,usage].filter(Boolean).join(' ');
+   aiCopilotMessages.appendChild(note);
+  }
   const sources=Array.isArray(data.sources)?data.sources:[];
   if(sources.length){
    const box=el('aiCopilotSources');const title=document.createElement('strong');title.textContent='Sources web consultées';box.appendChild(title);

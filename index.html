@@ -1605,8 +1605,8 @@ async function searchProductByName(){
   if(term.length<2){$('scannerStatus').textContent='Saisis au moins deux caractères pour lancer la recherche.'; $('productNameSearch').focus();return;}
   const button=$('searchProductName');
   button.disabled=true;
-  $('scannerStatus').textContent='✦ L’IA recherche « '+term+' » sur le Web : produits, références et boutiques…';
-  $('scannerMatches').innerHTML='<div class="scanner-searching">Recherche Web en cours…<span>Nous interrogeons plusieurs pages pour retrouver ce produit.</span></div>';
+  $('scannerStatus').textContent='✦ Recherche sur le Web : produits, références, boutiques et fournisseurs…';
+  $('scannerMatches').innerHTML='<div class="scanner-searching">Recherche Web en cours…<span>Les pages et prix repérés seront affichés avec leurs sources ; l’analyse IA est ajoutée si disponible.</span></div>';
   try{
     const {data,error}=await window.cloud.functions.invoke('product-discovery',{body:{query:term}});
     if(error)throw error;
@@ -1614,7 +1614,7 @@ async function searchProductByName(){
     const matches=(Array.isArray(data.results)?data.results:[]).map(r=>({
       source:(r.country||'International')+' · '+(r.platform||r.domain||'Web'),
       name:r.title||term,
-      brand:r.platform||r.domain||'Source Web',
+      brand:'',
       image:'',
       category:r.country||'',
       quantity:(r.prices?.length?'Prix repéré(s) : '+r.prices.join(' · ')+' · ':'')+(r.snippet||''),

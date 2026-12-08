@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 3 décembre 2026 — contrôle Auth
-Version du code : **V82** (cache PWA)
+Dernière mise à jour : 8 décembre 2026 — QA automatisée
+Version du code : **V107** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 Dépôt : https://github.com/la4pac5he-stack/margemaline
@@ -62,7 +62,7 @@ La sauvegarde JSON exporte désormais les trois collections. La restauration acc
 1. Toujours récupérer la version actuelle des fichiers GitHub avant de les modifier.
 2. Préserver toutes les données et la compatibilité des anciennes sauvegardes.
 3. Faire des améliorations petites, simples et utiles ; l'utilisateur préfère une application facile à utiliser.
-4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (actuellement V57 ; prochaine version V58).
+4. Après chaque changement de `index.html`, incrémenter la version du cache dans `sw.js` (actuellement V107 ; prochaine version V108).
 5. Publier sur `main`, puis relire les fichiers depuis GitHub pour vérifier le commit et les points modifiés.
 6. Ne pas prétendre avoir testé l'application sur un vrai téléphone ou dans un navigateur si ce test n'a pas été effectué.
 7. Ne pas présenter les calculs comme des garanties de ventes ou de bénéfices. Les prix de marché ne sont pas encore récupérés automatiquement.
@@ -334,3 +334,14 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Si une donnée locale est illisible, l'application peut maintenant télécharger une copie brute des cinq clés de stockage avant une récupération cloud ; elle n'abandonne plus la récupération uniquement parce que la copie locale est corrompue.
 - L'envoi vers le cloud reste bloqué si les données locales ne sont pas valides. La copie brute est une archive de secours ; elle n'est pas utilisée comme donnée cloud.
 - Cache PWA mis à jour en V82. Les workflows smoke checks et vérifications qualité ont réussi sur le commit b8f936b5e1a8208e9b94b3b2520f4ea1be6bf04b.
+
+
+## V107 — état réel et campagne QA (8 décembre 2026)
+- La branche `main` contient le service worker `margemaline-v107`.
+- Les workflows GitHub Actions « MargeMaline smoke checks » et « Vérifications MargeMaline » ont réussi sur le commit `10a902ec3b086e49ab82af943d3f7b08010ed106`.
+- Le workflow qualité exécute désormais `tests/smoke.mjs` et `tests/virtual-testers.mjs`.
+- Le script `tests/virtual-testers.mjs` vérifie 20 parcours/personas par assertions structurelles (compte, profil, scanner, études, frais, fournisseurs, marchés, IA, stocks, ventes, sauvegardes et synchronisation), ainsi que les liens confidentialité/suppression de compte.
+- **Limite importante :** ces 20 scénarios sont des contrôles automatisés de présence/structure, pas 20 personnes réelles, pas des tests interactifs complets et pas une campagne de 15 jours. Aucun testeur Google Play ni appareil Android réel n'est confirmé par ces résultats.
+- Les pages de confidentialité et de demande de suppression de compte sont présentes sous `site/` et reliées depuis l'application et le site vitrine.
+- Le test de récupération cloud après corruption locale (V83) reste une protection importante : conserver les garde-fous contre l'écrasement et ne jamais vider le stockage navigateur.
+- Prochaine priorité : tests interactifs réels sur Android et parcours Auth/cloud sur deux appareils ; ensuite tests Stripe en mode test, puis préparation de la publication Play Store.

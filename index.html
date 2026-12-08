@@ -2090,6 +2090,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 </section>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm';
+import { App } from 'https://cdn.jsdelivr.net/npm/@capacitor/app@8.0.0/+esm';
 const rememberSessionInput=document.getElementById('rememberSession');
 const rememberPreference=localStorage.getItem('mm_remember_session');
 if(rememberSessionInput)rememberSessionInput.checked=rememberPreference!=='false';
@@ -2100,6 +2101,34 @@ const authStorage={
  removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key);}
 };
 const cloud=createClient('https://ikehndxyhrutkygomucb.supabase.co','sb_publishable_IgmLHxYFd_LvpIU76IV1XA_3iRhxVJV',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const isNativeApp=!!window.Capacitor?.isNativePlatform?.();
+const authRedirectUrl=isNativeApp?'com.margemaline.app://auth/callback':'https://la4pac5he-stack.github.io/margemaline/';
+const handleNativeAuthUrl=async rawUrl=>{
+ try{
+  const url=new URL(rawUrl);
+  if(url.host!=='auth'||url.pathname!=='/callback')return;
+  const params=new URLSearchParams(url.hash.slice(1));
+  const code=url.searchParams.get('code');
+  if(code){
+   const {error}=await cloud.auth.exchangeCodeForSession(code);
+   if(error)throw error;
+  }else{
+   const access_token=params.get('access_token'),refresh_token=params.get('refresh_token');
+   if(access_token&&refresh_token){
+    const {error}=await cloud.auth.setSession({access_token,refresh_token});
+    if(error)throw error;
+   }else if(params.get('error_description'))throw new Error(params.get('error_description'));
+  }
+  history.replaceState(null,'',window.location.pathname+window.location.search);
+  const {data:{session}}=await cloud.auth.getSession();
+  await showSession(session);
+  if(params.get('type')==='recovery')el('cloudRecovery').classList.remove('hidden');
+ }catch(error){status('Retour de connexion impossible : '+(error.message||'lien invalide')+'. Réessaie depuis le dernier e-mail reçu.');}
+};
+if(isNativeApp){
+ App.addListener('appUrlOpen',event=>handleNativeAuthUrl(event.url));
+ App.getLaunchUrl().then(result=>{if(result?.url)handleNativeAuthUrl(result.url);}).catch(()=>{});
+}
 window.cloud=cloud; // Accès partagé aux fonctions de recherche définies dans l’autre module.
 if(rememberSessionInput)rememberSessionInput.addEventListener('change',()=>{
  const target=rememberSessionInput.checked?localStorage:sessionStorage;
@@ -2164,7 +2193,7 @@ el('gateResendConfirmation').addEventListener('click',async()=>{
  const email=el('gateEmail').value.trim().toLowerCase();
  if(!email){gateStatus('Saisis d’abord l’adresse e-mail du compte.');el('gateEmail').focus();return;}
  gateStatus('Envoi du nouvel e-mail de confirmation…');
- const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:authRedirectUrl}});
  if(error){gateStatus('Impossible de renvoyer le lien : '+error.message);return;}
  gateStatus('Demande envoyée. Vérifie la boîte de réception et les courriers indésirables de '+email+'. Ouvre le dernier lien reçu, puis réessaie de te connecter.');
 });
@@ -2203,7 +2232,7 @@ el('gateCreateAccount').addEventListener('click',async()=>{
   productCategories:el('signupCategories').value.trim(),createdAt:new Date().toISOString()
  };
  msg.textContent='Création de ton compte et de ton profil…';
- const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/',data:{full_name:displayName,onboarding_profile:onboarding}}});
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl,data:{full_name:displayName,onboarding_profile:onboarding}}});
  if(error){msg.textContent='Création impossible : '+error.message;return;}
  try{
   const labels={leboncoin:'Leboncoin',vinted:'Vinted',ebay:'eBay',website:'Mon site internet',shopify:'Shopify',facebook:'Facebook Marketplace',etsy:'Etsy',amazon:'Amazon'};
@@ -2222,14 +2251,14 @@ el('gateResendConfirmation').addEventListener('click',async()=>{
  const {email}=gateCredentials();
  if(!email){gateStatus('Saisis l’adresse e-mail exacte du compte à confirmer.');el('gateEmail').focus();return;}
  gateStatus('Envoi du nouvel e-mail de confirmation…');
- const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ const {error}=await cloud.auth.resend({type:'signup',email,options:{emailRedirectTo:authRedirectUrl}});
  gateStatus(error?'Renvoi impossible : '+error.message:'Demande envoyée. Ouvre le dernier e-mail reçu et clique sur le lien de confirmation. Vérifie aussi les courriers indésirables.');
 });
 el('gateReset').addEventListener('click',async()=>{
  const {email}=gateCredentials();
  if(!email){gateStatus('Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.');el('gateEmail').focus();return;}
  gateStatus('Envoi du lien de réinitialisation…');
- const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:'https://la4pac5he-stack.github.io/margemaline/'});
+ const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl});
  gateStatus(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un lien de réinitialisation vient d’être envoyé. Vérifie aussi les courriers indésirables.');
 });
 el('gatePassword').addEventListener('keydown',event=>{if(event.key==='Enter')el('gateLogin').click();});
@@ -2237,7 +2266,7 @@ el('cloudSignup').addEventListener('click',async()=>{
  const email=el('cloudEmail').value.trim(),password=el('cloudPassword').value;
  if(!email||password.length<8){status('Saisis ton e-mail et un mot de passe de 8 caractères minimum.');return;}
  status('Création du compte…');
- const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:'https://la4pac5he-stack.github.io/margemaline/'}});
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl}});
  if(error){status('Création impossible : '+error.message);return;}
  el('cloudPassword').value='';
  if(data.session)await showSession(data.session);
@@ -2256,7 +2285,7 @@ el('cloudReset').addEventListener('click',async()=>{
  const email=el('cloudEmail').value.trim();
  if(!email){status('Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.');el('cloudEmail').focus();return;}
  status('Envoi du lien de réinitialisation…');
- const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split('?')[0]});
+ const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl});
  status(error?'Envoi impossible : '+error.message:'Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être envoyé. Vérifie aussi les courriers indésirables.');
 });
 el('cloudSavePassword').addEventListener('click',async()=>{

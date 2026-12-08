@@ -63,3 +63,11 @@ Cette session a porté sur la reprise Android, le scanner de codes-barres, les c
 - CI #407 et smoke #279 réussis après l'intégration du test de contrat des quotas.
 - Le build Android #24 était encore en cours lors du dernier contrôle.
 - Réserve : le chemin de bout en bout avec un compte authentifié n'a pas encore été testé. La configuration des secrets OpenAI/Tavily et le quota en situation réelle doivent être confirmés avant de considérer cette fonctionnalité totalement validée.
+
+
+## Complément final — vérification APK #24 et état de livraison
+- Le workflow Android #24 (run 48124542021) est terminé avec le résultat `success`. Toutes les étapes, dont la déclaration caméra, la synchronisation Capacitor, la compilation APK debug et le téléversement, ont réussi.
+- Artefact : `margemaline-android-debug`, 3 872 858 octets, empreinte SHA-256 `1a9e3fd3f13be3d3de59eccc36953de52642e1f1c1f62b9c09ed3da255a0deb4`, expiration 22 décembre 2026.
+- Le cache PWA courant est V113. Le document d'état projet a été corrigé pour refléter V113 et le build #24.
+- Le workflow AAB release est présent et exige les quatre secrets de signature Android. La génération release n'a pas été lancée : il faut d'abord confirmer que le keystore est bien la clé historique de l'application afin de ne pas créer une mise à jour incompatible.
+- Aucun test physique caméra ni test de bout en bout avec un compte réel n'est revendiqué. La prochaine étape de validation nécessite l'installation de l'APK sur un appareil et un compte de test authentifié.

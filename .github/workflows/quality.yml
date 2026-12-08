@@ -19,3 +19,4 @@ jobs:
           node tests/smoke.mjs
           node tests/virtual-testers.mjs
           node tests/research-contract.mjs
+          node tests/android-release-contract.mjs

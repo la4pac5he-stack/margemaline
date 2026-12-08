@@ -1499,58 +1499,84 @@ function stopProductScanner(){
   if(productScannerControls){try{productScannerControls.stop();}catch(error){}productScannerControls=null;}
   if(productScannerStream)productScannerStream.getTracks().forEach(track=>track.stop());
   productScannerStream=null;
+  productScannerDetector=null;
   const video=$('productScannerVideo');video.pause();video.srcObject=null;video.classList.add('hidden');
   $('stopProductScanner').disabled=true;
+}
+async function startZxingProductScanner(video,status){
+  if(productScannerFrame)cancelAnimationFrame(productScannerFrame);
+  productScannerFrame=0;
+  if(productScannerStream)productScannerStream.getTracks().forEach(track=>track.stop());
+  productScannerStream=null;
+  video.pause();video.srcObject=null;video.classList.remove('hidden');
+  status.textContent='Activation du lecteur compatible Android…';
+  const zxing=await import('https://esm.sh/@zxing/browser@0.1.5');
+  const reader=new zxing.BrowserMultiFormatReader();
+  productScannerControls=await reader.decodeFromVideoDevice(undefined,video,async(result)=>{
+    if(!result||!result.getText)return;
+    const value=result.getText();
+    if(!value)return;
+    $('productBarcode').value=value;
+    stopProductScanner();
+    status.textContent='Code détecté : '+value+'. Recherche du produit…';
+    await lookupProductBarcode();
+  });
+  $('stopProductScanner').disabled=false;
+  status.textContent='Caméra activée. Place le code-barres dans le cadre…';
 }
 async function startProductScanner(){
   const video=$('productScannerVideo');
   const status=$('scannerStatus');
+  const stopButton=$('stopProductScanner');
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
     status.textContent='La caméra nécessite une connexion sécurisée (HTTPS) et une autorisation caméra. Ouvre MargeMaline dans Chrome ou l’application officielle.';
     return;
   }
   stopProductScanner();
   video.classList.remove('hidden');
-  $('stopProductScanner').disabled=false;
+  stopButton.disabled=true;
   status.textContent='Demande d’accès à la caméra… Accepte l’autorisation si Android la demande.';
   try{
+    let detector=null;
     if('BarcodeDetector' in window){
-      productScannerDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf']});
-      productScannerStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
-      video.srcObject=productScannerStream;
-      await video.play();
-      status.textContent='Caméra activée. Place le code-barres dans le cadre…';
-      const scan=async()=>{
-        if(!productScannerStream)return;
-        try{
-          const codes=await productScannerDetector.detect(video);
-          if(codes.length&&codes[0].rawValue){
-            const value=codes[0].rawValue;
-            $('productBarcode').value=value;stopProductScanner();
-            status.textContent='Code détecté : '+value+'. Recherche du produit…';
-            await lookupProductBarcode();return;
-          }
-        }catch(error){}
-        productScannerFrame=requestAnimationFrame(scan);
-      };
-      productScannerFrame=requestAnimationFrame(scan);
+      try{detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','itf']});}
+      catch(error){detector=null;}
+    }
+    if(!detector){
+      await startZxingProductScanner(video,status);
       return;
     }
-    // Android WebView ne fournit pas toujours BarcodeDetector : ZXing prend le relais.
-    status.textContent='Initialisation du lecteur de codes-barres…';
-    const zxing=await import('https://esm.sh/@zxing/browser@0.1.5');
-    const reader=new zxing.BrowserMultiFormatReader();
-    productScannerControls=await reader.decodeFromVideoDevice(undefined,video,async(result,error,controls)=>{
-      if(result&&result.getText){
-        const value=result.getText();
-        if(!value)return;
-        $('productBarcode').value=value;
-        stopProductScanner();
-        status.textContent='Code détecté : '+value+'. Recherche du produit…';
-        await lookupProductBarcode();
-      }
-    });
+    productScannerStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+    video.srcObject=productScannerStream;
+    await video.play();
+    productScannerDetector=detector;
+    stopButton.disabled=false;
     status.textContent='Caméra activée. Place le code-barres dans le cadre…';
+    let detectorErrors=0;
+    const scan=async()=>{
+      if(!productScannerStream)return;
+      try{
+        const codes=await detector.detect(video);
+        detectorErrors=0;
+        if(codes.length&&codes[0].rawValue){
+          const value=codes[0].rawValue;
+          $('productBarcode').value=value;
+          stopProductScanner();
+          status.textContent='Code détecté : '+value+'. Recherche du produit…';
+          await lookupProductBarcode();
+          return;
+        }
+      }catch(error){
+        detectorErrors++;
+        if(detectorErrors>=2){
+          try{await startZxingProductScanner(video,status);}
+          catch(fallbackError){stopProductScanner();throw fallbackError;}
+          return;
+        }
+      }
+      productScannerFrame=requestAnimationFrame(scan);
+    };
+    productScannerFrame=requestAnimationFrame(scan);
   }catch(error){
     stopProductScanner();
     const name=error?.name||'';

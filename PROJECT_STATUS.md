@@ -354,7 +354,15 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Correctif de mise en forme : le rapport IA utilise désormais de vrais retours à la ligne au lieu des caractères littéraux `\\n`.
 - Déploiement Supabase de `product-research` : version 14, statut ACTIVE, `verify_jwt=true`. Relecture après déploiement : le code actif correspond exactement au fichier GitHub.
 - Ajout de `tests/research-contract.mjs` : contrôles de contrat sur JWT, contrôle Premium, secrets serveur, statuts IA, recherche des cinq pays, délais d'attente, pistes fournisseurs, protection contre les prix inventés, formatage du rapport et cohérence des appels frontend.
-- Le contrôle manuel des 23 assertions de contrat a réussi. Le workflow qualité inclut désormais ce nouveau test ; son exécution GitHub sur le dernier commit reste à confirmer.
+- Le contrôle manuel des 23 assertions initiales a réussi ; deux assertions supplémentaires couvrent l'étiquetage de la recherche Web et la séparation marque/marketplace. Les workflows smoke checks et qualité ont réussi sur le commit `5968a2295186549c50a2bd61b305a7ddbf71e552`.
 - Le scanner code-barres utilise quatre catalogues ouverts ; la recherche par nom utilise le moteur Tavily/IA et la comparaison internationale couvre France, Chine, États-Unis, Allemagne et Espagne. Les prix extraits restent des pistes à vérifier ; les extrêmes ne sont pas classés entre variantes non confirmées.
 - Limites restantes : aucun essai réel de caméra Android, aucun test complet authentifié sur un compte Premium de bout en bout, et aucune vérification des clés Tavily/OpenAI côté secrets n'a été effectuée pendant cet audit. Ne pas annoncer ces parcours comme validés.
 - Alerte sécurité Supabase toujours ouverte : la protection des mots de passe compromis (HaveIBeenPwned) est désactivée. Ne pas changer le forfait ou les réglages sans validation.
+
+
+## V108 — correction de l'expérience scanner (8 décembre 2026)
+- La recherche par nom annonce désormais clairement une recherche Web, avec analyse IA ajoutée si disponible ; elle ne promet plus que chaque recherche est nécessairement une analyse IA.
+- Lorsqu'une page de marketplace est sélectionnée, le nom de la marketplace n'est plus injecté comme marque du produit dans l'étude. Le vendeur conserve le titre trouvé sans préfixe trompeur « Amazon », « eBay », etc.
+- Cache PWA incrémenté de V107 à V108 dans `sw.js`.
+- Tests smoke et qualité réussis sur le commit `5968a2295186549c50a2bd61b305a7ddbf71e552`, y compris le nouveau contrat de recherche/IA et les contrôles de régression scanner.
+- La génération du bundle Android et du projet Capacitor a réussi dans le workflow de build ; la compilation finale de l'APK est encore en cours / non confirmée au moment de cette note.

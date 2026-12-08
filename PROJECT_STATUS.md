@@ -422,3 +422,14 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - Audit Supabase en direct : projet `ACTIVE_HEALTHY`, 6 Edge Functions actives, contrôles security/performance/health complets. Avertissement restant : protection contre les mots de passe compromis désactivée. `user_subscriptions` a RLS activé sans policy et aucun accès client ; l'écriture est réservée au service_role, cohérent avec le modèle serveur.
 - Limite : aucune caméra physique ni appareil Android n'a été testé depuis cette session. La réussite du build ne prouve pas l'ouverture effective de la caméra sur le téléphone. Le nouvel APK doit être installé et testé avant clôture.
 - L'APK debug n'est pas un AAB de production signé et ne vaut pas validation Google Play.
+
+
+## Copilote IA — quotas gratuits et Premium (8 décembre 2026)
+- Déploiement Supabase `seller-copilot` version 4 : contrôle du statut d'abonnement côté serveur, quota gratuit de 5 messages/jour et plafond de sécurité Premium de 100 messages/jour.
+- La recherche Web en direct du copilote est réservée aux abonnements actifs/en essai Premium ; l'offre gratuite garde les réponses IA personnalisées sans recherche Web.
+- Migration appliquée `20261208175728_seller_copilot_daily_quota` : compteur journalier par utilisateur, réservation atomique, RLS activé, aucun accès table/RPC pour anon ou authenticated, exécution réservée à service_role.
+- Vérification SQL : fonction SECURITY DEFINER avec search_path vide ; authenticated ne peut pas exécuter la RPC, service_role oui.
+- Interface du copilote : affichage du quota restant et de la limite après chaque réponse ; cache PWA V113.
+- Code de la fonction déployée comparé au fichier GitHub : identique.
+- CI après intégration : workflow qualité #407 et smoke checks #279 réussis. Build Android #24 encore en cours lors du contrôle.
+- Limite : aucune requête de bout en bout n'a été effectuée avec un vrai compte client dans cette session ; la disponibilité des secrets OpenAI/Tavily et le comportement de la variable serveur SUPABASE_SERVICE_ROLE_KEY doivent être confirmés en test authentifié. Ne pas considérer le parcours IA comme validé sur appareil avant ce test.

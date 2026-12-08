@@ -1,7 +1,7 @@
 # MargeMaline — état du projet
 
-Dernière mise à jour : 8 décembre 2026 — parcours de retour Auth Android en cours d'intégration
-Version du code : **V108** (cache PWA)
+Dernière mise à jour : 8 décembre 2026 — APK debug généré, autorisation caméra Android et repli scanner renforcés
+Version du code : **V112** (cache PWA)
 Branche : `main`
 Application : https://la4pac5he-stack.github.io/margemaline/
 Dépôt : https://github.com/la4pac5he-stack/margemaline
@@ -411,3 +411,14 @@ V36 : les comparaisons de fournisseurs sont enregistrées localement, listées a
 - La fonction Supabase `delete-account` est ACTIVE en version 1 avec `verify_jwt=true`.
 - Le déploiement GitHub Pages du dernier commit était encore en attente au dernier contrôle ; vérifier sa conclusion avant d'affirmer que la dernière version de la page publique est publiée.
 - Les essais sur appareil réel, les e-mails de confirmation/récupération et la suppression d'un compte de test restent à effectuer.
+
+
+## Rapport de contrôle — 8 décembre 2026 (session de reprise)
+- Le workflow Android debug #21 a terminé avec succès : APK généré et artefact GitHub Actions disponible (run 48116260088, artefact 16192717074, environ 3,9 Mo).
+- Le pipeline Android déclare maintenant explicitement `android.permission.CAMERA` et la fonctionnalité caméra facultative dans le manifeste généré.
+- Le scanner a été renforcé : si `BarcodeDetector` est absent, incompatible à l'initialisation ou échoue plusieurs fois, le lecteur ZXing de secours est utilisé. Le bouton d'arrêt reste désactivé tant que la caméra n'a pas démarré.
+- Le cache PWA est passé à V112. Des assertions de non-régression couvrent désormais la permission caméra et le repli du scanner.
+- Les workflows de contrôle précédents sont verts. Les nouveaux contrôles après V112 doivent encore être observés dans GitHub Actions.
+- Audit Supabase en direct : projet `ACTIVE_HEALTHY`, 6 Edge Functions actives, contrôles security/performance/health complets. Avertissement restant : protection contre les mots de passe compromis désactivée. `user_subscriptions` a RLS activé sans policy et aucun accès client ; l'écriture est réservée au service_role, cohérent avec le modèle serveur.
+- Limite : aucune caméra physique ni appareil Android n'a été testé depuis cette session. La réussite du build ne prouve pas l'ouverture effective de la caméra sur le téléphone. Le nouvel APK doit être installé et testé avant clôture.
+- L'APK debug n'est pas un AAB de production signé et ne vaut pas validation Google Play.

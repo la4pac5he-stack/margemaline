@@ -1,5 +1,6 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const root = new URL('../', import.meta.url);
@@ -14,6 +15,6 @@ for (const file of ['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', '
 }
 
 const svg = new URL('../icon.svg', import.meta.url);
-await sharp(svg).resize(192, 192).png().toFile(new URL('../www/icon-192.png', import.meta.url));
-await sharp(svg).resize(512, 512).png().toFile(new URL('../www/icon-512.png', import.meta.url));
+await sharp(fileURLToPath(svg)).resize(192, 192).png().toFile(fileURLToPath(new URL('../www/icon-192.png', import.meta.url)));
+await sharp(fileURLToPath(svg)).resize(512, 512).png().toFile(fileURLToPath(new URL('../www/icon-512.png', import.meta.url)));
 console.log('Bundle web Android préparé avec les ressources locales.');

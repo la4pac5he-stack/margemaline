@@ -51,3 +51,15 @@ Cette session a porté sur la reprise Android, le scanner de codes-barres, les c
 - Build Android avec scanner renforcé : https://github.com/la4pac5he-stack/margemaline/actions/runs/48123411392
 - Vérifications qualité : https://github.com/la4pac5he-stack/margemaline/actions/runs/48123432168
 - Smoke checks : https://github.com/la4pac5he-stack/margemaline/actions/runs/48123432163
+
+
+## Complément — sécurisation du copilote IA
+- Fonction `seller-copilot` version 4 déployée et synchronisée dans GitHub.
+- Quota gratuit : 5 messages par jour, réponses personnalisées sans recherche Web en direct.
+- Premium actif/en essai : recherche Web en direct et plafond de sécurité de 100 messages par jour.
+- La vérification du statut d'abonnement et la réservation atomique du quota sont exécutées côté serveur.
+- Migration Supabase `20261208175728_seller_copilot_daily_quota` appliquée. RLS activé ; table inaccessible aux rôles clients ; RPC exécutable uniquement par service_role. Vérification SQL des privilèges réussie.
+- Interface : le chat indique le nombre de messages restants. Cache PWA V113.
+- CI #407 et smoke #279 réussis après l'intégration du test de contrat des quotas.
+- Le build Android #24 était encore en cours lors du dernier contrôle.
+- Réserve : le chemin de bout en bout avec un compte authentifié n'a pas encore été testé. La configuration des secrets OpenAI/Tavily et le quota en situation réelle doivent être confirmés avant de considérer cette fonctionnalité totalement validée.

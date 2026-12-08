@@ -1548,7 +1548,13 @@ const scannerSources=[
 const scannerFields='product_name,product_name_fr,brands,image_front_url,image_url,categories,quantity';
 function renderScannerMatches(matches){
   scannerMatchesData=matches;
-  $('scannerMatches').innerHTML=matches.map((m,i)=>'<article class="scanner-web-result"><button type="button" class="scanner-match" data-scanner-match="'+i+'"><span class="scanner-match-placeholder">✦</span><span class="scanner-match-copy"><strong>'+escapeHtml(m.name)+'</strong><small>'+escapeHtml(m.brand||'Source web')+' · '+escapeHtml(m.source||'Recherche Web')+'</small>'+(m.quantity?'<small>'+escapeHtml(m.quantity)+'</small>':'')+'</span><span class="scanner-match-arrow">Utiliser →</span></button>'+(m.uri?'<a class="scanner-result-link" href="'+escapeHtml(m.uri)+'" target="_blank" rel="noopener noreferrer">Voir la page source ↗</a>':'')+'</article>').join('');
+  const safePhotoUrl=value=>{
+    try{const url=new URL(String(value||''),location.href);return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}
+  };
+  $('scannerMatches').innerHTML=matches.map((m,i)=>{
+    const photo=safePhotoUrl(m.image);
+    return '<article class="scanner-web-result">'+(photo?'<button type="button" class="scanner-photo-preview" data-preview-image="'+escapeHtml(photo)+'" aria-label="Agrandir la photo de '+escapeHtml(m.name)+'"><img src="'+escapeHtml(photo)+'" alt="Photo de '+escapeHtml(m.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'button\').hidden=true"></button>':'<span class="scanner-match-placeholder" aria-hidden="true">✦</span>')+'<button type="button" class="scanner-match" data-scanner-match="'+i+'"><span class="scanner-match-copy"><strong>'+escapeHtml(m.name)+'</strong><small>'+escapeHtml(m.brand||'Source web')+' · '+escapeHtml(m.source||'Recherche Web')+'</small>'+(m.quantity?'<small>'+escapeHtml(m.quantity)+'</small>':'')+'</span><span class="scanner-match-arrow">Utiliser →</span></button>'+(m.uri?'<a class="scanner-result-link" href="'+escapeHtml(m.uri)+'" target="_blank" rel="noopener noreferrer">Voir la page source ↗</a>':'')+'</article>';
+  }).join('');
 }
 function selectScannerMatch(index){
   const chosen=scannerMatchesData[index];if(!chosen)return;
@@ -1677,12 +1683,23 @@ async function searchProductByName(){
     $('scannerMatches').innerHTML='<div class="scanner-no-match"><strong>Recherche Web indisponible</strong><p>Tu peux quand même étudier ton produit manuellement.</p><button type="button" class="btn" data-scanner-manual>Continuer avec « '+escapeHtml(term)+' » →</button></div>';
   }finally{button.disabled=false;}
 }
+const scannerPhotoDialog=$('scannerPhotoDialog');
 $('scannerMatches').addEventListener('click',event=>{
+  const photoButton=event.target.closest('[data-preview-image]');
+  if(photoButton){
+    const image=$('scannerPhotoFull');
+    image.src=photoButton.dataset.previewImage;
+    scannerPhotoDialog.showModal();
+    return;
+  }
   const manual=event.target.closest('[data-scanner-manual]');
   if(manual){continueWithManualProduct();return;}
   const button=event.target.closest('[data-scanner-match]');
   if(button)selectScannerMatch(Number(button.dataset.scannerMatch));
 });
+$('closeScannerPhoto').addEventListener('click',()=>scannerPhotoDialog.close());
+scannerPhotoDialog.addEventListener('click',event=>{if(event.target===scannerPhotoDialog)scannerPhotoDialog.close();});
+$('scannerPhotoFull').addEventListener('error',()=>{$('scannerPhotoFull').alt='Photo indisponible';});
 function continueWithManualProduct(){
   const name=$('productNameSearch').value.trim();
   if(!name){$('scannerStatus').textContent='Saisis d’abord le nom du produit.';return;}
@@ -2641,5 +2658,10 @@ el('aiCopilotForm').addEventListener('submit',async event=>{
 })();
 
 </script>
+<dialog id="scannerPhotoDialog" aria-label="Aperçu de la photo produit" style="border:0;border-radius:18px;padding:12px;max-width:min(94vw,760px);max-height:92dvh;background:#10131a;color:white;box-shadow:0 20px 70px #0008">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" id="closeScannerPhoto" class="btn secondary" style="min-height:40px">Fermer ✕</button></div>
+  <img id="scannerPhotoFull" alt="Photo du produit en grand format" style="display:block;max-width:100%;max-height:78dvh;object-fit:contain;margin:auto;border-radius:10px">
+</dialog>
+
 </body>
 </html>

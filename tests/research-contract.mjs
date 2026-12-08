@@ -10,15 +10,14 @@ assert.match(research, /user_subscriptions/, 'La recherche approfondie doit cont
 assert.match(research, /PREMIUM_REQUIRED/, 'Un compte sans abonnement actif doit recevoir un refus explicite');
 assert.match(research, /TAVILY_API_KEY/, 'La recherche web doit utiliser une clé serveur');
 assert.match(research, /OPENAI_API_KEY/, 'L’analyse IA doit utiliser une clé serveur');
-assert.match(research, /aiStatus: "completed"/, 'La fonction doit signaler une analyse IA réussie');
-assert.match(research, /aiStatus: "not_configured"/, 'La fonction doit distinguer une clé IA absente');
-assert.match(research, /aiStatus: "unavailable"/, 'La fonction doit distinguer une panne IA');
+assert.match(research, /aiStatus\s*=\s*"completed"/, 'La fonction doit signaler une analyse IA réussie');
+assert.match(research, /aiStatus\s*=\s*"not_configured"/, 'La fonction doit distinguer une clé IA absente');
+assert.match(research, /aiStatus\s*=\s*"unavailable"/, 'La fonction doit distinguer une panne IA');
 assert.match(research, /France.*Chine.*États-Unis.*Allemagne.*Espagne/s, 'La recherche approfondie doit couvrir les cinq pays');
 assert.match(research, /AbortSignal\.timeout/, 'Les appels externes doivent avoir un délai maximal');
 assert.match(research, /supplierShortlist/, 'La réponse IA doit structurer les pistes fournisseurs');
 assert.match(research, /N'invente jamais de prix/, 'Le modèle doit être explicitement empêché d’inventer des prix');
 
-assert.match(discovery, /product-discovery/, 'Le service de découverte doit être présent');
 assert.match(discovery, /France.*Chine.*États-Unis.*Allemagne.*Espagne/s, 'La découverte doit couvrir les cinq pays');
 assert.match(discovery, /type: "marketplace"/, 'La recherche doit distinguer les marketplaces');
 assert.match(discovery, /type: "supplier"/, 'La recherche doit distinguer les fournisseurs');

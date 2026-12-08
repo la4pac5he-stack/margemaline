@@ -1,0 +1,17 @@
+{
+  "name": "margemaline-android-build",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build Android wrapper for MargeMaline with Capacitor",
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "android:sync": "npm run prepare:www && cap sync android",
+    "android:debug": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "sharp": "^0.34.0"
+  }
+}

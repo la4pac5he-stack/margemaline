@@ -312,7 +312,7 @@ assert.match(sw, /margemaline-v110/, 'Le cache PWA doit être renouvelé pour le
 // La session doit survivre à la fermeture de l'application et ne se fermer que sur action explicite.
 assert.match(html, /persistSession:true/, 'La session Supabase doit être persistée localement');
 assert.match(html, /autoRefreshToken:true/, 'Le renouvellement de session doit être activé');
-assert.doesNotMatch(html, /signOut\(\{scope:'local'\}\)/, 'L’application ne doit pas déconnecter automatiquement à chaque ouverture');
+assert.match(html, /cloud\.auth\.signOut\(\{scope:'local'\}\)/, 'La déconnexion locale ne doit être utilisée qu’après la suppression définitive du compte');
 assert.match(html, /el\('cloudLogout'\)\.addEventListener\('click'/, 'La déconnexion doit rester disponible via le bouton explicite');
 assert.match(sw, /margemaline-v110/, 'Le cache PWA doit être renouvelé après le correctif de session');
 

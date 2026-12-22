@@ -17,6 +17,7 @@ assert.match(androidCamera, /android\.hardware\.camera/, 'La caméra doit rester
 assert.match(html, /async function startZxingProductScanner\(/, 'Le lecteur ZXing de secours doit être disponible');
 assert.match(html, /catch\(error\)\{detector=null;\}/, 'Un BarcodeDetector incompatible doit déclencher le lecteur de secours');
 assert.match(html, /detectorErrors>=2/, 'Les erreurs répétées du détecteur natif doivent déclencher le lecteur de secours');
+assert.match(html, /lastScanAt=0[\s\S]*?now-lastScanAt<180/, 'Le scan natif doit limiter la fréquence de détection pour réduire la charge caméra et batterie');
 assert.match(html, /stopButton\.disabled=true/, 'Le bouton arrêter doit rester désactivé tant que la caméra n’a pas démarré');
 assert.match(html, /<title>MargeMaline — Ta marge, tes ventes<\/title>/, 'Le titre public doit utiliser le nom MargeMaline');
 assert.equal(manifest.short_name, 'MargeMaline', 'Le nom court de la PWA doit être MargeMaline');

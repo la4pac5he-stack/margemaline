@@ -1553,8 +1553,12 @@ async function startProductScanner(){
     stopButton.disabled=false;
     status.textContent='Caméra activée. Place le code-barres dans le cadre…';
     let detectorErrors=0;
+    let lastScanAt=0;
     const scan=async()=>{
       if(!productScannerStream)return;
+      const now=performance.now();
+      if(now-lastScanAt<180){productScannerFrame=requestAnimationFrame(scan);return;}
+      lastScanAt=now;
       try{
         const codes=await detector.detect(video);
         detectorErrors=0;
